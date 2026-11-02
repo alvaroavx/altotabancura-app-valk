@@ -30,6 +30,20 @@ $(document).ajaxError(function(event, xhr){
         $.ValkHttpError(xhr.status);
     }
 });
+
+$(document).ajaxSend(function(event, xhr){
+    var token = $('meta[name="valk-csrf-token"]').attr("content");
+    if (token) {
+        xhr.setRequestHeader("X-Valk-CSRF-Token", token);
+    }
+});
+
+$(document).ajaxComplete(function(event, xhr){
+    var token = xhr.getResponseHeader("X-Valk-CSRF-Token");
+    if (token) {
+        $('meta[name="valk-csrf-token"]').attr("content", token);
+    }
+});
 window.onpopstate = function(e) {
     /*console.log(e.state);*/
     var constructor = $("#constructor");

@@ -4,6 +4,9 @@ function ValkGateError($status, $message)
 {
     http_response_code($status);
     header('Content-Type: text/plain; charset=UTF-8');
+    if (function_exists('CsrfToken')) {
+        header('X-Valk-CSRF-Token: '.CsrfToken());
+    }
     echo $message;
 }
 
@@ -96,6 +99,16 @@ if (!empty($action['profiles']) && !in_array(Sesion('perfil'), $action['profiles
     return;
 }
 
+if ($action['csrf']) {
+    $csrfToken = isset($_SERVER['HTTP_X_VALK_CSRF_TOKEN'])
+        ? (string) $_SERVER['HTTP_X_VALK_CSRF_TOKEN']
+        : '';
+    if (!ValidaCsrfToken($csrfToken)) {
+        ValkGateError(403, 'Acceso denegado.');
+        return;
+    }
+}
+
 if ($action['authorizer'] !== null) {
     if (!is_callable($action['authorizer']) || call_user_func($action['authorizer'], $raw_data) !== true) {
         ValkGateError(403, 'Acceso denegado.');
@@ -115,4 +128,14 @@ unset($Variable['valk'],$Variable['fact'],$Variable['edward'],$Variable['load'],
 if(constant('Entorno_Developer') && !empty($raw_data['edward'])){
 	Edward($raw_data['valk'], $Variable);
 }
-call_user_func($action['callable'], $raw_data);
+ob_start();
+try {
+    call_user_func($action['callable'], $raw_data);
+    $output = ob_get_clean();
+} catch (Throwable $error) {
+    ob_end_clean();
+    ValkGateError(500, 'No fue posible completar la operación.');
+    return;
+}
+header('X-Valk-CSRF-Token: '.CsrfToken());
+echo $output;

@@ -70,20 +70,52 @@ post_action() {
     local action="$3"
     shift 3
     local payload
+    local csrf_mode="${VALK_TEST_CSRF_MODE:-valid}"
+    local csrf_file="${cookie_jar}.csrf"
+    local headers_file="${response_file}.headers"
+    local csrf_token=""
+    local response_token
 
     payload="$(make_payload "$action" "$@")"
-    curl --silent --show-error \
-        --cookie "$cookie_jar" --cookie-jar "$cookie_jar" \
-        --output "$response_file" --write-out '%{http_code}' \
-        --data-urlencode "rawdata=$payload" \
-        "$base_url/g"
+    if [[ "$csrf_mode" == "valid" ]]; then
+        if [[ ! -s "$csrf_file" ]]; then
+            initialize_session "$cookie_jar" "$tmp_dir/auto-headers.txt"
+        fi
+        csrf_token="$(cat "$csrf_file")"
+    elif [[ "$csrf_mode" == "invalid" ]]; then
+        csrf_token="token-invalido"
+    fi
+
+    curl_args=(
+        --silent --show-error
+        --cookie "$cookie_jar" --cookie-jar "$cookie_jar"
+        --dump-header "$headers_file"
+        --output "$response_file" --write-out '%{http_code}'
+        --data-urlencode "rawdata=$payload"
+    )
+    if [[ -n "$csrf_token" ]]; then
+        curl_args+=(--header "X-Valk-CSRF-Token: $csrf_token")
+    fi
+
+    local status
+    status="$(curl "${curl_args[@]}" "$base_url/g")"
+    response_token="$(awk 'BEGIN {IGNORECASE=1} /^X-Valk-CSRF-Token:/ {gsub("\\r", "", $2); print $2}' "$headers_file" | tail -n 1)"
+    if [[ -n "$response_token" && "$csrf_mode" == "valid" ]]; then
+        printf '%s' "$response_token" > "$csrf_file"
+    fi
+    printf '%s' "$status"
 }
 
 initialize_session() {
     local cookie_jar="$1"
     local headers_file="$2"
+    local home_file="${cookie_jar}.home"
+    local csrf_token
     curl --silent --show-error --dump-header "$headers_file" \
-        --cookie-jar "$cookie_jar" --output /dev/null "$base_url/"
+        --cookie "$cookie_jar" --cookie-jar "$cookie_jar" --output "$home_file" "$base_url/"
+    csrf_token="$(sed -n 's/.*<meta name="valk-csrf-token" content="\([^"]*\)".*/\1/p' "$home_file" | head -n 1)"
+    [[ -n "$csrf_token" ]] || fail "No se pudo obtener el token CSRF inicial"
+    printf '%s' "$csrf_token" > "${cookie_jar}.csrf"
 }
 
 session_id_from_cookie() {
@@ -122,7 +154,16 @@ grep -Eiq '^Set-Cookie:.*SameSite=Lax' "$cookie_headers" || fail "cookie de sesi
 pass "cookie de sesión usa SameSite=Lax"
 
 docker compose exec -T -w /var/www/html web php < tests/session-contract.php
-pass "sesión inactiva expira de forma controlada"
+pass "sesión inactiva y token CSRF se controlan correctamente"
+
+csrf_negative_cookie="$tmp_dir/csrf-negative.cookies"
+initialize_session "$csrf_negative_cookie" "$tmp_dir/csrf-negative-headers.txt"
+status="$(VALK_TEST_CSRF_MODE=missing post_action "$csrf_negative_cookie" "$tmp_dir/csrf-missing.html" Autentificar \
+    usuario 99999991 pass "$student_password" redsocial 1)"
+assert_eq "403" "$status" "login rechaza token CSRF ausente"
+status="$(VALK_TEST_CSRF_MODE=invalid post_action "$csrf_negative_cookie" "$tmp_dir/csrf-invalid.html" Autentificar \
+    usuario 99999991 pass "$student_password" redsocial 1)"
+assert_eq "403" "$status" "login rechaza token CSRF inválido"
 
 guest_cookie="$tmp_dir/guest.cookies"
 public_body="$tmp_dir/public.html"
@@ -145,14 +186,24 @@ assert_eq "401" "$status" "LoadAdmin anónimo requiere autenticación"
 student_cookie="$tmp_dir/student.cookies"
 initialize_session "$student_cookie" "$tmp_dir/student-initial-headers.txt"
 student_session_before="$(session_id_from_cookie "$student_cookie")"
+student_csrf_before="$(cat "${student_cookie}.csrf")"
 login "$student_cookie" 99999991 "$student_password"
 student_session_after="$(session_id_from_cookie "$student_cookie")"
+student_csrf_after="$(cat "${student_cookie}.csrf")"
 assert_ne "$student_session_before" "$student_session_after" "login regenera el identificador de sesión"
+assert_ne "$student_csrf_before" "$student_csrf_after" "login rota el token CSRF"
 status="$(post_action "$student_cookie" "$tmp_dir/student-admin.html" LoadAdmin)"
 assert_eq "403" "$status" "alumno no puede ejecutar LoadAdmin"
 
+status="$(VALK_TEST_CSRF_MODE=missing post_action "$student_cookie" "$tmp_dir/logout-missing-csrf.html" DeleteSesion)"
+assert_eq "403" "$status" "logout rechaza token CSRF ausente"
+status="$(post_action "$student_cookie" "$tmp_dir/student-still-active.html" VistaAlumno)"
+assert_eq "200" "$status" "CSRF inválido no destruye la sesión legítima"
+student_csrf_before_logout="$(cat "${student_cookie}.csrf")"
 status="$(post_action "$student_cookie" "$tmp_dir/logout.html" DeleteSesion)"
 assert_eq "200" "$status" "logout autenticado responde correctamente"
+student_csrf_after_logout="$(cat "${student_cookie}.csrf")"
+assert_ne "$student_csrf_before_logout" "$student_csrf_after_logout" "logout rota el token CSRF"
 status="$(post_action "$student_cookie" "$tmp_dir/after-logout.html" LoadAdmin)"
 assert_eq "401" "$status" "logout elimina la identidad autenticada"
 

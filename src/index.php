@@ -4,7 +4,8 @@ require_once(constant('File_Alphonse'));
 CleanSesionCache();
 echo '<!DOCTYPE html>'
     .'<html lang="es">'
-    .'<head>';
+    .'<head>'
+    .'<meta name="valk-csrf-token" content="'.htmlspecialchars(CsrfToken(), ENT_QUOTES, 'UTF-8').'">';
 include_once(constant('File_Meta'));
 require_once(constant('File_Styles'));
 require_once(constant('File_Snitch'));

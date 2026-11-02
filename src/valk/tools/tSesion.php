@@ -84,10 +84,28 @@
         if (session_status() === PHP_SESSION_ACTIVE) {
             session_regenerate_id(true);
         }
+        CsrfToken(true);
     }
 
     function RegenerarSesionAutenticada(){
         ResetSesion();
+    }
+
+    function CsrfToken($Rotar = false){
+        $Variable = constant('Gate') . '_csrf_token';
+        if ($Rotar || empty($_SESSION[$Variable]) || !is_string($_SESSION[$Variable])) {
+            $_SESSION[$Variable] = bin2hex(random_bytes(32));
+        }
+
+        return $_SESSION[$Variable];
+    }
+
+    function ValidaCsrfToken($Token){
+        if (!is_string($Token) || $Token === '') {
+            return false;
+        }
+
+        return hash_equals(CsrfToken(), $Token);
     }
     /**
      * SetSesion: elimina sesion

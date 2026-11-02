@@ -100,13 +100,34 @@ post_action() {
     shift 3
     local payload
     local status
+    local csrf_file="${cookie_jar}.csrf"
+    local headers_file="${response_file}.headers"
+    local home_file="${response_file}.home"
+    local csrf_token
+    local response_token
+
+    if [[ ! -s "$csrf_file" ]]; then
+        curl --silent --show-error \
+            --cookie "$cookie_jar" --cookie-jar "$cookie_jar" \
+            --output "$home_file" "$base_url/"
+        csrf_token="$(sed -n 's/.*<meta name="valk-csrf-token" content="\([^"]*\)".*/\1/p' "$home_file" | head -n 1)"
+        [[ -n "$csrf_token" ]] || fail "No se pudo obtener el token CSRF inicial"
+        printf '%s' "$csrf_token" > "$csrf_file"
+    fi
 
     payload="$(make_payload "$action" "$@")"
+    csrf_token="$(cat "$csrf_file")"
     status="$(curl --silent --show-error \
         --cookie "$cookie_jar" --cookie-jar "$cookie_jar" \
+        --header "X-Valk-CSRF-Token: $csrf_token" \
+        --dump-header "$headers_file" \
         --output "$response_file" --write-out '%{http_code}' \
         --data-urlencode "rawdata=$payload" \
         "$base_url/g")"
+    response_token="$(awk 'BEGIN {IGNORECASE=1} /^X-Valk-CSRF-Token:/ {gsub("\\r", "", $2); print $2}' "$headers_file" | tail -n 1)"
+    if [[ -n "$response_token" ]]; then
+        printf '%s' "$response_token" > "$csrf_file"
+    fi
     [[ "$status" == "200" ]] || fail "$action responde HTTP $status"
 }
 
