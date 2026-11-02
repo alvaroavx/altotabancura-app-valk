@@ -11,6 +11,7 @@ set +a
 base_url="${APP_BASE_URL%/}"
 admin_password="${TEST_ADMIN_PASSWORD:-AltoLocal2026!}"
 student_password="${TEST_STUDENT_PASSWORD:-9999}"
+teacher_password="${TEST_TEACHER_PASSWORD:-DocenteLocal2026!}"
 tmp_dir="$(mktemp -d)"
 tests_passed=0
 certificate_baseline=""
@@ -238,6 +239,21 @@ for index in "${!student_users[@]}"; do
         assert_contains "$pdf_text" "$vaccine_date" "$username incluye la vacuna fechada $vaccine_date"
     done
 done
+
+teacher_cookie="$tmp_dir/teacher.cookies"
+teacher_login="$tmp_dir/teacher-login.html"
+teacher_dashboard="$tmp_dir/teacher-dashboard.html"
+teacher_results="$tmp_dir/teacher-results.html"
+post_action "$teacher_cookie" "$teacher_login" Autentificar \
+    usuario docente.prueba@local.test pass "$teacher_password" redsocial 1
+assert_contains "$teacher_login" '$.LoadMidBlock(2)' "docente inicia sesión"
+post_action "$teacher_cookie" "$teacher_dashboard" LoadMidBlock init 2
+assert_contains "$teacher_dashboard" "Seleccione un filtro para comenzar" "docente carga su vista de consulta"
+post_action "$teacher_cookie" "$teacher_results" LoadResultadosPaginado \
+    busqueda "" iduniversidad "" idsede "" idcarrera "" \
+    fechavacunadesde "" fechavacunahasta "" numeropagina 1 tamanopagina 10 orderby 1
+assert_contains "$teacher_results" 'id="resultstable"' "docente consulta el listado paginado"
+assert_not_contains "$teacher_results" "Warning:" "consulta docente no expone advertencias de PHP"
 
 admin_cookie="$tmp_dir/admin.cookies"
 admin_login="$tmp_dir/admin-login.html"

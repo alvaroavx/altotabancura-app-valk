@@ -15,11 +15,13 @@ fi
 
 admin_password="${TEST_ADMIN_PASSWORD:-AltoLocal2026!}"
 student_password="${TEST_STUDENT_PASSWORD:-9999}"
+teacher_password="${TEST_TEACHER_PASSWORD:-DocenteLocal2026!}"
 
 docker compose exec -T \
     -e "SQLCMDPASSWORD=$MSSQL_SA_PASSWORD" \
     -e "TEST_ADMIN_PASSWORD=$admin_password" \
     -e "TEST_STUDENT_PASSWORD=$student_password" \
+    -e "TEST_TEACHER_PASSWORD=$teacher_password" \
     sqlserver /opt/mssql-tools18/bin/sqlcmd \
     -S localhost -U sa -No -b -d "$APP_DB_NAME" <<'SQL'
 SET NOCOUNT ON;
@@ -27,7 +29,9 @@ SET XACT_ABORT ON;
 
 DECLARE @AdminPassword varchar(200) = CONVERT(varchar(200), HASHBYTES('SHA1', '$(TEST_ADMIN_PASSWORD)'), 0);
 DECLARE @StudentPassword varchar(200) = CONVERT(varchar(200), HASHBYTES('SHA1', '$(TEST_STUDENT_PASSWORD)'), 0);
+DECLARE @TeacherPassword varchar(200) = CONVERT(varchar(200), HASHBYTES('SHA1', '$(TEST_TEACHER_PASSWORD)'), 0);
 DECLARE @AdminId int;
+DECLARE @TeacherId int;
 DECLARE @Source1 int;
 DECLARE @Source2 int;
 DECLARE @Source3 int;
@@ -84,6 +88,34 @@ BEGIN
     SET Nombres = 'Alvaro', Apellidos = 'Vargas', Password = @AdminPassword,
         IdTipoUsuario = 3, IdEstado = 1
     WHERE IdUsuario = @AdminId;
+END;
+
+SELECT @TeacherId = IdUsuario
+FROM dbo.Usuario
+WHERE LOWER(Username) = 'docente.prueba@local.test';
+
+IF @TeacherId IS NULL
+BEGIN
+    INSERT dbo.Usuario
+        (Nombres, Apellidos, Username, Password, IdSede, IdTipoUsuario, Rut, IdCarrera, FechaNacimiento, IdEstado)
+    SELECT
+        'Docente', 'Prueba Local', 'docente.prueba@local.test', @TeacherPassword,
+        IdSede, 2, '99.999.994-8', IdCarrera, '01-01-1990', 1
+    FROM dbo.Usuario
+    WHERE IdUsuario = @Source1;
+
+    SET @TeacherId = SCOPE_IDENTITY();
+END
+ELSE
+BEGIN
+    UPDATE teacher
+    SET Nombres = 'Docente', Apellidos = 'Prueba Local',
+        Password = @TeacherPassword, IdSede = source.IdSede,
+        IdCarrera = source.IdCarrera, IdTipoUsuario = 2, IdEstado = 1
+    FROM dbo.Usuario teacher
+    CROSS JOIN dbo.Usuario source
+    WHERE teacher.IdUsuario = @TeacherId
+      AND source.IdUsuario = @Source1;
 END;
 
 DECLARE @TestUsers TABLE (
@@ -161,7 +193,7 @@ COMMIT TRANSACTION;
 SELECT Username, IdTipoUsuario,
        (SELECT COUNT(*) FROM dbo.UsuarioVacuna uv WHERE uv.IdUsuario = u.IdUsuario) AS Vacunas
 FROM dbo.Usuario u
-WHERE Username IN ('alvaro@avx.cl', '99999991', '99999992', '99999993')
+WHERE Username IN ('alvaro@avx.cl', 'docente.prueba@local.test', '99999991', '99999992', '99999993')
 ORDER BY IdTipoUsuario DESC, Username;
 GO
 SQL
@@ -169,4 +201,5 @@ SQL
 echo
 echo "Cuentas locales preparadas."
 echo "Contraseña de administrador: $admin_password"
+echo "Contraseña de docente: $teacher_password"
 echo "Contraseña de alumnos: $student_password"
