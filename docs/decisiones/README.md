@@ -118,6 +118,11 @@ y pruebas propuestas. No modificará `xCertificado.php`, SQL ni reglas de descar
 **Consecuencias asumidas:** El riesgo horizontal permanecerá parcialmente abierto después de asegurar
 el dispatcher. Debe quedar visible como riesgo pendiente y no declararse resuelto.
 
+**Evidencia de Etapa 1:** `spSel_Usuario_Certificado`, `spSel_Usuario_Vacunas`,
+`spSel_Usuario_CertificadoTabla` y `spIns_Certificado` reciben el objetivo, pero no el actor. El listado
+paginado recibe al actor sólo para determinar estados visibles, y `/o/<archivo>` no exige sesión. La
+matriz y pruebas propuestas quedaron en `docs/valk-1.1/autorizacion-certificados.md`.
+
 **Condiciones de revisión:** Reabrir cuando exista evidencia SQL, relaciones por perfil y validación
 funcional suficiente para aprobar una matriz de autorización por recurso.
 

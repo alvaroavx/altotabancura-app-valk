@@ -7,7 +7,7 @@ Esta carpeta conserva la investigación y las decisiones de la evolución increm
 | Etapa | Estado | Evidencia |
 |---|---|---|
 | 0 · Caracterización y contratos | completada en la rama de trabajo | [Informe de caracterización](etapa-0-caracterizacion.md) |
-| 1 · Seguridad del núcleo | pendiente de autorización | [Propuesta técnica](propuesta-etapa-1.md) |
+| 1 · Seguridad del núcleo | completada en rama local; pendiente de revisión | [Informe de cierre](etapa-1-seguridad.md) |
 | 2 · Robustez y confiabilidad | no iniciada | — |
 | 3 · Rendimiento y escalabilidad | no iniciada | — |
 | 4 · Experiencia de desarrollo | no iniciada | — |
@@ -21,3 +21,9 @@ Esta carpeta conserva la investigación y las decisiones de la evolución increm
 
 La validación local no demuestra comportamiento de producción. No se copiaron credenciales, datos
 clínicos ni respuestas con información personal a esta documentación.
+
+## Evidencia de Etapa 1
+
+- [Matriz completa de acciones](matriz-acciones.md)
+- [Investigación de autorización de certificados](autorizacion-certificados.md)
+- [Propuesta técnica original](propuesta-etapa-1.md)
