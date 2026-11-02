@@ -43,7 +43,7 @@ graph TB
 graph TB
     subgraph CLIENTE["🌐 Navegador"]
         HTML["index.php<br/>cascarón HTML estático"]
-        JQ["jQuery 1.x + plugins<br/>valk.core.js · valk.login.js"]
+        JQ["jQuery 3.3.1 + plugins<br/>valk.core.js · valk.login.js"]
         JX["gate/js/jx*.js<br/>un archivo por módulo"]
     end
 

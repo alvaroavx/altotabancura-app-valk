@@ -35,6 +35,7 @@ Las rutas de código citadas en estos documentos se interpretan desde `src/`, qu
 | Escribir código que "encaje" en el proyecto | [`10-convenciones-valk.md`](10-convenciones-valk.md) |
 | Operar sobre el repo siendo un agente de IA | [`11-guia-para-agentes.md`](11-guia-para-agentes.md) |
 | Levantar el laboratorio Docker y restaurar el respaldo | [`entorno-local.md`](entorno-local.md) |
+| Consultar la evolución incremental Valk 1.1 | [`valk-1.1/README.md`](valk-1.1/README.md) |
 
 ## Resumen ejecutivo en 10 líneas
 
@@ -47,7 +48,8 @@ Las rutas de código citadas en estos documentos se interpretan desde `src/`, qu
 7. La salida final del negocio son **PDFs generados con FPDF** escritos a disco en `out/` y servidos por URL.
 8. El código data de **2018–2019**; el repositorio se publicó como *"First upload"* en **2021-11-22** (sin historia previa).
 9. **Existen vulnerabilidades críticas** (ejecución remota de código, acceso no autenticado a datos de salud, credenciales en el repositorio). Ver [`08-seguridad.md`](08-seguridad.md).
-10. No hay tests, ni gestor de dependencias, ni pipeline de despliegue, ni migraciones de BD.
+10. Existe una suite Docker de 76 comprobaciones de integración; no hay pruebas unitarias del núcleo,
+    gestor de dependencias, pipeline de despliegue ni migraciones de BD.
 
 ## Mapa de archivos del repositorio
 
@@ -134,6 +136,7 @@ Una recomendación, diseño objetivo o plan de remediación no significa que ya 
 | [09 · Mejoras y deuda técnica](09-mejoras-deuda-tecnica.md) | ¿Qué priorizar para recuperar seguridad, operación y mantenibilidad? |
 | [10 · Convenciones Valk](10-convenciones-valk.md) | ¿Cómo componer módulos sin romper contratos internos? |
 | [11 · Guía para agentes](11-guia-para-agentes.md) | ¿Cómo investigar, cambiar y validar con límites explícitos? |
+| [Valk 1.1](valk-1.1/README.md) | ¿Cuál es la línea base, qué contratos se preservan y qué se propone para la siguiente etapa? |
 
 ## Antes de intervenir o desplegar
 

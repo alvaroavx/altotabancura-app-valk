@@ -106,7 +106,7 @@ Leyenda de riesgo: 🔴 crítico · 🟠 alto · 🟡 medio · 🟢 bajo · ⚫ 
 |---|---|---|---|---|
 | `LoadLogin` | — | Formulario de login | pública | 🟢 |
 | `Autentificar` | `usuario`, `pass`, `redsocial` | **Inicia sesión** | pública | 🟠 sin límite de tasa en la app |
-| `IniciarSesion` | `IdUsuario`, `Usuario`, `IdTipoUsuario`, `IdUniversidad` | Fija la sesión | ❌ | 🔴 **suplantación directa** |
+| `IniciarSesion` | cuatro argumentos posicionales | Helper que fija la sesión; Gatekeeper sólo entrega un arreglo, por lo que no es invocable correctamente mediante `/g` | interna | 🟠 no debe formar parte del espacio global despachable |
 | `DeleteSesion` | — | Cierra sesión | ❌ | 🟢 |
 | `HeartBeat` | — | Verifica vigencia de sesión | ❌ | 🟢 |
 | `LoadRegistro` / `Registrar` | varios | Registro (cuerpo vacío) | ❌ | ⚫ |
