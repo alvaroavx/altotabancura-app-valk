@@ -5,6 +5,31 @@ $.ajaxSetup({
     url:   "g",
     type: "POST"
 });
+
+$.ValkHttpError = function(status){
+    var messages = {
+        400: "La solicitud no es válida.",
+        401: "Tu sesión no está activa. Ingresa nuevamente.",
+        403: "No tienes permiso para realizar esta operación.",
+        404: "La operación solicitada no está disponible."
+    };
+    var message = messages[status] || "No fue posible completar la operación.";
+
+    $(document).trigger("valk:http-error", [status, message]);
+    if (status === 401 && $.LoadCore) {
+        $.LoadCore();
+        return;
+    }
+    if (window.console && console.warn) {
+        console.warn(message);
+    }
+};
+
+$(document).ajaxError(function(event, xhr){
+    if ([400, 401, 403, 404].indexOf(xhr.status) !== -1) {
+        $.ValkHttpError(xhr.status);
+    }
+});
 window.onpopstate = function(e) {
     /*console.log(e.state);*/
     var constructor = $("#constructor");

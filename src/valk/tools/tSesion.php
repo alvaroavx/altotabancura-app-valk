@@ -21,7 +21,28 @@
      * @return integer
      */
     function ValidaSesion()    {
-        return (Sesion('idusuario') != '0') ? 1 : 0;
+        if (Sesion('idusuario') == '0') {
+            return 0;
+        }
+
+        $UltimaActividad = (int) Sesion('last_activity');
+        $Timeout = ValkSessionIdleTimeout();
+        if ($UltimaActividad > 0 && $Timeout > 0 && (time() - $UltimaActividad) > $Timeout) {
+            ResetSesion();
+            return 0;
+        }
+
+        SetSesion('last_activity', time());
+        return 1;
+    }
+
+    function ValkSessionIdleTimeout(){
+        $Timeout = getenv('VALK_SESSION_IDLE_TIMEOUT');
+        if ($Timeout === false || $Timeout === '') {
+            return 1800;
+        }
+
+        return max(0, (int) $Timeout);
     }
     /**
      * Sesion: obtiene una variable de sesion
@@ -57,12 +78,23 @@
     function CleanSesionCache(){
         unset($_SESSION[constant('Gate') . '_Cache']);
     }
+
+    function ResetSesion(){
+        $_SESSION = [];
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            session_regenerate_id(true);
+        }
+    }
+
+    function RegenerarSesionAutenticada(){
+        ResetSesion();
+    }
     /**
      * SetSesion: elimina sesion
      * @return null
      */
     function RemoveSesion(){
-        session_destroy();
+        ResetSesion();
         return '<script>clearTimeout(HeartBeat);$.LoadCore();</script>';
     }
 }

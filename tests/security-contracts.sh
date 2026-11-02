@@ -34,6 +34,14 @@ assert_eq() {
     pass "$description"
 }
 
+assert_ne() {
+    local unexpected="$1"
+    local actual="$2"
+    local description="$3"
+    [[ "$actual" != "$unexpected" ]] || fail "$description"
+    pass "$description"
+}
+
 assert_contains() {
     local file="$1"
     local text="$2"
@@ -71,12 +79,28 @@ post_action() {
         "$base_url/g"
 }
 
+initialize_session() {
+    local cookie_jar="$1"
+    local headers_file="$2"
+    curl --silent --show-error --dump-header "$headers_file" \
+        --cookie-jar "$cookie_jar" --output /dev/null "$base_url/"
+}
+
+session_id_from_cookie() {
+    local cookie_jar="$1"
+    awk '$6 == "PHPSESSID" {print $7}' "$cookie_jar" | tail -n 1
+}
+
 login() {
     local cookie_jar="$1"
     local username="$2"
     local password="$3"
     local response_file="$tmp_dir/login-response.html"
     local status
+
+    if [[ ! -s "$cookie_jar" ]]; then
+        initialize_session "$cookie_jar" "$tmp_dir/login-headers.txt"
+    fi
 
     status="$(post_action "$cookie_jar" "$response_file" Autentificar \
         usuario "$username" pass "$password" redsocial 1)"
@@ -88,6 +112,17 @@ login() {
 [[ "$base_url" == "http://127.0.0.1:8080" ]] || fail "La suite exige el laboratorio localhost"
 ./scripts/prepare-test-accounts.sh >/dev/null
 pass "fixtures ficticios preparados"
+
+cookie_headers="$tmp_dir/cookie-headers.txt"
+cookie_contract="$tmp_dir/cookie-contract.cookies"
+initialize_session "$cookie_contract" "$cookie_headers"
+grep -Eiq '^Set-Cookie:.*HttpOnly' "$cookie_headers" || fail "cookie de sesión sin HttpOnly"
+pass "cookie de sesión usa HttpOnly"
+grep -Eiq '^Set-Cookie:.*SameSite=Lax' "$cookie_headers" || fail "cookie de sesión sin SameSite=Lax"
+pass "cookie de sesión usa SameSite=Lax"
+
+docker compose exec -T -w /var/www/html web php < tests/session-contract.php
+pass "sesión inactiva expira de forma controlada"
 
 guest_cookie="$tmp_dir/guest.cookies"
 public_body="$tmp_dir/public.html"
@@ -108,9 +143,18 @@ status="$(post_action "$guest_cookie" "$tmp_dir/guest-admin.html" LoadAdmin)"
 assert_eq "401" "$status" "LoadAdmin anónimo requiere autenticación"
 
 student_cookie="$tmp_dir/student.cookies"
+initialize_session "$student_cookie" "$tmp_dir/student-initial-headers.txt"
+student_session_before="$(session_id_from_cookie "$student_cookie")"
 login "$student_cookie" 99999991 "$student_password"
+student_session_after="$(session_id_from_cookie "$student_cookie")"
+assert_ne "$student_session_before" "$student_session_after" "login regenera el identificador de sesión"
 status="$(post_action "$student_cookie" "$tmp_dir/student-admin.html" LoadAdmin)"
 assert_eq "403" "$status" "alumno no puede ejecutar LoadAdmin"
+
+status="$(post_action "$student_cookie" "$tmp_dir/logout.html" DeleteSesion)"
+assert_eq "200" "$status" "logout autenticado responde correctamente"
+status="$(post_action "$student_cookie" "$tmp_dir/after-logout.html" LoadAdmin)"
+assert_eq "401" "$status" "logout elimina la identidad autenticada"
 
 teacher_cookie="$tmp_dir/teacher.cookies"
 login "$teacher_cookie" docente.prueba@local.test "$teacher_password"

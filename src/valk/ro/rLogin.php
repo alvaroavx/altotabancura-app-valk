@@ -74,6 +74,7 @@ function Autentificar($data){
 	}
 }
 function IniciarSesion($IdUsuario, $Usuario, $IdTipoUsuario, $IdUniversidad){
+	RegenerarSesionAutenticada();
 	SetSesion('idusuario', $IdUsuario);
 	SetSesion('usuario', $Usuario);
 	switch ($IdTipoUsuario) {
@@ -91,6 +92,7 @@ function IniciarSesion($IdUsuario, $Usuario, $IdTipoUsuario, $IdUniversidad){
     }
 	SetSesion('usuario', $Usuario);
 	SetSesion('universidad', $IdUniversidad);
+	SetSesion('last_activity', time());
 
 	SetSesion('temp_idusuario');
 	SetSesion('temp_usuario');
