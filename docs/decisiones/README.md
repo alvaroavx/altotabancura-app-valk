@@ -4,6 +4,10 @@
 |---|---|---|---|
 | D-01 | Adoptar PHP 8.5 como runtime soportado | 2026-10-29 | vigente |
 | D-02 | Evolucionar Valk incrementalmente y gobernar el trabajo por etapas | 2026-11-02 | vigente |
+| D-03 | Registrar explícitamente las acciones despachables | 2026-11-02 | vigente |
+| D-04 | Usar errores HTTP controlados con compatibilidad AJAX central | 2026-11-02 | vigente |
+| D-05 | Investigar la autorización de certificados antes de modificarla | 2026-11-02 | vigente |
+| D-06 | Proteger con CSRF las acciones que corresponda | 2026-11-02 | vigente |
 
 ## D-01: Adoptar PHP 8.5 como runtime soportado
 
@@ -49,3 +53,92 @@ resueltas. Los cambios que requieran reglas funcionales de Alto Tabancura se det
 **Condiciones de revisión:** Reabrir si aparecen otras aplicaciones activas con contratos incompatibles,
 si la caracterización demuestra que un adaptador incremental no es viable o si un incidente obliga a
 una contención inmediata fuera del orden previsto.
+
+## D-03: Registrar explícitamente las acciones despachables
+
+**Fecha:** 2026-11-02 | **Decidió:** Álvaro Vargas | **Estado:** vigente
+
+**Contexto:** Gatekeeper carga funciones globales y ejecuta el nombre recibido en `rawdata`. La
+caracterización encontró 84 funciones cargadas, incluidas acciones, helpers y herramientas internas,
+sin una política central que distinga acceso público, autenticado o administrativo.
+
+**Alternativas descartadas:**
+
+- Registrar automáticamente todas las funciones — conservaría la exposición que se busca corregir.
+- Inferir permisos por carpeta o prefijo — `omega` mezcla acciones de distintos niveles.
+- Reescribir handlers como controladores — rompe compatibilidad y excede Valk 1.1.
+
+**Decisión:** `src/gate/actions.php` declarará explícitamente nombre, callable, nivel, método,
+parámetros, CSRF y autorizador opcional. El núcleo aplicará denegación por defecto sin cambiar los
+nombres públicos, `/g`, `rawdata` ni las respuestas exitosas.
+
+**Consecuencias asumidas:** Toda acción legítima debe inventariarse. Una omisión se manifestará como
+`404` y debe corregirse en el registro, no reabriendo el despacho global.
+
+**Condiciones de revisión:** Revisar si otra aplicación Valk no puede expresar su política con este
+registro sencillo o si aparecen acciones que requieran una composición de políticas no representable.
+
+## D-04: Usar errores HTTP controlados con compatibilidad AJAX central
+
+**Fecha:** 2026-11-02 | **Decidió:** Álvaro Vargas | **Estado:** vigente
+
+**Contexto:** Las acciones inexistentes producen `500` y el frontend no tiene un tratamiento uniforme
+de errores de autenticación o autorización.
+
+**Alternativas descartadas:**
+
+- Mantener `200` con scripts de error — oculta el resultado real a clientes, logs y pruebas.
+- Modificar individualmente cada consumidor — multiplica cambios y riesgo de regresión.
+
+**Decisión:** Valk devolverá `400`, `401`, `403` o `404` según corresponda, sin trazas ni detalles
+internos, y `valk.core.js` los tratará centralmente. Las respuestas exitosas conservarán su formato.
+
+**Consecuencias asumidas:** El cliente base debe convertir `401` en retorno al acceso y entregar un
+mensaje genérico para otros rechazos. Las pruebas deben validar tanto denegación como acceso legítimo.
+
+**Condiciones de revisión:** Revisar si un consumidor no-jQuery depende documentadamente de respuestas
+`200` para errores o si el hosting reemplaza los cuerpos de errores de forma incompatible.
+
+## D-05: Investigar la autorización de certificados antes de modificarla
+
+**Fecha:** 2026-11-02 | **Decidió:** Álvaro Vargas | **Estado:** vigente
+
+**Contexto:** La hipótesis alumno-propio, docente-universidad y administrador-alcance es razonable,
+pero el repositorio no contiene procedures ni evidencia suficiente sobre relaciones y excepciones.
+
+**Alternativas descartadas:**
+
+- Confiar en el identificador enviado por el navegador — no demuestra autorización.
+- Implementar inmediatamente la hipótesis — podría alterar reglas legítimas no documentadas.
+- Mantener descarga pública como solución — conserva el riesgo de acceso horizontal.
+
+**Decisión:** la Etapa 1 sólo investigará consultas, generación, registro y descarga; preparará matriz
+y pruebas propuestas. No modificará `xCertificado.php`, SQL ni reglas de descarga sin nueva aprobación.
+
+**Consecuencias asumidas:** El riesgo horizontal permanecerá parcialmente abierto después de asegurar
+el dispatcher. Debe quedar visible como riesgo pendiente y no declararse resuelto.
+
+**Condiciones de revisión:** Reabrir cuando exista evidencia SQL, relaciones por perfil y validación
+funcional suficiente para aprobar una matriz de autorización por recurso.
+
+## D-06: Proteger con CSRF las acciones que corresponda
+
+**Fecha:** 2026-11-02 | **Decidió:** Álvaro Vargas | **Estado:** vigente
+
+**Contexto:** Todas las operaciones utilizan cookies de sesión y `/g` no valida que una solicitud haya
+sido originada por la aplicación.
+
+**Alternativas descartadas:**
+
+- Confiar sólo en `SameSite` — es defensa adicional, no reemplaza el token en operaciones sensibles.
+- Cambiar la firma de `$.RawData()` — afectaría todos los consumidores.
+- Incluir tokens en URLs — aumenta exposición en historial y logs.
+
+**Decisión:** Valk generará tokens impredecibles vinculados a sesión, los enviará fuera de URLs, los
+adjuntará centralmente a AJAX y rechazará tokens ausentes o inválidos según la política de la acción.
+
+**Consecuencias asumidas:** Login, logout, recuperación y rotación de sesión deben mantener sincronizado
+el token del navegador. Las pruebas existentes necesitarán obtener y conservar el token como el cliente.
+
+**Condiciones de revisión:** Revisar si se incorporan clientes sin navegador, autenticación sin cookies
+o una política de origen que permita retirar CSRF con garantías equivalentes.
