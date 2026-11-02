@@ -1,5 +1,21 @@
 <?php
+
+function ValkGateError($status, $message)
+{
+    http_response_code($status);
+    header('Content-Type: text/plain; charset=UTF-8');
+    echo $message;
+}
+
 require_once(constant('Root_Fisica').constant('File_Class'));
+require_once(constant('Root_Fisica').constant('Root_Valk').'action-registry.php');
+
+if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+    ValkGateError(400, 'Solicitud inválida.');
+    return;
+}
+
+$raw_data = null;
 if(isset($_POST['rawdata'])){
     $Origen = str_replace(' ','+',$_POST['rawdata']);
     $raw_data = DecodePost($Origen);
@@ -7,6 +23,11 @@ if(isset($_POST['rawdata'])){
 elseif(isset($_POST['rawestdata'])){
     $Origen = $_POST['rawestdata'];
     $raw_data = TranscodePost($Origen);
+}
+
+if (!is_array($raw_data) || !isset($raw_data['valk']) || !is_string($raw_data['valk'])) {
+    ValkGateError(400, 'Solicitud inválida.');
+    return;
 }
 foreach($Ro as $ro_i){
 	$FileRo = constant('Root_Fisica').constant('Root_Ro').constant('Prefix_Ro').$ro_i.'.php';
@@ -28,13 +49,70 @@ foreach($Construct as $co){
 		require_once($FileAO);
 	}
 }
+$actionsFile = constant('Root_Fisica').constant('Root_Gate').'actions.php';
+if (!is_file($actionsFile)) {
+    ValkGateError(500, 'El servicio no está disponible.');
+    return;
+}
+
+try {
+    $registry = new ValkActionRegistry(require $actionsFile);
+    $action = $registry->resolve($raw_data['valk']);
+} catch (Throwable $error) {
+    ValkGateError(500, 'El servicio no está disponible.');
+    return;
+}
+
+if ($action === null) {
+    ValkGateError(404, 'Acción no disponible.');
+    return;
+}
+
+if ($action['method'] !== ($_SERVER['REQUEST_METHOD'] ?? '')) {
+    ValkGateError(400, 'Solicitud inválida.');
+    return;
+}
+
+foreach ($action['required'] as $parameter) {
+    if (!array_key_exists($parameter, $raw_data)) {
+        ValkGateError(400, 'Solicitud inválida.');
+        return;
+    }
+}
+
+$authenticated = ValidaSesion() === 1;
+if ($action['access'] !== 'public' && !$authenticated) {
+    ValkGateError(401, 'Autenticación requerida.');
+    return;
+}
+
+if ($action['access'] === 'admin' && Sesion('perfil') !== 'admin') {
+    ValkGateError(403, 'Acceso denegado.');
+    return;
+}
+
+if (!empty($action['profiles']) && !in_array(Sesion('perfil'), $action['profiles'], true)) {
+    ValkGateError(403, 'Acceso denegado.');
+    return;
+}
+
+if ($action['authorizer'] !== null) {
+    if (!is_callable($action['authorizer']) || call_user_func($action['authorizer'], $raw_data) !== true) {
+        ValkGateError(403, 'Acceso denegado.');
+        return;
+    }
+}
+
+if (!is_callable($action['callable'])) {
+    ValkGateError(500, 'El servicio no está disponible.');
+    return;
+}
+
 $Variable = $raw_data;
 $raw_data['Manifest'] = $Manifest;
 $raw_data['Var'] = $Var;
 unset($Variable['valk'],$Variable['fact'],$Variable['edward'],$Variable['load'],$Variable['idload']);
-if(isset($raw_data['valk']) && $raw_data['valk']!=''){
-	if(constant('Entorno_Developer') && $raw_data['edward']){
-		Edward($raw_data['valk'], $Variable);
-	}
-	call_user_func($raw_data['valk'],$raw_data);
+if(constant('Entorno_Developer') && !empty($raw_data['edward'])){
+	Edward($raw_data['valk'], $Variable);
 }
+call_user_func($action['callable'], $raw_data);
