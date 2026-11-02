@@ -15,6 +15,7 @@ teacher_password="${TEST_TEACHER_PASSWORD:-DocenteLocal2026!}"
 tmp_dir="$(mktemp -d)"
 tests_passed=0
 certificate_baseline=""
+crud_university_id=""
 
 admin_sqlcmd() {
     docker compose exec -T \
@@ -40,6 +41,10 @@ cleanup() {
             JOIN dbo.Usuario u ON u.IdUsuario = c.IdUsuario
             WHERE c.IdCertificado > $certificate_baseline
               AND u.Username IN ('99999991','99999992','99999993');" >/dev/null 2>&1 || true
+    fi
+    if [[ "$crud_university_id" =~ ^[0-9]+$ ]]; then
+        admin_sqlcmd -Q "SET NOCOUNT ON; DELETE FROM dbo.Universidad WHERE IdUniversidad=$crud_university_id;" \
+            >/dev/null 2>&1 || true
     fi
     rm -rf "$tmp_dir"
 }
@@ -287,5 +292,57 @@ post_action "$admin_cookie" "$admin_dashboard" LoadMidBlock init 2
 assert_contains "$admin_dashboard" '$.LoadAdmin()' "administrador carga el contenedor de su panel"
 post_action "$admin_cookie" "$admin_content" LoadAdmin
 assert_contains "$admin_content" "Nuevo Alumno" "administrador accede a los controles de su panel"
+
+crud_name_initial="Valk QA CRUD Inicial"
+crud_name_updated="Valk QA CRUD Modificada"
+admin_sqlcmd -Q "SET NOCOUNT ON; DELETE FROM dbo.Universidad WHERE Nombre IN ('$crud_name_initial','$crud_name_updated');" >/dev/null
+post_action "$admin_cookie" "$tmp_dir/admin-university-create.html" CreateModifyUniversidad \
+    IdUniversidad 0 Nombre "$crud_name_initial"
+crud_university_id="$(sql_scalar "SELECT IdUniversidad FROM dbo.Universidad WHERE Nombre='$crud_name_initial';")"
+[[ "$crud_university_id" =~ ^[0-9]+$ ]] || fail "CRUD administrativo no creó la universidad ficticia"
+pass "administrador crea una universidad ficticia"
+
+post_action "$admin_cookie" "$tmp_dir/admin-university-update.html" CreateModifyUniversidad \
+    IdUniversidad "$crud_university_id" Nombre "$crud_name_updated"
+assert_eq "$crud_name_updated" \
+    "$(sql_scalar "SELECT Nombre FROM dbo.Universidad WHERE IdUniversidad=$crud_university_id;")" \
+    "administrador modifica la universidad ficticia"
+
+post_action "$admin_cookie" "$tmp_dir/admin-university-remove.html" RemoveUniversidad \
+    IdUniversidad "$crud_university_id"
+assert_eq "Removido" \
+    "$(sql_scalar "SELECT e.Nombre FROM dbo.Universidad u JOIN dbo.Estado e ON e.IdEstado=u.IdEstado WHERE u.IdUniversidad=$crud_university_id;")" \
+    "administrador remueve lógicamente la universidad ficticia"
+
+multiple_ids="$(sql_scalar "SELECT STRING_AGG(CONVERT(varchar(20),IdUsuario),',') WITHIN GROUP (ORDER BY Username) FROM dbo.Usuario WHERE Username IN ('99999991','99999992','99999993');")"
+[[ "$multiple_ids" =~ ^[0-9]+,[0-9]+,[0-9]+$ ]] || fail "No se pudieron resolver los alumnos ficticios para el certificado múltiple"
+multiple_before="$(sql_scalar "SELECT COUNT(*) FROM dbo.Certificado WHERE IdUsuario IN ($multiple_ids);")"
+post_action "$admin_cookie" "$tmp_dir/admin-multiple-url.txt" GenerarCertificado \
+    multiple 1 usuarios "$multiple_ids"
+multiple_url="$(cat "$tmp_dir/admin-multiple-url.txt")"
+[[ "$multiple_url" =~ ^$base_url/o/consolidado[0-9]+\.pdf$ ]] || fail "certificado múltiple no devolvió una URL local válida"
+pass "administrador genera la URL del certificado múltiple"
+
+multiple_after="$(sql_scalar "SELECT COUNT(*) FROM dbo.Certificado WHERE IdUsuario IN ($multiple_ids);")"
+assert_eq "$((multiple_before + 3))" "$multiple_after" "certificado múltiple registra una emisión por alumno"
+multiple_status="$(curl --silent --show-error --output "$tmp_dir/admin-multiple.pdf" --write-out '%{http_code}' "$multiple_url")"
+assert_eq "200" "$multiple_status" "administrador descarga el certificado múltiple"
+assert_eq "3" "$(pdfinfo "$tmp_dir/admin-multiple.pdf" | awk '/^Pages:/ {print $2}')" \
+    "certificado múltiple contiene una página por alumno"
+pdftotext "$tmp_dir/admin-multiple.pdf" "$tmp_dir/admin-multiple.txt"
+for expected_name in "Prueba Uno" "Prueba Dos" "Prueba Tres"; do
+    assert_contains "$tmp_dir/admin-multiple.txt" "$expected_name" \
+        "certificado múltiple incluye a Alumno $expected_name"
+done
+
+post_action "$admin_cookie" "$tmp_dir/admin-table-url.txt" GenerarCertificadoTabla \
+    usuarios "$multiple_ids"
+table_url="$(cat "$tmp_dir/admin-table-url.txt")"
+[[ "$table_url" =~ ^$base_url/o/consolidado-tabla[0-9]+\.pdf$ ]] || fail "certificado tabla no devolvió una URL local válida"
+pass "administrador genera la URL del certificado tabla"
+table_status="$(curl --silent --show-error --output "$tmp_dir/admin-table.pdf" --write-out '%{http_code}' "$table_url")"
+assert_eq "200" "$table_status" "administrador descarga el certificado tabla"
+[[ "$(head -c 5 "$tmp_dir/admin-table.pdf")" == '%PDF-' ]] || fail "certificado tabla no tiene firma PDF"
+pass "certificado tabla conserva un PDF válido"
 
 printf '\nResultado: %d comprobaciones aprobadas.\n' "$tests_passed"

@@ -219,6 +219,9 @@ assert_ne "$student_session_before" "$student_session_after" "login regenera el 
 assert_ne "$student_csrf_before" "$student_csrf_after" "login rota el token CSRF"
 status="$(post_action "$student_cookie" "$tmp_dir/student-admin.html" LoadAdmin)"
 assert_eq "403" "$status" "alumno no puede ejecutar LoadAdmin"
+status="$(post_action "$student_cookie" "$tmp_dir/student-admin-write.html" CreateModifyUniversidad \
+    IdUniversidad 0 Nombre "Intento no autorizado")"
+assert_eq "403" "$status" "alumno no puede ejecutar un CRUD administrativo"
 
 status="$(VALK_TEST_CSRF_MODE=missing post_action "$student_cookie" "$tmp_dir/logout-missing-csrf.html" DeleteSesion)"
 assert_eq "403" "$status" "logout rechaza token CSRF ausente"
