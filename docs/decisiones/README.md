@@ -8,6 +8,7 @@
 | D-04 | Usar errores HTTP controlados con compatibilidad AJAX central | 2026-11-02 | vigente |
 | D-05 | Investigar la autorización de certificados antes de modificarla | 2026-11-02 | vigente |
 | D-06 | Proteger con CSRF las acciones que corresponda | 2026-11-02 | vigente |
+| D-07 | Mantener la Etapa 1.5 como investigación sin implementar reglas funcionales | 2026-11-02 | vigente |
 
 ## D-01: Adoptar PHP 8.5 como runtime soportado
 
@@ -147,3 +148,25 @@ el token del navegador. Las pruebas existentes necesitarán obtener y conservar 
 
 **Condiciones de revisión:** Revisar si se incorporan clientes sin navegador, autenticación sin cookies
 o una política de origen que permita retirar CSRF con garantías equivalentes.
+
+## D-07: Mantener la Etapa 1.5 como investigación sin implementar reglas funcionales
+
+**Fecha:** 2026-11-02 | **Decidió:** Álvaro Vargas | **Estado:** vigente
+
+**Contexto:** La Etapa 1 cerró autorización por perfil, pero confirmó que generación y descarga no
+validan propiedad. Alumno-propio, docente-universidad y administrador-global son hipótesis razonables,
+pero pueden cambiar acceso legítimo y requieren validación institucional.
+
+**Alternativas descartadas:**
+
+- Implementar inmediatamente las hipótesis — convertiría inferencias en reglas de negocio sin aprobación.
+- Mantener el acceso actual sin diseñar solución — prolongaría una exposición crítica sin preparar su cierre.
+
+**Decisión:** La Etapa 1.5 sólo investigará, diseñará matriz, arquitectura, pruebas, riesgos y plan; no
+modificará PHP funcional, SQL, PDFs, runtime, producción ni despliegues.
+
+**Consecuencias asumidas:** La brecha horizontal permanece abierta en el estado actual. La salida de
+esta etapa es una decisión informada, no una remediación ni evidencia de seguridad en producción.
+
+**Condiciones de revisión:** Cerrar esta restricción únicamente cuando Álvaro Vargas apruebe por escrito
+el alcance de alumno, docente, administrador y descarga anónima, habilitando una etapa de implementación.

@@ -63,7 +63,7 @@ antes de sus prácticas clínicas. El certificado admite dosis 1ª, 2ª y 3ª
 | RN-02 | Un alumno **solo puede tener un certificado si tiene al menos una vacuna registrada**; si no, el PDF sale vacío | `gate/omega/xCertificado.php:16` (`if (!empty($Vacunas))`) | ✅ |
 | RN-03 | Cada emisión de certificado se **registra en la BD** con un código de validación | `gate/omega/xCertificado.php:23` → `spIns_Certificado` | ✅ |
 | RN-04 | El **código de validación** del certificado es `md5(RUT)` — es determinístico, no cambia entre emisiones | `gate/omega/xCertificado.php:19` | ✅ (⚠️ ver [`08-seguridad.md`](08-seguridad.md) SEC-05) |
-| RN-05 | El docente solo ve alumnos de **su** universidad; el filtro se fija desde la sesión | `gate/omega/xDashboard.php:13-15`, `gate/class/cUsuario.php` | ✅ |
+| RN-05 | La intención es que el docente vea alumnos de **su** universidad; la UI inicializa ese filtro desde sesión, pero SQL acepta el filtro del navegador y no lo impone como autorización | `gate/omega/xDashboard.php:13-15`, `gate/class/cUsuario.php`, definición local de `spSel_Usuario_Paginado` | 🔍 pendiente de ratificación institucional y corrección |
 | RN-06 | Tras **4 intentos fallidos** de login la cuenta se bloquea | `valk/ro/rLogin.php:60-70` | ✅ (el conteo lo hace el procedimiento almacenado) |
 | RN-07 | Una universidad/sede/carrera/vacuna **solo puede eliminarse si su contador de usos es 0** | `gate/omega/xUniversidad.php:76`, `xSede.php:151`, `xCarrera.php:83`, `xVacuna.php:45` | ✅ |
 | RN-08 | El botón "formato tabla" (consolidado) solo aparece al seleccionar **más de 5 alumnos** | `gate/js/jxUsuario.js` (`$.CheckClick`) | ✅ |

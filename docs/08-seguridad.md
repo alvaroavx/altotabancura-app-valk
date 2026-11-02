@@ -8,6 +8,11 @@ fuera_de_alcance: base de datos, configuración del servidor, red, pruebas diná
 
 # 08 · Revisión de seguridad
 
+> **Nota de vigencia (2026-11-02):** los hallazgos de dispatcher, sesión, CSRF y rutas internas de
+> este informe corresponden al estado previo a Valk 1.1 Etapa 1. La autorización horizontal de
+> certificados permanece pendiente y se diseña en
+> [`valk-1.1/etapa-1-5-autorizacion-certificados.md`](valk-1.1/etapa-1-5-autorizacion-certificados.md).
+
 > ## 🚨 Conclusión ejecutiva
 >
 > **Esta aplicación no debe estar expuesta a Internet en su estado actual.**

@@ -5,6 +5,10 @@ lectura_previa: 01-arquitectura.md
 
 # 04 · Roles, sesiones y control de acceso
 
+> **Nota de vigencia (2026-11-02):** este documento caracteriza el estado anterior a Valk 1.1
+> Etapa 1. El registro de acciones, perfiles, CSRF y rechazos ya fue implementado. Para el estado
+> actual y la brecha horizontal pendiente, consulte [`valk-1.1/README.md`](valk-1.1/README.md).
+
 ## 1. Los tres roles
 
 | `IdTipoUsuario` | Perfil en sesión | Nombre | Se autentica con | Vista de entrada |

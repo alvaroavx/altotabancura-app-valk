@@ -4,7 +4,7 @@ proyecto: avx-app-altotabancura
 nombre_producto: Aplicación de Certificados de Vacunación — Clínica Alto Tabancura
 dominio_produccion: http://vacunatorioaltotabancura.cl/
 stack: PHP 8.5 · framework propio "Valk/Steins" · SQL Server · jQuery
-estado_documentacion: completa (generada por análisis estático del código, 2026-09-09)
+estado_documentacion: actualizada con investigación de Valk 1.1 Etapa 1.5, 2026-11-02
 fuente_de_verdad: el código del repositorio; esta documentación es derivada
 alcance: evidencia estática; no certifica operación, base de datos ni producción
 ---
@@ -44,12 +44,12 @@ Las rutas de código citadas en estos documentos se interpretan desde `src/`, qu
 3. Está construida sobre un **framework propietario no documentado** llamado **Valk** (capa de aplicación) + **Steins** (capa de datos), de autoría de Alvax Informática.
 4. **Toda la lógica de datos vive en procedimientos almacenados de SQL Server**; el PHP no escribe SQL.
 5. Es una **SPA rudimentaria**: `index.php` pinta un cascarón HTML vacío y todo el contenido llega por AJAX como **fragmentos de HTML** (no JSON).
-6. Existe **un solo endpoint HTTP real** (`/g`) que hace *dispatch dinámico* a funciones PHP globales por nombre.
+6. El endpoint `/g` resuelve acciones globales mediante un **registro explícito con denegación por defecto**; conserva el protocolo AJAX heredado.
 7. La salida final del negocio son **PDFs generados con FPDF** escritos a disco en `out/` y servidos por URL.
 8. El código data de **2018–2019**; el repositorio se publicó como *"First upload"* en **2021-11-22** (sin historia previa).
-9. **Existen vulnerabilidades críticas** (ejecución remota de código, acceso no autenticado a datos de salud, credenciales en el repositorio). Ver [`08-seguridad.md`](08-seguridad.md).
-10. Existe una suite Docker de 76 comprobaciones de integración; no hay pruebas unitarias del núcleo,
-    gestor de dependencias, pipeline de despliegue ni migraciones de BD.
+9. Etapa 1 cerró dispatcher, sesión, CSRF y rutas internas; permanece crítica la **autorización horizontal de certificados**. Ver [`valk-1.1/README.md`](valk-1.1/README.md).
+10. El laboratorio tiene 89 verificaciones funcionales y 39 controles de seguridad; todavía no hay
+    pipeline de despliegue ni migraciones de BD versionadas.
 
 ## Mapa de archivos del repositorio
 
@@ -58,12 +58,11 @@ avx-app-altotabancura/
 ├── src/                   # ← raíz ejecutable y código fuente
 │   ├── index.php          # Único punto de entrada HTML (cascarón SPA)
 │   ├── manifest.php       # Configuración del entorno (URLs, flags, versiones)
-│   ├── test.php           # Script de pruebas manual (código muerto, expuesto)
 │   ├── .htaccess / web.config # Reescritura: todo → index.php (Apache / IIS)
-│   ├── log.txt            # Log de texto plano escrito por Log2()
 │   ├── cache/             # Artefactos JS/CSS concatenados generados en runtime
 │   ├── gate/              # ← LA APLICACIÓN (lógica específica del negocio)
 │   │   ├── construct.php  #   Lista de módulos a cargar
+│   │   ├── actions.php    #   Registro explícito de acciones y políticas base
 │   │   ├── shortcut.php   #   Rutas amigables permitidas
 │   │   ├── var.php keys.php meta.php  # Config del "gate"
 │   │   ├── class/  (cXxx.php) # Modelos de dominio → procedimientos almacenados
@@ -104,7 +103,7 @@ Una recomendación, diseño objetivo o plan de remediación no significa que ya 
 | Área | Evidencia disponible | Límite importante |
 |---|---|---|
 | Aplicación | Lectura estática, lint PHP 8.5, pruebas locales de login/certificados y verificación del runtime productivo | La validación local no reemplaza una regresión completa de cada rol en producción |
-| Persistencia | Nombres, parámetros y resultados consumidos de procedimientos | No hay DDL, migraciones, tablas ni procedures versionados |
+| Persistencia | Contratos PHP, definitions críticas, metadatos y agregados del laboratorio local | No hay DDL, migraciones ni procedures versionados; el snapshot puede diferir de producción |
 | Seguridad | Superficie y controles observables en el repositorio | No hubo pentest, escaneo dinámico ni verificación de configuración externa |
 | Operación | Requisitos y runbook propuestos desde el código | No hay despliegue reproducible, CI ni evidencia de producción |
 | Datos clínicos | Flujos y riesgos documentados | Nunca incluir datos reales, credenciales, tokens ni contenido de usuarios |
