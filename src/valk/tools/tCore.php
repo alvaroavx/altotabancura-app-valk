@@ -21,16 +21,15 @@
     }
 
     function Log2($Log,$var_name, $data_mensaje) {
-        $log_file = constant('Root_Fisica');
-        switch($Log){
-            case 'mail':
-                //$log_file .= constant('LogMail');
-                break;
-            default:
-                $log_file .= 'log.txt';//constant('LogDefault');
-                break;
+        $configuredLog = getenv('APP_LOG_FILE');
+        $log_file = ($configuredLog !== false && $configuredLog !== '')
+            ? $configuredLog
+            : sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'valk.log';
+        $fp = @fopen($log_file, 'a');
+        if ($fp === false) {
+            error_log('Valk no pudo abrir su archivo de registro.');
+            return;
         }
-        $fp = fopen($log_file, 'a');
         $script_name = pathinfo($_SERVER['PHP_SELF'], PATHINFO_FILENAME);
         $time = @date('[d/M/Y:H:i:s]');
         if(is_array($data_mensaje) || is_object($data_mensaje)){

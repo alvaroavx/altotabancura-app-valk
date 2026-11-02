@@ -1,6 +1,5 @@
 # RewriteRule: To Origin
 Options +FollowSymLinks
 RewriteEngine On
-RewriteCond %{REQUEST_FILENAME} !-f
-RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^index\.php$ - [L]
 RewriteRule ^.*$ index.php [NC,L,QSA]

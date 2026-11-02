@@ -171,6 +171,26 @@ status="$(post_action "$guest_cookie" "$public_body" LoadMidBlock init 1)"
 assert_eq "200" "$status" "acción pública legítima permanece disponible"
 assert_contains "$public_body" "Plataforma de Certificados" "acción pública conserva su respuesta HTML"
 
+status="$(curl --silent --show-error --output "$tmp_dir/static.js" --write-out '%{http_code}' \
+    "$base_url/valk/js/v1.0/valk.core.js")"
+assert_eq "200" "$status" "recurso JavaScript público permanece disponible"
+assert_contains "$tmp_dir/static.js" "ajaxSend" "recurso estático se sirve como contenido y no se ejecuta"
+
+for internal_path in test.php valk/test.php log.txt valk/loader.php; do
+    status="$(curl --silent --show-error --output "$tmp_dir/internal.txt" --write-out '%{http_code}' \
+        "$base_url/$internal_path")"
+    assert_eq "404" "$status" "ruta interna /$internal_path no es pública"
+done
+
+for traversal_path in 'o/..%2Findex.php' 'o/%2e%2e%2findex.php' 'res/%2e%2e%2findex.php'; do
+    status="$(curl --path-as-is --silent --show-error --output "$tmp_dir/traversal.txt" --write-out '%{http_code}' \
+        "$base_url/$traversal_path")"
+    assert_eq "404" "$status" "ruta manipulada /$traversal_path es rechazada"
+done
+
+status="$(curl --silent --show-error --output "$tmp_dir/g-get.txt" --write-out '%{http_code}' "$base_url/g")"
+assert_eq "400" "$status" "dispatcher rechaza método GET"
+
 unknown_body="$tmp_dir/unknown.txt"
 status="$(post_action "$guest_cookie" "$unknown_body" AccionQueNoExiste)"
 assert_eq "404" "$status" "acción no registrada es rechazada"
@@ -178,6 +198,11 @@ assert_eq "404" "$status" "acción no registrada es rechazada"
 for helper in IniciarSesion CrearCertificado CrearCertificadoTabla UniversidadSelectRework; do
     status="$(post_action "$guest_cookie" "$tmp_dir/helper.txt" "$helper")"
     assert_eq "404" "$status" "helper interno $helper no es despachable"
+done
+
+for debug_action in DatosSesion CleanCache WDTest; do
+    status="$(post_action "$guest_cookie" "$tmp_dir/debug.txt" "$debug_action")"
+    assert_eq "404" "$status" "acción interna $debug_action no es despachable"
 done
 
 status="$(post_action "$guest_cookie" "$tmp_dir/guest-admin.html" LoadAdmin)"
