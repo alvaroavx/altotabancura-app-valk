@@ -21,8 +21,6 @@ function CrearCertificado($IdUsuario, $Certificado, $NombreArchivo) {
         if($NombreArchivo=="") {
             $NombreArchivo = str_replace(' ', '.', $Usuario['Rut'] . ' ' . $Usuario['Nombres']);
         }
-        $U->IngresarCertificado($Codigo, $Usuario['IdUsuario'], $NombreArchivo);
-
         /* Generación Certificado */
         $Certificado->SetFont('Arial', '', 14);
         $Certificado->AddPage();
@@ -57,28 +55,19 @@ function CrearCertificado($IdUsuario, $Certificado, $NombreArchivo) {
  * @param $data
  */
 function GenerarCertificado($data) {
-    if($data['multiple']) {
-        /* Generación PDF */
-        $Certificado = new Certificado();
-        $fecha = new DateTime();
-        $NombreArchivo = 'consolidado'.$fecha->getTimestamp().'.pdf';
-        $URL = constant('Root_Base') . constant('Prefix_Out') . '/' . $NombreArchivo;
-        $Usuarios = explode(',', $data['usuarios']);
-        foreach ($Usuarios as $IdUsuario) {
-            CrearCertificado($IdUsuario, $Certificado, $NombreArchivo);
-        }
-        $Certificado->Output('F', constant('Root_Fisica') . constant('Root_Out') . $NombreArchivo, true);
-        echo $URL;
+    $multiple = !empty($data['multiple']);
+    $Usuarios = CertificateAuthorization::normalizeIds($multiple ? $data['usuarios'] : $data['idusuario'], $multiple);
+    if ($Usuarios === null) {
+        throw new InvalidArgumentException('Solicitud inválida.');
     }
-    else {
-        /* Generación PDF */
-        $Certificado = new Certificado();
-        $NombreArchivo = str_replace(' ', '.', 'certificado'.$data['idusuario']);
-        $URL = constant('Root_Base') . constant('Prefix_Out') . '/' . $NombreArchivo . '.pdf';
-        CrearCertificado($data['idusuario'], $Certificado, $NombreArchivo);
-        $Certificado->Output('F', constant('Root_Fisica') . constant('Root_Out') . $NombreArchivo . '.pdf', true);
-        echo $URL;
+    $Certificado = new Certificado();
+    foreach ($Usuarios as $IdUsuario) {
+        CrearCertificado($IdUsuario, $Certificado, '');
     }
+    $Tipo = $multiple ? 'multiple' : 'individual';
+    $Descarga = $multiple ? 'consolidado.pdf' : 'certificado.pdf';
+    $SimularFallo = getenv('APP_ENV') === 'local' && !empty($data['simulatefailure']);
+    echo GuardarCertificadoAutorizado($Certificado, $Usuarios, $Tipo, $Descarga, $SimularFallo);
 }
 
 function CrearCertificadoTabla($Usuarios, $Certificado, $NombreArchivo) {
@@ -111,13 +100,48 @@ function CrearCertificadoTabla($Usuarios, $Certificado, $NombreArchivo) {
  * @param $data
  */
 function GenerarCertificadoTabla($data) {
-    /* Generación PDF */
+    $Usuarios = CertificateAuthorization::normalizeIds($data['usuarios'], true);
+    if ($Usuarios === null) {
+        throw new InvalidArgumentException('Solicitud inválida.');
+    }
     $Certificado = new Certificado();
-    $fecha = new DateTime();
-    $NombreArchivo = 'consolidado-tabla'.$fecha->getTimestamp().'.pdf';
-    $URL = constant('Root_Base') . constant('Prefix_Out') . '/' . $NombreArchivo;
-    $Usuarios = explode(',', $data['usuarios']);
-    CrearCertificadoTabla($Usuarios, $Certificado, $NombreArchivo);
-    $Certificado->Output('F', constant('Root_Fisica') . constant('Root_Out') . $NombreArchivo, true);
-    echo $URL;
+    CrearCertificadoTabla($Usuarios, $Certificado, '');
+    echo GuardarCertificadoAutorizado($Certificado, $Usuarios, 'table', 'consolidado-tabla.pdf');
+}
+
+function GuardarCertificadoAutorizado($Certificado, array $Usuarios, $Tipo, $NombreDescarga, $SimularFallo = false) {
+    $U = new Usuario();
+    $PublicId = bin2hex(random_bytes(16));
+    $NombreFisico = bin2hex(random_bytes(16)).'.pdf';
+    $Inicio = $U->StartCertificateDocument($Usuarios, $PublicId, $NombreFisico, $NombreDescarga, $Tipo);
+    if (!is_array($Inicio) || !isset($Inicio[0]['IdDocument'])) {
+        throw new RuntimeException('No fue posible iniciar la generación.');
+    }
+    $IdDocument = (int) $Inicio[0]['IdDocument'];
+    $Directorio = constant('Root_Fisica').constant('Root_Out');
+    $Final = $Directorio.$NombreFisico;
+    $Temporal = $Final.'.part-'.bin2hex(random_bytes(8));
+    try {
+        if ($SimularFallo) {
+            throw new RuntimeException('Fallo local simulado.');
+        }
+        $Certificado->Output('F', $Temporal, true);
+        if (!is_file($Temporal) || filesize($Temporal) < 1 || !rename($Temporal, $Final)) {
+            throw new RuntimeException('No fue posible publicar el documento.');
+        }
+        $Resultado = $U->CompleteCertificateDocument($IdDocument);
+        if (is_string($Resultado)) {
+            throw new RuntimeException('No fue posible completar la emisión.');
+        }
+    } catch (Throwable $error) {
+        if (is_file($Temporal)) {
+            unlink($Temporal);
+        }
+        if (is_file($Final)) {
+            unlink($Final);
+        }
+        $U->FailCertificateDocument($IdDocument);
+        throw $error;
+    }
+    return constant('Root_Base').constant('Prefix_Out').'/'.$PublicId.'.pdf';
 }
