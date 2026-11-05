@@ -141,7 +141,7 @@ login() {
 }
 
 [[ "${APP_ENV:-}" == "local" ]] || fail "La suite sólo puede ejecutarse con APP_ENV=local"
-[[ "$base_url" == "http://127.0.0.1:8080" ]] || fail "La suite exige el laboratorio localhost"
+[[ "$base_url" =~ ^http://127\.0\.0\.1:[0-9]+$ ]] || fail "La suite exige el laboratorio localhost"
 ./scripts/prepare-test-accounts.sh >/dev/null
 pass "fixtures ficticios preparados"
 

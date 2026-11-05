@@ -24,6 +24,7 @@ trap 'rm -f "$temp_env"' EXIT
 
 cat >"$temp_env" <<EOF
 APP_ENV=local
+APP_HTTP_PORT=8080
 APP_BASE_URL=http://127.0.0.1:8080/
 APP_DEBUG=0
 APP_DB_HOST=sqlserver
