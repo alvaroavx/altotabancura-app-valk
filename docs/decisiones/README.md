@@ -8,7 +8,9 @@
 | D-04 | Usar errores HTTP controlados con compatibilidad AJAX central | 2026-11-02 | vigente |
 | D-05 | Investigar la autorización de certificados antes de modificarla | 2026-11-02 | vigente |
 | D-06 | Proteger con CSRF las acciones que corresponda | 2026-11-02 | vigente |
-| D-07 | Mantener la Etapa 1.5 como investigación sin implementar reglas funcionales | 2026-11-02 | vigente |
+| D-07 | Mantener la Etapa 1.5 como investigación sin implementar reglas funcionales | 2026-11-02 | reemplazada por D-08 |
+| D-08 | Aplicar autorización horizontal a certificados | 2026-11-05 | vigente |
+| D-09 | Trabajar Valk 1.1 en un único checkout y ramas sucesivas | 2026-11-05 | vigente |
 
 ## D-01: Adoptar PHP 8.5 como runtime soportado
 
@@ -151,7 +153,7 @@ o una política de origen que permita retirar CSRF con garantías equivalentes.
 
 ## D-07: Mantener la Etapa 1.5 como investigación sin implementar reglas funcionales
 
-**Fecha:** 2026-11-02 | **Decidió:** Álvaro Vargas | **Estado:** vigente
+**Fecha:** 2026-11-02 | **Decidió:** Álvaro Vargas | **Estado:** reemplazada por D-08
 
 **Contexto:** La Etapa 1 cerró autorización por perfil, pero confirmó que generación y descarga no
 validan propiedad. Alumno-propio, docente-universidad y administrador-global son hipótesis razonables,
@@ -170,3 +172,56 @@ esta etapa es una decisión informada, no una remediación ni evidencia de segur
 
 **Condiciones de revisión:** Cerrar esta restricción únicamente cuando Álvaro Vargas apruebe por escrito
 el alcance de alumno, docente, administrador y descarga anónima, habilitando una etapa de implementación.
+
+## D-08: Aplicar autorización horizontal a certificados
+
+**Fecha:** 2026-11-05 | **Decidió:** Álvaro Vargas | **Estado:** vigente
+
+**Contexto:** La investigación de Etapa 1.5 confirmó que el control por perfil no relaciona al actor
+autenticado con el alumno o documento solicitado. Álvaro Vargas aprobó expresamente las reglas
+funcionales que permiten cerrar esta exposición sin cambiar los casos de uso legítimos.
+
+**Alternativas descartadas:**
+
+- Mantener la Etapa 1.5 sólo como investigación — deja vigente la autorización horizontal insuficiente confirmada en D-07.
+- Confiar en filtros, identificadores o nombres enviados por el navegador — el cliente no constituye una frontera de autorización.
+- Autorizar únicamente en PHP o únicamente en SQL — una sola barrera no cubre simultáneamente despacho, cambio de alcance y registro de emisión.
+- Conservar enlaces anónimos por compatibilidad — conocer una URL no demuestra autorización y no existe un caso institucional aprobado que lo exija.
+
+**Decisión:** El alumno sólo puede consultar, generar y descargar recursos propios; el docente puede
+operar sobre alumnos de toda su universidad, derivada de la sesión; el administrador tiene alcance
+global; y toda descarga exige autenticación. La aplicación usará `authorizer` por recurso, contratos SQL
+con actor y objetivo, generación masiva validada completamente antes de producir resultados y descargas
+mediadas mediante identificadores opacos. D-08 reemplaza la restricción de implementación de D-07.
+
+**Consecuencias asumidas:** Se conservan `POST /g`, `rawdata`, nombres de acciones, navegación y formato
+PDF, pero las URLs históricas dejan de conceder acceso por sí solas. Los documentos históricos cuya
+pertenencia no pueda demostrarse se reservan para recuperación administrativa explícita y auditable.
+La política de retención, limpieza o regeneración histórica permanece fuera de esta decisión.
+
+**Condiciones de revisión:** Reabrir si la institución acredita consumidores externos legítimos de
+enlaces anónimos, limita el alcance docente por sede o carrera, modifica el alcance global del
+administrador o establece una política formal de conservación documental incompatible.
+
+## D-09: Trabajar Valk 1.1 en un único checkout y ramas sucesivas
+
+**Fecha:** 2026-11-05 | **Decidió:** Álvaro Vargas | **Estado:** vigente
+
+**Contexto:** El aislamiento mediante un segundo worktree hizo menos visible la documentación y creó
+dos carpetas del mismo proyecto. El trabajo seguirá aislado por ramas, pero debe ser accesible desde el
+directorio habitual de Alto Tabancura.
+
+**Alternativas descartadas:**
+
+- Mantener un worktree adicional permanente — duplica carpetas y dificulta encontrar los entregables.
+- Implementar directamente sobre `main` o `qa` — elimina el aislamiento necesario para revisión y merge posterior.
+
+**Decisión:** Valk 1.1 se desarrollará en un único checkout del repositorio, cambiando a ramas derivadas
+de `main` y conservando cada etapa como ancestro; la integración a `main` se realizará posteriormente
+mediante un merge explícito.
+
+**Consecuencias asumidas:** Antes de cambiar de rama deben preservarse los cambios locales no
+relacionados. No se trabajará simultáneamente en dos ramas del repositorio desde carpetas diferentes.
+
+**Condiciones de revisión:** Revisar únicamente si se necesita trabajo concurrente real sobre ramas
+incompatibles y Álvaro Vargas autoriza expresamente recuperar el uso de worktrees.
