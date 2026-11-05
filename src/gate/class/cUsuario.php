@@ -33,6 +33,9 @@ class Usuario extends Wiss {
      * @return mixed
      */
     public function GetPaginado($Busqueda, $IdUniversidad, $IdSede, $IdCarrera, $FechaVacunaDesde, $FechaVacunaHasta, $NumeroPagina, $TamanoPagina, $OrderBy) {
+        if (Sesion('perfil') === 'docente') {
+            $IdUniversidad = Sesion('universidad');
+        }
         $Datos['IdUsuario'] = Sesion('idusuario');
         $Datos['Busqueda'] = $Busqueda;
         $Datos['IdUniversidad'] = $IdUniversidad;
@@ -57,6 +60,9 @@ class Usuario extends Wiss {
      * @return mixed
      */
     public function GetPaginadoTotal($Busqueda, $IdUniversidad, $IdSede, $IdCarrera, $FechaVacunaDesde, $FechaVacunaHasta) {
+        if (Sesion('perfil') === 'docente') {
+            $IdUniversidad = Sesion('universidad');
+        }
         $Datos['IdUsuario'] = Sesion('idusuario');
         $Datos['Busqueda'] = $Busqueda;
         $Datos['IdUniversidad'] = $IdUniversidad;
@@ -109,6 +115,33 @@ class Usuario extends Wiss {
     public function GetVaccines($IdUsuario) {
         $Datos['IdUsuario'] = $IdUsuario;
         return Wiss::Query('spSel_Usuario_Vacunas', $Datos);
+    }
+
+    public function AuthorizeCertificateTargets(array $IdsUsuario) {
+        return Wiss::Query('spValk11_AutorizarUsuarios', [
+            'IdActor' => Sesion('idusuario'),
+            'IdsUsuario' => implode(',', $IdsUsuario),
+        ]);
+    }
+
+    public function StartCertificateDocument(array $IdsUsuario, $PublicId, $PhysicalName, $DownloadName, $DocumentType) {
+        return Wiss::Query('spValk11_CertificadoIniciar', [
+            'IdActor' => Sesion('idusuario'), 'IdsUsuario' => implode(',', $IdsUsuario),
+            'PublicId' => $PublicId, 'PhysicalName' => $PhysicalName,
+            'DownloadName' => $DownloadName, 'DocumentType' => $DocumentType,
+        ]);
+    }
+
+    public function CompleteCertificateDocument($IdDocument) {
+        return Wiss::Query('spValk11_CertificadoCompletar', ['IdDocument' => $IdDocument, 'IdActor' => Sesion('idusuario')]);
+    }
+
+    public function FailCertificateDocument($IdDocument) {
+        return Wiss::Query('spValk11_CertificadoFallar', ['IdDocument' => $IdDocument, 'IdActor' => Sesion('idusuario')]);
+    }
+
+    public function GetCertificateDocument($PublicId) {
+        return Wiss::Query('spValk11_CertificadoDescargar', ['PublicId' => $PublicId, 'IdActor' => Sesion('idusuario')]);
     }
 
     public function CreateModify($IdUsuario, $Nombres, $Apellidos, $Username, $Rut, $FechaNacimiento, $IdCarrera, $IdSede, $Password, $IdTipoUsuario) {

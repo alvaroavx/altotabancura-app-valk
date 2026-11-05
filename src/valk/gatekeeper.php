@@ -110,8 +110,16 @@ if ($action['csrf']) {
 }
 
 if ($action['authorizer'] !== null) {
-    if (!is_callable($action['authorizer']) || call_user_func($action['authorizer'], $raw_data) !== true) {
-        ValkGateError(403, 'Acceso denegado.');
+    if (!is_callable($action['authorizer'])) {
+        ValkGateError(500, 'El servicio no está disponible.');
+        return;
+    }
+    $authorization = call_user_func($action['authorizer'], $raw_data);
+    if ($authorization !== true) {
+        $status = is_array($authorization) && in_array(($authorization['status'] ?? 0), [400, 403, 404], true)
+            ? $authorization['status']
+            : 403;
+        ValkGateError($status, $status === 400 ? 'Solicitud inválida.' : 'Acceso denegado.');
         return;
     }
 }

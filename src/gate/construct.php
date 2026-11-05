@@ -23,5 +23,6 @@ Njong Alvax
         'Usuario',
         'Vacuna',
         'Certificado',
+        'CertificateAuthorization',
     ];
 }

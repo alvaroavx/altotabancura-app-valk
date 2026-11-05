@@ -57,9 +57,9 @@ return [
     'LoadSelectSedeByCarrera' => $defineAction('LoadSelectSedeByCarrera', 'authenticated', ['idCarrera'], false, ['docente', 'admin']),
     'LoadSelectUniversidad' => $defineAction('LoadSelectUniversidad', 'authenticated', [], false, ['docente', 'admin']),
 
-    // Certificados: se exige sesión, pero la autorización por recurso queda pendiente de D-05.
-    'GenerarCertificado' => $defineAction('GenerarCertificado', 'authenticated', ['multiple'], true, ['alumno', 'docente', 'admin']),
-    'GenerarCertificadoTabla' => $defineAction('GenerarCertificadoTabla', 'authenticated', ['usuarios'], true, ['docente', 'admin']),
+    // Certificados: perfil y pertenencia del recurso se validan antes del handler.
+    'GenerarCertificado' => $defineAction('GenerarCertificado', 'authenticated', ['multiple'], true, ['alumno', 'docente', 'admin'], ['CertificateAuthorization', 'authorizeGeneration']),
+    'GenerarCertificadoTabla' => $defineAction('GenerarCertificadoTabla', 'authenticated', ['usuarios'], true, ['docente', 'admin'], ['CertificateAuthorization', 'authorizeTable']),
 
     // Acciones administrativas.
     'VistaAdmin' => $defineAction('VistaAdmin', 'admin'),
