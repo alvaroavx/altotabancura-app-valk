@@ -14,14 +14,11 @@ $.GenerarMultiplesCertificados = function() {
         var idusuario = $(this).attr('data-idusuario'); 
         usuarios.push(idusuario);
     });
-    if(usuarios.length <= 5) {
-        var i;
-        for(i=0; i<usuarios.length; i++) {
-            $.GenerarCertificado(usuarios[i]);
-        }
+    if(usuarios.length === 1) {
+        $.GenerarCertificado(usuarios[0]);
         $(".cargando").removeClass("up");
     }
-    else {
+    else if(usuarios.length > 1) {
         $.ajax({
             data: $.RawData('GenerarCertificado', {
                 'usuarios': usuarios,
@@ -50,6 +47,9 @@ $.GenerarMultiplesCertificados = function() {
                 $(".cargando").removeClass("up");
             }
         });
+    }
+    else {
+        $(".cargando").removeClass("up");
     }
 };
 

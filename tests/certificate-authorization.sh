@@ -55,6 +55,8 @@ reject_no_effect(){
 }
 
 [[ "${APP_ENV:-}" == local ]] || fail "suite sólo local"
+grep -Fq 'usuarios.length > 1' src/gate/js/jxCertificado.js || fail "cliente no conserva generación múltiple atómica"
+grep -Fq 'usuarios.length > 1' src/cache/jx1.0.js || fail "bundle no conserva generación múltiple atómica"
 ./scripts/prepare-test-accounts.sh >/dev/null
 a1="$(scalar "SELECT IdUsuario FROM dbo.Usuario WHERE Username='99999991';")"
 a2="$(scalar "SELECT IdUsuario FROM dbo.Usuario WHERE Username='99999992';")"
@@ -87,7 +89,7 @@ status="$(curl -sS -o "$tmp_dir/ac16" -w '%{http_code}' "$own_url")"; assert_sta
 status="$(curl -sS -b "$student2" -o "$tmp_dir/ac17" -w '%{http_code}' "$own_url")"; assert_status "$status" 404 AC-17; pass 'AC-17 alumno no descarga certificado ajeno'
 status="$(curl -sS -b "$teacher" -o "$tmp_dir/ac18" -w '%{http_code}' "$teacher_url")"; assert_status "$status" 200 AC-18; [[ "$(head -c 5 "$tmp_dir/ac18")" == '%PDF-' ]] || fail AC-18; pass 'AC-18 docente descarga consolidado autorizado'
 
-mixed_id='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'; physical="$(scalar "SELECT TOP(1) PhysicalName FROM dbo.ValkCertificateDocument WHERE PublicId='${teacher_url##*/}' OR Status='Ready' ORDER BY IdDocument DESC;")"; physical="${physical%.pdf}.pdf"
+mixed_id='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
 admin_sql -Q "SET NOCOUNT ON; DELETE FROM dbo.ValkCertificateDocumentUser WHERE IdDocument IN(SELECT IdDocument FROM dbo.ValkCertificateDocument WHERE PublicId='$mixed_id'); DELETE FROM dbo.ValkCertificateDocument WHERE PublicId='$mixed_id'; INSERT dbo.ValkCertificateDocument(PublicId,PhysicalName,DownloadName,DocumentType,IdActor,Status,CompletedAt) VALUES('$mixed_id','mixed-test-nonexistent.pdf','mixed.pdf','multiple',(SELECT IdUsuario FROM dbo.Usuario WHERE Username='alvaro@avx.cl'),'Ready',SYSUTCDATETIME()); DECLARE @d bigint=SCOPE_IDENTITY(); INSERT dbo.ValkCertificateDocumentUser VALUES(@d,$a1),(@d,$b1);" >/dev/null
 status="$(curl -sS -b "$teacher" -o "$tmp_dir/ac19" -w '%{http_code}' "$base_url/o/$mixed_id.pdf")"; assert_status "$status" 404 AC-19; pass 'AC-19 docente no descarga consolidado mixto'
 status="$(post "$admin" "$tmp_dir/ac20" GenerarCertificado idusuario "$b1" multiple 0)"; assert_status "$status" 200 AC-20; admin_url="$(cat "$tmp_dir/ac20")"; status="$(curl -sS -b "$admin" -o "$tmp_dir/ac20.pdf" -w '%{http_code}' "$admin_url")"; assert_status "$status" 200 AC-20; pass 'AC-20 administrador opera globalmente'
