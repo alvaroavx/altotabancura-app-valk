@@ -5,7 +5,7 @@ function AlphonseError($status = 404)
 {
     http_response_code($status);
     header('Content-Type: text/plain; charset=UTF-8');
-    echo $status === 400 ? 'Solicitud inválida.' : 'Recurso no disponible.';
+    echo $status === 400 ? 'Solicitud inválida.' : ($status === 401 ? 'Autenticación requerida.' : 'Recurso no disponible.');
     exit();
 }
 
@@ -94,12 +94,32 @@ if ($staticFile !== false) {
     AlphonseServeFile($staticFile);
 }
 
-if (preg_match('~^/' . preg_quote(constant('Prefix_Out'), '~') . '/([A-Za-z0-9._-]+\.(?:pdf|xlsx))$~i', $Url, $matches)) {
+if (preg_match('~^/' . preg_quote(constant('Prefix_Out'), '~') . '/([a-f0-9]{32})\.pdf$~i', $Url, $matches)) {
+    if (ValidaSesion() !== 1) {
+        AlphonseError(401);
+    }
+    require_once($root . constant('File_Class'));
+    $document = CertificateAuthorization::resolveDownload(strtolower($matches[1]));
+    if ($document === null) {
+        AlphonseError(404);
+    }
+    $outputFile = AlphonseContainedFile($root . constant('Root_Out'), $document['PhysicalName']);
+    if ($outputFile === false) {
+        AlphonseError(404);
+    }
+    AlphonseServeFile($outputFile, $document['DownloadName']);
+}
+
+if (preg_match('~^/' . preg_quote(constant('Prefix_Out'), '~') . '/([A-Za-z0-9._-]+\.xlsx)$~i', $Url, $matches)) {
     $outputFile = AlphonseContainedFile($root . constant('Root_Out'), $matches[1]);
     if ($outputFile === false) {
         AlphonseError(404);
     }
     AlphonseServeFile($outputFile, $matches[1]);
+}
+
+if (preg_match('~^/' . preg_quote(constant('Prefix_Out'), '~') . '/.+\.pdf$~i', $Url)) {
+    AlphonseError(ValidaSesion() === 1 ? 404 : 401);
 }
 
 if ($Url === '/' . constant('Prefix_Gate')) {
