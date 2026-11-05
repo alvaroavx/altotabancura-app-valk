@@ -1,5 +1,5 @@
 # Plan: autorización horizontal de certificados
-**Fecha del plan:** 2026-11-02 | **Versión:** 0.1 | **Estado:** borrador; requiere decisiones institucionales
+**Fecha del plan:** 2026-11-02 | **Versión:** 1.0 actualizada 2026-11-05 | **Estado:** bloques A–E ejecutados localmente
 
 ## Resumen ejecutivo
 
@@ -48,19 +48,52 @@ dedicación y ventana SQL.
 
 | Hito | Criterio de cumplimiento | Fecha probable |
 |---|---|---|
-| H1 · Política aprobada | decisiones 1–4 del informe firmadas | sin fecha; depende de responsable funcional |
-| H2 · Autorización de generación | AC-01–AC-15 verdes y baseline intacta | sin fecha; capacidad no informada |
-| H3 · Descarga segura | AC-16–AC-23 verdes, sin acceso directo | sin fecha; depende de H2 y esquema |
-| H4 · Release candidata | suites, migración y rollback revisados | sin fecha; no autoriza despliegue |
+| H1 · Política aprobada | D-08 registra alumno/docente/admin/anónimo | completado localmente 2026-11-05 |
+| H2 · Autorización de generación | AC-01–AC-15 verdes y baseline intacta | completado localmente 2026-11-05 |
+| H3 · Descarga segura | AC-16–AC-23 verdes, sin acceso directo | completado localmente 2026-11-05 |
+| H4 · Release candidata | suites, migración y rollback revisados | pendiente de revisión humana; no autoriza despliegue |
 
-## Decisiones que requiere el jefe de proyecto
+## Decisiones funcionales cerradas
 
-- **Alcance docente:** universidad completa vs. sede/carrera. Recomendación: universidad completa sólo
-  si la clínica confirma que una cuenta representa a toda la institución.
-- **Alcance admin:** global vs. institucional. Recomendación: global únicamente para personal clínica
-  identificado; si existen admins universitarios, crear perfil/alcance distinto.
-- **Descarga anónima:** prohibir vs. enlaces firmados. Recomendación: prohibir inicialmente; agregar
-  firma sólo con caso de negocio y caducidad definidos.
-- **Históricos:** migrar vs. reemitir. Recomendación: mapear lo demostrable, poner en cuarentena tablas
-  sin asociación y reemitir bajo autorización.
-- **Lista mixta:** rechazo atómico vs. filtrado. Recomendación: rechazo atómico para trazabilidad.
+- D-08 fijó docente a universidad completa, administrador global, descarga siempre autenticada y
+  rechazo atómico de listas mixtas.
+- Continúan pendientes de Susana la conservación, reemisión, recuperación administrativa y existencia
+  de consumidores externos de documentos históricos.
+
+## Plan de despliegue y rollback (no ejecutado)
+
+### Supuestos de operación
+
+1. Existe respaldo verificado de la base inmediatamente anterior a la ventana.
+2. SmarterASP permite ejecutar el script con una cuenta DDL separada del usuario de runtime.
+3. La versión PHP desplegada es 8.5 y `APP_OUTPUT_DIR` apunta a un directorio escribible no público.
+4. No se despliega si Susana confirma un consumidor externo crítico de enlaces anónimos sin acordar transición.
+
+### Secuencia
+
+| # | Tarea | Evidencia de término | Estimación opt/prob/pes | Ruta crítica |
+|---|---|---|---:|:---:|
+| 1 | Capturar respaldo y conteos | backup restaurable y conteos base | 15 / 30 / 60 min | sí |
+| 2 | Activar ventana de mantenimiento | generación detenida; lectura controlada | 5 / 10 / 20 min | sí |
+| 3 | Ejecutar migración SQL | tablas, constraints y 5 procedures presentes | 5 / 15 / 30 min | sí |
+| 4 | Probar procedures con transacción reversible | alumno/docente/admin devuelven alcance esperado | 10 / 20 / 40 min | sí |
+| 5 | Publicar `src/` de la rama aprobada | hash/versión de artefacto registrados | 10 / 20 / 40 min | sí |
+| 6 | Ejecutar smoke autenticado | propio 200, ajeno bloqueado, anónimo 401, PDF válido | 15 / 30 / 60 min | sí |
+| 7 | Cerrar mantenimiento y observar | errores 5xx y tiempos dentro de umbral | 15 / 30 / 60 min | no |
+
+### Rollback
+
+- Si falla la migración antes del despliegue PHP: revertir la transacción/script, mantener la versión
+  anterior y analizar fuera de ventana.
+- Si falla PHP después de migrar: volver al artefacto anterior; las tablas/procedures aditivos pueden
+  permanecer sin afectar el runtime viejo. Esto reabre temporalmente la descarga pública histórica y
+  requiere aceptación explícita del incidente de seguridad; la opción recomendada es mantenimiento y
+  corrección forward.
+- No eliminar `ValkCertificateDocument*` si existen emisiones nuevas: hacerlo perdería trazabilidad.
+- Si el directorio no es escribible: mantener mantenimiento, corregir permisos y reintentar; no marcar
+  documentos manualmente como `Ready`.
+
+### Gate de salida
+
+No desplegar con migración parcial, suite horizontal fallida, `APP_OUTPUT_DIR` público, usuario SQL sin
+`EXECUTE`, consumidores externos no resueltos o ausencia de respaldo restaurable.

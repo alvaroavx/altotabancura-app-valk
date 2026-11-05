@@ -1,75 +1,77 @@
 # Registro de riesgos — autorización de certificados
-**Última revisión:** 2026-11-02
+**Última revisión:** 2026-11-05
 
-## Problemas materializados
+## Problemas materializados y estado local
 
 | ID | Problema | Evidencia | Tratamiento propuesto |
 |---|---|---|---|
-| P-01 | El actor autenticado puede solicitar IDs ajenos | handlers y procedures usan objetivo del navegador | authorizer + SQL actor/objetivo |
-| P-02 | La universidad docente es filtro manipulable | DOM y procedure aceptan `IdUniversidad` solicitado | derivar alcance desde actor en SQL |
-| P-03 | Descarga pública por nombre | Alphonse sirve `/o` sin sesión | mediador autenticado |
-| P-04 | Registro/archivo pueden quedar parciales | inserción ocurre antes de `Output`; múltiple itera | archivo con estados + procedure transaccional |
+| P-01 | El actor autenticado puede solicitar IDs ajenos | handlers y procedures usan objetivo del navegador | mitigado localmente; no desplegado |
+| P-02 | La universidad docente es filtro manipulable | DOM y procedure aceptan `IdUniversidad` solicitado | mitigado localmente; filtro se deriva de sesión |
+| P-03 | Descarga pública por nombre | Alphonse sirve `/o` sin sesión | mitigado localmente; ID opaco + sesión + SQL |
+| P-04 | Registro/archivo pueden quedar parciales | inserción ocurre antes de `Output`; múltiple itera | mitigado localmente; Pending/Ready/Failed |
 
 ## DECISIONES REQUERIDAS (riesgos que no pueden esperar)
 
-### R-01: Alcance institucional incorrecto
-- Causa → evento → impacto: el modelo asigna una sede a cada actor pero la UI sugiere reglas distintas
-  → se implementa universidad/global sin ratificación → se bloquea trabajo legítimo o se exponen datos.
+### R-01: Política histórica no definida
+- Causa → evento → impacto: consolidados y tablas antiguas no identifican inequívocamente participantes
+  → se intenta recuperar o migrar por nombre → un tercero podría recibir un documento ajeno.
 - Probabilidad / Impacto: alta / crítico.
-- Disparador: inicio de implementación de authorizers.
+- Disparador: solicitud de recuperación o migración de un PDF histórico no asociado de forma completa.
 - Opciones:
-  A) confirmar universidad completa para docente y global para admin; costo funcional bajo.
-  B) modelar alcance explícito por actor/sede/carrera; mayor cambio SQL y administrativo.
-- Recomendación del agente: confirmar actores reales; usar B si existe más de un tipo de administrador.
-- **Decisión: PENDIENTE de Álvaro Vargas y responsable funcional clínica.**
+  A) reemitir desde alumnos autorizados y conservar el original aislado; costo operativo medio, riesgo bajo.
+  B) implementar recuperación administrativa auditada de originales; costo técnico/operativo mayor.
+- Recomendación del agente: A como predeterminado; B sólo con requisitos de conservación aprobados.
+- **Decisión: PENDIENTE de Susana.**
 
-### R-02: Romper una compartición anónima desconocida
+### R-02: Consumidores externos de enlaces antiguos
 - Causa → evento → impacto: `/o` fue público históricamente y no hay telemetría documentada → se exige
   sesión → enlaces enviados fuera del sistema dejan de funcionar.
 - Probabilidad / Impacto: media / mayor; el impacto de mantenerlo es crítico para privacidad.
-- Disparador: retirar entrega directa de `/o`.
+- Disparador: inventario o reclamo de un consumidor externo antes/durante despliegue.
 - Opciones:
   A) denegar anónimos y aceptar ruptura de usos no aprobados.
   B) habilitar enlaces firmados con emisor, alcance, caducidad y revocación.
 - Recomendación del agente: A por defecto; B sólo con caso institucional confirmado.
-- **Decisión: PENDIENTE de Álvaro Vargas y responsable funcional/privacidad.**
+- **Decisión: PENDIENTE de Susana; D-08 prohíbe acceso anónimo mientras no exista evidencia nueva.**
 
-### R-03: Históricos sin propietario de archivo suficiente
-- Causa → evento → impacto: URL no única y tabla sin registro → migración infiere mal participantes →
-  tercero recibe un consolidado ajeno o se pierde acceso legítimo.
-- Probabilidad / Impacto: alta / crítico.
-- Disparador: primer inventario/migración de archivos existentes.
-- Opciones:
-  A) mapear sólo evidencia inequívoca y poner el resto en cuarentena/reemisión.
-  B) conservar acceso global administrativo a no mapeados.
-- Recomendación del agente: A; B sólo para recuperación manual auditada.
-- **Decisión: PENDIENTE de Álvaro Vargas y responsable funcional clínica.**
-
-### R-04: Inconsistencia entre SQL y filesystem
-- Causa → evento → impacto: no hay transacción distribuida → falla entre registro y movimiento → fila sin
-  PDF o PDF sin auditoría.
+### R-03: Orden incorrecto de despliegue
+- Causa → evento → impacto: PHP depende de tablas/procedures nuevos → se publica PHP antes de SQL →
+  generación y descarga fallan con respuestas controladas 404/500.
 - Probabilidad / Impacto: media / mayor.
-- Disparador: diseño de persistence del archivo.
+- Disparador: ventana productiva sin checklist y verificación SQL previa.
 - Opciones:
-  A) estado Pending/Ready/Failed + compensación; costo medio.
-  B) mejor esfuerzo sin estado; costo bajo y deuda operativa alta.
-- Recomendación del agente: A.
-- **Decisión: PENDIENTE de Álvaro Vargas al aprobar el esquema.**
+  A) migración SQL, prueba reversible y luego PHP; agrega 20–40 minutos a la ventana.
+  B) publicar todo simultáneamente sin gate; menor tiempo, mayor riesgo.
+- Recomendación del agente: A, según el plan versionado.
+- **Decisión: PENDIENTE del responsable del despliegue antes de producción.**
+
+### R-04: Proceso interrumpido deja Pending y archivo huérfano
+- Causa → evento → impacto: el proceso muere después del rename y antes de completar SQL → queda archivo
+  físico no descargable y fila `Pending` → aumenta almacenamiento y exige reconciliación manual.
+- Probabilidad / Impacto: media / mayor.
+- Disparador: existencia de un `Pending` más antiguo que el timeout operacional acordado.
+- Opciones:
+  A) aceptar temporalmente y crear reporte/reconciliación antes de producción; costo bajo-medio.
+  B) agregar job automático de limpieza ahora; costo mayor y política de retención aún no aprobada.
+- Recomendación del agente: A; no borrar automáticamente hasta que Susana defina conservación.
+- **Decisión: PENDIENTE de Susana para automatizar limpieza.**
 
 ## Riesgos activos monitoreados
 
 | ID | Riesgo (causa→evento→impacto) | Prob. | Impacto | Disparador | Mitigación en curso | Dueño |
 |---|---|---:|---|---|---|---|
-| R-05 | nombre predecible/colisión → sobrescritura → descarga equivocada | alta | crítico | generación concurrente | ID y nombre opacos | por asignar |
-| R-06 | sin índice por URL/usuario → mediación escanea 159k+ filas → latencia | media | mayor | plan con scan o p95 degradado | índices medidos en copia local | por asignar |
-| R-07 | pertenencia cambia entre autorización e inserción → TOCTOU → emisión fuera de alcance | media | mayor | policy y registro en llamadas distintas | revalidar en procedure de emisión | por asignar |
-| R-08 | lista de cientos provoca N consultas → carga SQL → timeouts | alta | mayor | una query por alumno | autorización set-based | por asignar |
-| R-09 | respuesta 403 revela existencia → enumeración → fuga lateral | media | mayor | diferencias observables | política uniforme 403/404 y pruebas | por asignar |
+| R-05 | cambio de alcance durante generación → emisión fuera de alcance | baja | mayor | revalidación SQL falla | transacción y revalidación al completar | operación Alto Tabancura |
+| R-06 | conjuntos muy grandes → PDF/SQL supera timeout → `Failed` | media | mayor | tiempos o memoria superan umbral productivo | medir volumen real antes de producción | operación Alto Tabancura |
+| R-07 | consumidor SQL lee `Certificado.URL` como URL pública → integración falla | media | mayor | inventario detecta consultas externas | verificar consumidores; documentar nuevo significado | Susana/operación |
+| R-08 | base productiva difiere del backup → migración falla | media | mayor | preflight encuentra schema distinto | backup + validación de objetos/columnas | responsable despliegue |
 
 ## Riesgos aceptados
 
-Ninguno. La Etapa 1.5 no autoriza aceptación de riesgo.
+| ID | Riesgo | Aceptado por | Fecha | Condición de revisión |
+|---|---|---|---|---|
+| R-A01 | Los enlaces anónimos dejan de funcionar | Álvaro Vargas | 2026-11-05 | evidencia de consumidor legítimo o caso formal de enlace firmado |
 
 ## Cerrados / materializados
 
-Los defectos P-01 a P-04 ya existen y se registran como problemas, no como riesgos futuros.
+Los problemas P-01 a P-04 están mitigados sólo en la rama y el laboratorio; siguen materializados en
+cualquier despliegue que aún ejecute la versión anterior.

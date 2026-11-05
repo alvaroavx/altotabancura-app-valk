@@ -1,6 +1,8 @@
 # Diseño de pruebas de autorización de certificados
 
-**Estado:** propuesta; no implementada ni ejecutada
+**Estado:** implementada; 23/23 casos aprobados localmente el 2026-11-05
+
+**Suite ejecutable:** `tests/certificate-authorization.sh`
 
 ## Fixtures sintéticos
 

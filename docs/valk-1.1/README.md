@@ -8,7 +8,7 @@ Esta carpeta conserva la investigación y las decisiones de la evolución increm
 |---|---|---|
 | 0 · Caracterización y contratos | completada en la rama de trabajo | [Informe de caracterización](etapa-0-caracterizacion.md) |
 | 1 · Seguridad del núcleo | completada en rama local; pendiente de revisión | [Informe de cierre](etapa-1-seguridad.md) |
-| 1.5 · Autorización de certificados | diseño completado; decisiones funcionales pendientes | [Informe de diseño](etapa-1-5-autorizacion-certificados.md) |
+| 1.5 · Autorización de certificados | implementada y validada localmente; no desplegada | [Informe de implementación](etapa-1-5-implementacion.md) |
 | 2 · Robustez y confiabilidad | no iniciada | — |
 | 3 · Rendimiento y escalabilidad | no iniciada | — |
 | 4 · Experiencia de desarrollo | no iniciada | — |
@@ -28,6 +28,7 @@ clínicos ni respuestas con información personal a esta documentación.
 - [Matriz completa de acciones](matriz-acciones.md)
 - [Investigación de autorización de certificados](autorizacion-certificados.md)
 - [Diseño de autorización de certificados](etapa-1-5-autorizacion-certificados.md)
+- [Implementación de autorización de certificados](etapa-1-5-implementacion.md)
 - [Pruebas propuestas](pruebas-autorizacion-certificados.md)
 - [Plan incremental](plan-implementacion-autorizacion-certificados.md)
 - [Registro de riesgos](riesgos-autorizacion-certificados.md)
