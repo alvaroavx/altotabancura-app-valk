@@ -229,13 +229,15 @@ for index in "${!student_users[@]}"; do
     post_action "$cookie_jar" "$generate_body" GenerarCertificado \
         idusuario "$user_id" multiple 0
 
-    expected_url="$base_url/o/certificado${user_id}.pdf"
-    assert_eq "$expected_url" "$(cat "$generate_body")" "$username genera una URL local de certificado"
+    expected_url="$(cat "$generate_body")"
+    [[ "$expected_url" =~ ^$base_url/o/[a-f0-9]{32}\.pdf$ ]] || fail "$username no generó una URL opaca local"
+    pass "$username genera una URL opaca local de certificado"
 
     certificates_after="$(sql_scalar "SELECT COUNT(*) FROM dbo.Certificado WHERE IdUsuario=$user_id;")"
     assert_eq "$((certificates_before + 1))" "$certificates_after" "$username registra la emisión en SQL Server"
 
     download_status="$(curl --silent --show-error \
+        --cookie "$cookie_jar" \
         --dump-header "$pdf_headers" --output "$pdf_file" --write-out '%{http_code}' \
         "$expected_url")"
     assert_eq "200" "$download_status" "$username descarga el certificado"
@@ -320,12 +322,12 @@ multiple_before="$(sql_scalar "SELECT COUNT(*) FROM dbo.Certificado WHERE IdUsua
 post_action "$admin_cookie" "$tmp_dir/admin-multiple-url.txt" GenerarCertificado \
     multiple 1 usuarios "$multiple_ids"
 multiple_url="$(cat "$tmp_dir/admin-multiple-url.txt")"
-[[ "$multiple_url" =~ ^$base_url/o/consolidado[0-9]+\.pdf$ ]] || fail "certificado múltiple no devolvió una URL local válida"
+[[ "$multiple_url" =~ ^$base_url/o/[a-f0-9]{32}\.pdf$ ]] || fail "certificado múltiple no devolvió una URL opaca válida"
 pass "administrador genera la URL del certificado múltiple"
 
 multiple_after="$(sql_scalar "SELECT COUNT(*) FROM dbo.Certificado WHERE IdUsuario IN ($multiple_ids);")"
 assert_eq "$((multiple_before + 3))" "$multiple_after" "certificado múltiple registra una emisión por alumno"
-multiple_status="$(curl --silent --show-error --output "$tmp_dir/admin-multiple.pdf" --write-out '%{http_code}' "$multiple_url")"
+multiple_status="$(curl --silent --show-error --cookie "$admin_cookie" --output "$tmp_dir/admin-multiple.pdf" --write-out '%{http_code}' "$multiple_url")"
 assert_eq "200" "$multiple_status" "administrador descarga el certificado múltiple"
 assert_eq "3" "$(pdfinfo "$tmp_dir/admin-multiple.pdf" | awk '/^Pages:/ {print $2}')" \
     "certificado múltiple contiene una página por alumno"
@@ -338,9 +340,9 @@ done
 post_action "$admin_cookie" "$tmp_dir/admin-table-url.txt" GenerarCertificadoTabla \
     usuarios "$multiple_ids"
 table_url="$(cat "$tmp_dir/admin-table-url.txt")"
-[[ "$table_url" =~ ^$base_url/o/consolidado-tabla[0-9]+\.pdf$ ]] || fail "certificado tabla no devolvió una URL local válida"
+[[ "$table_url" =~ ^$base_url/o/[a-f0-9]{32}\.pdf$ ]] || fail "certificado tabla no devolvió una URL opaca válida"
 pass "administrador genera la URL del certificado tabla"
-table_status="$(curl --silent --show-error --output "$tmp_dir/admin-table.pdf" --write-out '%{http_code}' "$table_url")"
+table_status="$(curl --silent --show-error --cookie "$admin_cookie" --output "$tmp_dir/admin-table.pdf" --write-out '%{http_code}' "$table_url")"
 assert_eq "200" "$table_status" "administrador descarga el certificado tabla"
 [[ "$(head -c 5 "$tmp_dir/admin-table.pdf")" == '%PDF-' ]] || fail "certificado tabla no tiene firma PDF"
 pass "certificado tabla conserva un PDF válido"

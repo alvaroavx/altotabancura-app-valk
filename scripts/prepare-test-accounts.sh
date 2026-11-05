@@ -35,6 +35,11 @@ DECLARE @TeacherId int;
 DECLARE @Source1 int;
 DECLARE @Source2 int;
 DECLARE @Source3 int;
+DECLARE @UniversityA int;
+DECLARE @UniversityB int;
+DECLARE @SedeA int;
+DECLARE @SedeB int;
+DECLARE @EstadoPublicado int;
 
 SELECT TOP (1) @Source1 = u.IdUsuario
 FROM dbo.Usuario u
@@ -64,6 +69,32 @@ IF @Source1 IS NULL OR @Source2 IS NULL OR @Source3 IS NULL
     THROW 51000, 'No hay historiales de referencia suficientes para preparar las cuentas ficticias.', 1;
 
 BEGIN TRANSACTION;
+
+SELECT TOP (1) @EstadoPublicado=IdEstado FROM dbo.Estado WHERE Nombre='Publicado';
+SELECT @UniversityA=IdUniversidad FROM dbo.Universidad WHERE Nombre='VALK QA Universidad A';
+IF @UniversityA IS NULL
+BEGIN
+    INSERT dbo.Universidad(Nombre,NombreLargo,IdEstado) VALUES('VALK QA Universidad A','VALK QA Universidad A',@EstadoPublicado);
+    SET @UniversityA=SCOPE_IDENTITY();
+END;
+SELECT @UniversityB=IdUniversidad FROM dbo.Universidad WHERE Nombre='VALK QA Universidad B';
+IF @UniversityB IS NULL
+BEGIN
+    INSERT dbo.Universidad(Nombre,NombreLargo,IdEstado) VALUES('VALK QA Universidad B','VALK QA Universidad B',@EstadoPublicado);
+    SET @UniversityB=SCOPE_IDENTITY();
+END;
+SELECT @SedeA=IdSede FROM dbo.Sede WHERE IdUniversidad=@UniversityA AND Nombre='VALK QA Sede A';
+IF @SedeA IS NULL
+BEGIN
+    INSERT dbo.Sede(IdUniversidad,Nombre,IdEstado) VALUES(@UniversityA,'VALK QA Sede A',@EstadoPublicado);
+    SET @SedeA=SCOPE_IDENTITY();
+END;
+SELECT @SedeB=IdSede FROM dbo.Sede WHERE IdUniversidad=@UniversityB AND Nombre='VALK QA Sede B';
+IF @SedeB IS NULL
+BEGIN
+    INSERT dbo.Sede(IdUniversidad,Nombre,IdEstado) VALUES(@UniversityB,'VALK QA Sede B',@EstadoPublicado);
+    SET @SedeB=SCOPE_IDENTITY();
+END;
 
 SELECT @AdminId = IdUsuario
 FROM dbo.Usuario
@@ -117,6 +148,8 @@ BEGIN
     WHERE teacher.IdUsuario = @TeacherId
       AND source.IdUsuario = @Source1;
 END;
+
+UPDATE dbo.Usuario SET IdSede=@SedeA WHERE IdUsuario=@TeacherId;
 
 DECLARE @TestUsers TABLE (
     Username varchar(50) NOT NULL,
@@ -188,12 +221,47 @@ END;
 CLOSE test_cursor;
 DEALLOCATE test_cursor;
 
+UPDATE dbo.Usuario SET IdSede=@SedeA WHERE Username IN ('99999991','99999992','99999993');
+
+DECLARE @TeacherBId int;
+SELECT @TeacherBId=IdUsuario FROM dbo.Usuario WHERE Username='docente.b.prueba@local.test';
+IF @TeacherBId IS NULL
+BEGIN
+    INSERT dbo.Usuario(Nombres,Apellidos,Username,Password,IdSede,IdTipoUsuario,Rut,IdCarrera,FechaNacimiento,IdEstado)
+    SELECT 'Docente','Prueba Universidad B','docente.b.prueba@local.test',@TeacherPassword,@SedeB,2,'99.999.996-4',IdCarrera,'01-01-1990',1
+    FROM dbo.Usuario WHERE IdUsuario=@Source1;
+END
+ELSE UPDATE dbo.Usuario SET Password=@TeacherPassword,IdSede=@SedeB,IdTipoUsuario=2,IdEstado=1 WHERE IdUsuario=@TeacherBId;
+
+DECLARE @StudentB1 int,@StudentB2 int;
+SELECT @StudentB1=IdUsuario FROM dbo.Usuario WHERE Username='99999995';
+IF @StudentB1 IS NULL
+BEGIN
+    INSERT dbo.Usuario(Nombres,Apellidos,Username,Password,IdSede,IdTipoUsuario,Rut,IdCarrera,FechaNacimiento,IdEstado)
+    SELECT 'Alumno','Prueba B Uno','99999995',@StudentPassword,@SedeB,1,'99.999.995-6',IdCarrera,'01-01-2000',1 FROM dbo.Usuario WHERE IdUsuario=@Source1;
+    SET @StudentB1=SCOPE_IDENTITY();
+END
+ELSE UPDATE dbo.Usuario SET Password=@StudentPassword,IdSede=@SedeB,IdTipoUsuario=1,IdEstado=1 WHERE IdUsuario=@StudentB1;
+DELETE dbo.UsuarioVacuna WHERE IdUsuario=@StudentB1;
+INSERT dbo.UsuarioVacuna(IdVacuna,IdUsuario,Fecha,Numero,Observacion)
+SELECT IdVacuna,@StudentB1,Fecha,Numero,Observacion FROM dbo.UsuarioVacuna WHERE IdUsuario=@Source1;
+
+SELECT @StudentB2=IdUsuario FROM dbo.Usuario WHERE Username='99999996';
+IF @StudentB2 IS NULL
+BEGIN
+    INSERT dbo.Usuario(Nombres,Apellidos,Username,Password,IdSede,IdTipoUsuario,Rut,IdCarrera,FechaNacimiento,IdEstado)
+    SELECT 'Alumno','Prueba B Dos','99999996',@StudentPassword,@SedeB,1,'99.999.997-2',IdCarrera,'01-01-2000',1 FROM dbo.Usuario WHERE IdUsuario=@Source1;
+    SET @StudentB2=SCOPE_IDENTITY();
+END
+ELSE UPDATE dbo.Usuario SET Password=@StudentPassword,IdSede=@SedeB,IdTipoUsuario=1,IdEstado=1 WHERE IdUsuario=@StudentB2;
+DELETE dbo.UsuarioVacuna WHERE IdUsuario=@StudentB2;
+
 COMMIT TRANSACTION;
 
 SELECT Username, IdTipoUsuario,
        (SELECT COUNT(*) FROM dbo.UsuarioVacuna uv WHERE uv.IdUsuario = u.IdUsuario) AS Vacunas
 FROM dbo.Usuario u
-WHERE Username IN ('alvaro@avx.cl', 'docente.prueba@local.test', '99999991', '99999992', '99999993')
+WHERE Username IN ('alvaro@avx.cl', 'docente.prueba@local.test', 'docente.b.prueba@local.test', '99999991', '99999992', '99999993', '99999995', '99999996')
 ORDER BY IdTipoUsuario DESC, Username;
 GO
 SQL
