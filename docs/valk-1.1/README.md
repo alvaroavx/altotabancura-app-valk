@@ -35,3 +35,4 @@ clínicos ni respuestas con información personal a esta documentación.
 - [Plan incremental](plan-implementacion-autorizacion-certificados.md)
 - [Registro de riesgos](riesgos-autorizacion-certificados.md)
 - [Propuesta técnica original](propuesta-etapa-1.md)
+- [Preparación de liberación productiva](liberacion-productiva.md) y [preflight SQL de solo lectura](preflight-sql.sql).
