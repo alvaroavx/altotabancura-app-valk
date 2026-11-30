@@ -1,0 +1,2 @@
+compatibility_level	collation	recovery_model	read_committed_snapshot	snapshot_isolation
+130	Modern_Spanish_CI_AS	SIMPLE	0	OFF

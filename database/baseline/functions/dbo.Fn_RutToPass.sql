@@ -1,0 +1,23 @@
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+CREATE FUNCTION [dbo].[Fn_RutToPass] 
+(	
+	@Rut VARCHAR(12)
+)
+RETURNS VARBINARY(8000)
+AS
+BEGIN
+	DECLARE @nuevo_rut VARCHAR(12);
+
+	SET @Rut = REPLACE(@Rut,'.', '');
+	SET @Rut = REPLACE(@Rut, '-', '');
+
+	SET @nuevo_rut = LEFT(@Rut, 4)
+
+	RETURN HASHBYTES('SHA1', @nuevo_rut)
+END
+
+
+GO

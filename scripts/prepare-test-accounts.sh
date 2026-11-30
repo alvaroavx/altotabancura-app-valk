@@ -4,9 +4,11 @@ set -euo pipefail
 project_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$project_dir"
 
+database_override="${APP_DB_NAME:-}"
 set -a
 source .env
 set +a
+[[ -z "$database_override" ]] || APP_DB_NAME="$database_override"
 
 if [[ "${APP_ENV:-}" != "local" ]]; then
     echo "Este script solo puede ejecutarse con APP_ENV=local." >&2

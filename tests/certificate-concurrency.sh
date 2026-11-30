@@ -1,7 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+database_override="${APP_DB_NAME:-}"
+base_url_override="${APP_BASE_URL:-}"
 set -a; source .env; set +a
+[[ -z "$database_override" ]] || APP_DB_NAME="$database_override"
+[[ -z "$base_url_override" ]] || APP_BASE_URL="$base_url_override"
 base_url="${APP_BASE_URL%/}"; tmp_dir="$(mktemp -d)"; workers=4
 trap 'rm -rf "$tmp_dir"' EXIT
 
@@ -19,7 +23,7 @@ post(){
  curl -sS -b "$jar" -c "$jar" -H "X-Valk-CSRF-Token: $token" -o "$body" -w '%{http_code}' --data-urlencode "rawdata=$raw" "$base_url/g"
 }
 
-./scripts/prepare-test-accounts.sh >/dev/null
+if [[ "${SKIP_PREPARE_TEST_ACCOUNTS:-0}" != 1 ]]; then ./scripts/prepare-test-accounts.sh >/dev/null; fi
 student_id="$(sql "SELECT IdUsuario FROM dbo.Usuario WHERE Username='99999991';")"
 before_docs="$(sql "SELECT COUNT(*) FROM dbo.ValkCertificateDocument WHERE IdActor=$student_id AND Status='Ready';")"
 before_issues="$(sql "SELECT COUNT(*) FROM dbo.Certificado WHERE IdUsuario=$student_id;")"

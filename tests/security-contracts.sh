@@ -4,14 +4,19 @@ set -euo pipefail
 project_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$project_dir"
 
+database_override="${APP_DB_NAME:-}"
+base_url_override="${APP_BASE_URL:-}"
 set -a
 source .env
 set +a
+[[ -z "$database_override" ]] || APP_DB_NAME="$database_override"
+[[ -z "$base_url_override" ]] || APP_BASE_URL="$base_url_override"
 
 base_url="${APP_BASE_URL%/}"
 admin_password="${TEST_ADMIN_PASSWORD:-AltoLocal2026!}"
 student_password="${TEST_STUDENT_PASSWORD:-9999}"
 teacher_password="${TEST_TEACHER_PASSWORD:-DocenteLocal2026!}"
+admin_username="${TEST_ADMIN_USERNAME:-alvaro@avx.cl}"
 tmp_dir="$(mktemp -d)"
 tests_passed=0
 trap 'rm -rf "$tmp_dir"' EXIT
@@ -142,7 +147,7 @@ login() {
 
 [[ "${APP_ENV:-}" == "local" ]] || fail "La suite sólo puede ejecutarse con APP_ENV=local"
 [[ "$base_url" =~ ^http://127\.0\.0\.1:[0-9]+$ ]] || fail "La suite exige el laboratorio localhost"
-./scripts/prepare-test-accounts.sh >/dev/null
+if [[ "${SKIP_PREPARE_TEST_ACCOUNTS:-0}" != 1 ]]; then ./scripts/prepare-test-accounts.sh >/dev/null; fi
 pass "fixtures ficticios preparados"
 
 cookie_headers="$tmp_dir/cookie-headers.txt"
@@ -241,7 +246,7 @@ status="$(post_action "$teacher_cookie" "$tmp_dir/teacher-admin.html" LoadAdmin)
 assert_eq "403" "$status" "docente no puede ejecutar LoadAdmin"
 
 admin_cookie="$tmp_dir/admin.cookies"
-login "$admin_cookie" alvaro@avx.cl "$admin_password"
+login "$admin_cookie" "$admin_username" "$admin_password"
 admin_body="$tmp_dir/admin.html"
 status="$(post_action "$admin_cookie" "$admin_body" LoadAdmin)"
 assert_eq "200" "$status" "administrador conserva acceso a LoadAdmin"

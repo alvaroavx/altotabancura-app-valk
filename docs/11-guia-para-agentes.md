@@ -11,13 +11,13 @@ audiencia: agentes de IA y personas que se incorporan al proyecto
 ## 1. Contexto en 60 segundos
 
 ```yaml
-proyecto:      avx-app-altotabancura
+proyecto:      altotabancura-app-valk
 que_es:        emisión de certificados de vacunación para estudiantes universitarios
 cliente:       Clínica Alto Tabancura (Vitacura, Santiago de Chile)
 lenguaje:      PHP 8.5 (runtime objetivo y de producción)
 framework:     "Valk" — propietario, no documentado, sin comunidad
 base_datos:    SQL Server — TODA la lógica de negocio está en procedimientos almacenados
-               NO versionados en este repositorio
+               El legado no está versionado; Valk 1.1 agrega un paquete SQL aditivo
 frontend:      jQuery; el servidor devuelve fragmentos de HTML, no JSON
 endpoint:      uno solo — POST /g — despacha a funciones PHP globales por nombre
 datos:         SENSIBLES (salud: RUT, nombre, fecha de nacimiento, vacunas y lotes)

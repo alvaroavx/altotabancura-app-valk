@@ -1,0 +1,25 @@
+schema	table	index	type	unique	ordinal	key_ordinal	included	descending	column	filter
+dbo	Carrera	PK_Carrera	CLUSTERED	1	1	1	0	0	IdCarrera	
+dbo	Certificado	PK_Certificado	CLUSTERED	1	1	1	0	0	IdCertificado	
+dbo	Estado	PK_Estado	CLUSTERED	1	1	1	0	0	IdEstado	
+dbo	Sede	PK_Sede	CLUSTERED	1	1	1	0	0	IdSede	
+dbo	sysdiagrams	PK__sysdiagr__C2B05B61DBBB3B39	CLUSTERED	1	1	1	0	0	diagram_id	
+dbo	sysdiagrams	UK_principal_name	NONCLUSTERED	1	1	1	0	0	principal_id	
+dbo	sysdiagrams	UK_principal_name	NONCLUSTERED	1	2	2	0	0	name	
+dbo	Universidad	PK_Universidad	CLUSTERED	1	1	1	0	0	IdUniversidad	
+dbo	Usuario	IX_Usuario	NONCLUSTERED	0	1	1	0	0	Username	
+dbo	Usuario	IX-Usuario-TipoUsuario	NONCLUSTERED	0	1	1	0	0	IdTipoUsuario	
+dbo	Usuario	IX-Usuario-TipoUsuario	NONCLUSTERED	0	2	0	1	0	IdUsuario	
+dbo	Usuario	IX-Usuario-TipoUsuario	NONCLUSTERED	0	3	0	1	0	Nombres	
+dbo	Usuario	IX-Usuario-TipoUsuario	NONCLUSTERED	0	4	0	1	0	Apellidos	
+dbo	Usuario	IX-Usuario-TipoUsuario	NONCLUSTERED	0	5	0	1	0	Username	
+dbo	Usuario	IX-Usuario-TipoUsuario	NONCLUSTERED	0	6	0	1	0	Password	
+dbo	Usuario	IX-Usuario-TipoUsuario	NONCLUSTERED	0	7	0	1	0	IdSede	
+dbo	Usuario	IX-Usuario-TipoUsuario	NONCLUSTERED	0	8	0	1	0	Rut	
+dbo	Usuario	IX-Usuario-TipoUsuario	NONCLUSTERED	0	9	0	1	0	IdCarrera	
+dbo	Usuario	IX-Usuario-TipoUsuario	NONCLUSTERED	0	10	0	1	0	FechaNacimiento	
+dbo	Usuario	IX-Usuario-TipoUsuario	NONCLUSTERED	0	11	0	1	0	IdEstado	
+dbo	Usuario	PK_Usuario	CLUSTERED	1	1	1	0	0	IdUsuario	
+dbo	UsuarioTipo	PK_UsuarioTipo	CLUSTERED	1	1	1	0	0	IdTipoUsuario	
+dbo	UsuarioVacuna	IX_UsuarioVacuna	NONCLUSTERED	0	1	1	0	0	IdUsuario	
+dbo	Vacuna	PK_Vacuna	CLUSTERED	1	1	1	0	0	IdVacuna	

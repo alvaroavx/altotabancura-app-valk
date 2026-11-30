@@ -1,0 +1,12 @@
+type	constraint	schema	table	index_type	ordinal	column	descending
+PK	PK_Carrera	dbo	Carrera	CLUSTERED	1	IdCarrera	0
+PK	PK_Certificado	dbo	Certificado	CLUSTERED	1	IdCertificado	0
+PK	PK_Estado	dbo	Estado	CLUSTERED	1	IdEstado	0
+PK	PK_Sede	dbo	Sede	CLUSTERED	1	IdSede	0
+PK	PK__sysdiagr__C2B05B61DBBB3B39	dbo	sysdiagrams	CLUSTERED	1	diagram_id	0
+UQ	UK_principal_name	dbo	sysdiagrams	NONCLUSTERED	1	principal_id	0
+UQ	UK_principal_name	dbo	sysdiagrams	NONCLUSTERED	2	name	0
+PK	PK_Universidad	dbo	Universidad	CLUSTERED	1	IdUniversidad	0
+PK	PK_Usuario	dbo	Usuario	CLUSTERED	1	IdUsuario	0
+PK	PK_UsuarioTipo	dbo	UsuarioTipo	CLUSTERED	1	IdTipoUsuario	0
+PK	PK_Vacuna	dbo	Vacuna	CLUSTERED	1	IdVacuna	0

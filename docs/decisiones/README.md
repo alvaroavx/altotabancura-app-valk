@@ -11,6 +11,8 @@
 | D-07 | Mantener la Etapa 1.5 como investigación sin implementar reglas funcionales | 2026-11-02 | reemplazada por D-08 |
 | D-08 | Aplicar autorización horizontal a certificados | 2026-11-05 | vigente |
 | D-09 | Trabajar Valk 1.1 en un único checkout y ramas sucesivas | 2026-11-05 | vigente |
+| D-10 | Liberar Valk 1.1 mediante una única intervención SQL coordinada | 2026-11-05 | vigente |
+| D-12 | Usar altotabancura-app-valk como nombre del repositorio y de su carpeta local | 2026-11-30 | vigente |
 
 ## D-01: Adoptar PHP 8.5 como runtime soportado
 
@@ -225,3 +227,67 @@ relacionados. No se trabajará simultáneamente en dos ramas del repositorio des
 
 **Condiciones de revisión:** Revisar únicamente si se necesita trabajo concurrente real sobre ramas
 incompatibles y Álvaro Vargas autoriza expresamente recuperar el uso de worktrees.
+
+## D-10: Liberar Valk 1.1 mediante una única intervención SQL coordinada
+
+**Fecha:** 2026-11-05 | **Decidió:** Álvaro Vargas | **Estado:** vigente
+
+**Contexto:** Valk 1.1 y la autorización de certificados agregan dos tablas y cinco procedimientos.
+La infraestructura productiva admite una ventana acotada y se busca reducir intervenciones sin perder
+la disciplina de migraciones, la verificación ni la capacidad de recuperación.
+
+**Alternativas descartadas:**
+
+- Ejecutar varios cambios SQL independientes — multiplica ventanas y permite combinaciones intermedias no verificadas.
+- Agregar una plataforma general de migraciones en esta liberación — introduce infraestructura fuera del alcance aprobado.
+- Revertir eliminando objetos — puede destruir documentos o trazabilidad creada después de la instalación.
+
+**Decisión:** la liberación estructural se realizará mediante
+`database/migrations/001_valk11_certificate_authorization.sql` como paquete único, reejecutable y con
+preflight, validación del contrato, recuperación de estados parciales conocidos y marcador final de
+versión. SQL y PHP se desplegarán en una misma ventana coordinada, SQL primero. Esta decisión no
+autoriza el despliegue en producción.
+
+**Consecuencias asumidas:** la recuperación prioriza *forward-fix* y detención segura; archivos y DDL
+no comparten una transacción. La cuenta de despliegue requiere `db_owner`, mientras la aplicación
+mantiene sólo `CONNECT` y `EXECUTE`. El resto del esquema legado sigue sin versionarse.
+
+**Condiciones de revisión:** reabrir si producción difiere del respaldo, si existe una versión previa
+del marcador, si el hosting impide ejecutar el paquete con los permisos requeridos o si se aprueba una
+plataforma general de migraciones.
+
+## D-11: Versionar una línea base SQL separada de las migraciones
+
+**Fecha:** 2026-11-09 | **Decidió:** Álvaro Vargas | **Estado:** vigente
+
+**Contexto:** La aplicación dependía de un `.bak` para recuperar tablas, procedimientos y catálogos,
+mientras la migración Valk 1.1 sólo describe cambios aditivos. Esto impide reconstruir una base vacía y
+confunde estado original con evolución.
+
+**Alternativas descartadas:** conservar sólo el respaldo — no es auditable ni apto para Git; convertir
+la migración Valk en un esquema completo — mezcla baseline e historia; incorporar datos históricos —
+expone información clínica y hace no determinista el laboratorio.
+
+**Decisión:** mantener `database/baseline/` como definición original verificable, `database/seeds/`
+con catálogos y datos ficticios, y `database/migrations/` sólo para transformaciones posteriores. Las
+bases de validación serán exclusivamente locales, desechables y protegidas por nombre y confirmación.
+
+**Consecuencias asumidas:** los módulos y metadatos quedan versionados; el `.bak` conserva únicamente
+la reproducción histórica. Antes de producción aún debe comprobarse deriva mediante lectura autorizada.
+
+**Condiciones de revisión:** reabrir si aparece una fuente autoritativa más reciente, una definición
+cifrada/no recuperable o una diferencia productiva que obligue a crear una nueva versión de baseline.
+
+## D-12: Usar altotabancura-app-valk como nombre del repositorio y de su carpeta local
+
+**Fecha:** 2026-11-30 | **Decidió:** Álvaro Vargas | **Estado:** vigente
+
+**Contexto:** La categorización anterior dejó de representar cómo Álvaro organiza el proyecto.
+
+**Alternativa descartada:** conservar el nombre anterior, porque mantenía esa categorización.
+
+**Decisión:** adoptar `altotabancura-app-valk` en GitHub, en la carpeta de trabajo y en la documentación.
+
+**Consecuencias asumidas:** actualizar la URL de clonación y las referencias locales al repositorio.
+
+**Condiciones de revisión:** reconsiderar el nombre si cambia la convención de nombres de los proyectos Valk.

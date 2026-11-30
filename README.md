@@ -10,7 +10,7 @@ Es el repositorio de la **Aplicación de Certificados de Vacunación de Clínica
 
 ### Qué contiene y cómo trabaja
 
-Contiene un monolito PHP legado, el framework interno Valk/Steins, interfaz AJAX con jQuery, plantillas/estilos, librerías incorporadas manualmente y esta documentación. El navegador carga una carcasa inicial y solicita fragmentos HTML al backend; la lógica de dominio llama procedimientos almacenados de SQL Server y el flujo de emisión genera PDF en disco para su descarga. El esquema SQL y los procedimientos no forman parte del repositorio.
+Contiene un monolito PHP legado, el framework interno Valk/Steins, interfaz AJAX con jQuery, plantillas/estilos, librerías incorporadas manualmente y esta documentación. El navegador carga una carcasa inicial y solicita fragmentos HTML al backend; la lógica de dominio llama procedimientos almacenados de SQL Server y el flujo de emisión genera PDF en disco para su descarga. La línea base original está versionada en `database/baseline/`; Valk 1.1 permanece separado en `database/migrations/`.
 
 ### Funcionalidades y tareas que resuelve
 
@@ -36,14 +36,23 @@ La guía IA First, con arquitectura, flujos, modelo de datos reconstruido, riesg
 
 ## Estructura del repositorio
 
+El repositorio y la carpeta de trabajo se llaman `altotabancura-app-valk`.
+Para clonar el proyecto por SSH:
+
+```bash
+git clone git@github.com:alvaroavx/altotabancura-app-valk.git
+cd altotabancura-app-valk
+```
+
 - `src/`: código fuente y raíz ejecutable de la aplicación legado.
 - `data/`: respaldos locales de base de datos; los archivos `.bak` no se versionan.
+- `database/`: línea base SQL reproducible, seeds ficticios, migraciones y contratos.
 - `docs/`: documentación IA First.
 - `README.md` y `AGENTS.md`: puntos de entrada del repositorio.
 
 ## Inicio y estado conocido
 
-La raíz web de la aplicación es `src/`. El runtime soportado es PHP 8.5 con el driver Microsoft `sqlsrv` 5.13; requisitos, configuración y límites de despliegue están documentados en [docs/02-stack-tecnologico.md](docs/02-stack-tecnologico.md). No hay migraciones ni esquema SQL versionados. No se debe desplegar el snapshot a internet sin revisar [seguridad](docs/08-seguridad.md).
+La raíz web de la aplicación es `src/`. El runtime soportado es PHP 8.5 con el driver Microsoft `sqlsrv` 5.13; requisitos, configuración y límites de despliegue están documentados en [docs/02-stack-tecnologico.md](docs/02-stack-tecnologico.md). La reconstrucción desde cero y la separación baseline/migraciones están documentadas en [database/README.md](database/README.md). No se debe desplegar el snapshot a internet sin revisar [seguridad](docs/08-seguridad.md).
 
 El laboratorio Docker para recuperación de certificados se opera siguiendo [docs/entorno-local.md](docs/entorno-local.md). Es exclusivamente local y no reemplaza la infraestructura productiva.
 

@@ -1,0 +1,102 @@
+referencing_schema	referencing_object	referencing_type	referenced_schema	referenced_object	referenced_entity	ambiguous
+dbo	sp_alterdiagram	P 	dbo	sysdiagrams	581577110	0
+dbo	sp_creatediagram	P 	dbo	sysdiagrams	581577110	0
+dbo	sp_dropdiagram	P 	dbo	sysdiagrams	581577110	0
+dbo	sp_helpdiagramdefinition	P 	dbo	sysdiagrams	581577110	0
+dbo	sp_helpdiagrams	P 		sysdiagrams	581577110	0
+dbo	sp_renamediagram	P 	dbo	sysdiagrams	581577110	0
+dbo	sp_upgraddiagrams	P 	dbo	dtproperties		0
+dbo	sp_upgraddiagrams	P 	dbo	sysdiagrams	581577110	0
+dbo	spDel_Carrera	P 		Carrera	146099561	0
+dbo	spDel_Carrera	P 		Estado	750625717	0
+dbo	spDel_Sede	P 		Estado	750625717	0
+dbo	spDel_Sede	P 		Sede	322100188	0
+dbo	spDel_Universidad	P 		Estado	750625717	0
+dbo	spDel_Universidad	P 		Universidad	210099789	0
+dbo	spDel_Usuario	P 		Estado	750625717	0
+dbo	spDel_Usuario	P 		Usuario	2094630505	0
+dbo	spDel_UsuarioVacuna	P 		UsuarioVacuna	731149650	0
+dbo	spDel_Vacuna	P 		Estado	750625717	0
+dbo	spDel_Vacuna	P 		Vacuna	98099390	0
+dbo	spIns_Carrera	P 	dbo	Carrera	146099561	0
+dbo	spIns_Certificado	P 	dbo	Certificado	795149878	0
+dbo	spIns_Sede	P 	dbo	Sede	322100188	0
+dbo	spIns_Universidad	P 	dbo	Universidad	210099789	0
+dbo	spIns_Usuario	P 	dbo	Fn_FormatearRut	1938105945	0
+dbo	spIns_Usuario	P 	dbo	Fn_RutToPass	539148966	0
+dbo	spIns_Usuario	P 	dbo	Fn_RutToUsername	523148909	0
+dbo	spIns_Usuario	P 	dbo	Usuario	2094630505	0
+dbo	spIns_UsuarioVacuna	P 		UsuarioVacuna	731149650	0
+dbo	spIns_UsuarioVacuna	P 		Vacuna	98099390	0
+dbo	spIns_UsuarioVacuna	P 	dbo	UsuarioVacuna	731149650	0
+dbo	spIns_UsuarioVacuna	P 	dbo	Vacuna	98099390	0
+dbo	spIns_Vacuna	P 	dbo	Vacuna	98099390	0
+dbo	spRec_Usuario_Autentificar	P 		Sede	322100188	0
+dbo	spRec_Usuario_Autentificar	P 		Universidad	210099789	0
+dbo	spRec_Usuario_Autentificar	P 		Usuario	2094630505	0
+dbo	spSel_Carrera	P 		Carrera	146099561	0
+dbo	spSel_Carrera	P 		Estado	750625717	0
+dbo	spSel_Carrera	P 		Sede	322100188	0
+dbo	spSel_Carrera	P 		Usuario	2094630505	0
+dbo	spSel_CarreraBySede	P 		Carrera	146099561	0
+dbo	spSel_CarreraBySede	P 		Estado	750625717	0
+dbo	spSel_CarreraBySede	P 		Sede	322100188	0
+dbo	spSel_CarreraBySede	P 		Universidad	210099789	0
+dbo	spSel_CarreraBySede	P 		Usuario	2094630505	0
+dbo	spSel_Docente	P 		Estado	750625717	0
+dbo	spSel_Docente	P 		Sede	322100188	0
+dbo	spSel_Docente	P 		Universidad	210099789	0
+dbo	spSel_Docente	P 		Usuario	2094630505	0
+dbo	spSel_Sede	P 		Estado	750625717	0
+dbo	spSel_Sede	P 		Sede	322100188	0
+dbo	spSel_Sede	P 		Universidad	210099789	0
+dbo	spSel_Sede	P 		Usuario	2094630505	0
+dbo	spSel_SedeByCarrera	P 		Estado	750625717	0
+dbo	spSel_SedeByCarrera	P 		Sede	322100188	0
+dbo	spSel_SedeByCarrera	P 		Universidad	210099789	0
+dbo	spSel_SedeByCarrera	P 		Usuario	2094630505	0
+dbo	spSel_SedeByUniversidad	P 		Sede	322100188	0
+dbo	spSel_SedeByUniversidad	P 		Universidad	210099789	0
+dbo	spSel_Universidad	P 		Estado	750625717	0
+dbo	spSel_Universidad	P 		Sede	322100188	0
+dbo	spSel_Universidad	P 		Universidad	210099789	0
+dbo	spSel_Universidad	P 		Usuario	2094630505	0
+dbo	spSel_UniversidadSedes	P 		Sede	322100188	0
+dbo	spSel_UniversidadSedes	P 		Universidad	210099789	0
+dbo	spSel_Usuario	P 		Carrera	146099561	0
+dbo	spSel_Usuario	P 		Estado	750625717	0
+dbo	spSel_Usuario	P 		Sede	322100188	0
+dbo	spSel_Usuario	P 		Universidad	210099789	0
+dbo	spSel_Usuario	P 		Usuario	2094630505	0
+dbo	spSel_Usuario	P 		UsuarioVacuna	731149650	0
+dbo	spSel_Usuario	P 	v	value		1
+dbo	spSel_Usuario_Certificado	P 		Carrera	146099561	0
+dbo	spSel_Usuario_Certificado	P 		Sede	322100188	0
+dbo	spSel_Usuario_Certificado	P 		Universidad	210099789	0
+dbo	spSel_Usuario_Certificado	P 		Usuario	2094630505	0
+dbo	spSel_Usuario_CertificadoTabla	P 		Usuario	2094630505	0
+dbo	spSel_Usuario_CertificadoTabla	P 		UsuarioVacuna	731149650	0
+dbo	spSel_Usuario_CertificadoTabla	P 		Vacuna	98099390	0
+dbo	spSel_Usuario_Paginado	P 		Carrera	146099561	0
+dbo	spSel_Usuario_Paginado	P 		Estado	750625717	0
+dbo	spSel_Usuario_Paginado	P 		Sede	322100188	0
+dbo	spSel_Usuario_Paginado	P 		Universidad	210099789	0
+dbo	spSel_Usuario_Paginado	P 		Usuario	2094630505	0
+dbo	spSel_Usuario_Paginado	P 		UsuarioVacuna	731149650	0
+dbo	spSel_Usuario_Rut	P 		Carrera	146099561	0
+dbo	spSel_Usuario_Rut	P 		Sede	322100188	0
+dbo	spSel_Usuario_Rut	P 		Universidad	210099789	0
+dbo	spSel_Usuario_Rut	P 		Usuario	2094630505	0
+dbo	spSel_Usuario_Rut	P 	dbo	Fn_FormatearRut	1938105945	1
+dbo	spSel_Usuario_Total	P 		Carrera	146099561	0
+dbo	spSel_Usuario_Total	P 		Estado	750625717	0
+dbo	spSel_Usuario_Total	P 		Sede	322100188	0
+dbo	spSel_Usuario_Total	P 		Universidad	210099789	0
+dbo	spSel_Usuario_Total	P 		Usuario	2094630505	0
+dbo	spSel_Usuario_Total	P 		UsuarioVacuna	731149650	0
+dbo	spSel_Usuario_Vacunas	P 		UsuarioVacuna	731149650	0
+dbo	spSel_Usuario_Vacunas	P 		Vacuna	98099390	0
+dbo	spSel_Vacuna	P 		Estado	750625717	0
+dbo	spSel_Vacuna	P 		UsuarioVacuna	731149650	0
+dbo	spSel_Vacuna	P 		Vacuna	98099390	0
+dbo	spSel_VacunaUltima	P 		UsuarioVacuna	731149650	0

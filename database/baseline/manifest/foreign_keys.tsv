@@ -1,0 +1,13 @@
+constraint	parent_schema	parent_table	ordinal	parent_column	referenced_schema	referenced_table	referenced_column	update_action	delete_action	trusted	enabled
+FK_Carrera_Estado	dbo	Carrera	1	IdEstado	dbo	Estado	IdEstado	NO_ACTION	NO_ACTION	1	1
+FK_Certificado_Usuario	dbo	Certificado	1	IdUsuario	dbo	Usuario	IdUsuario	CASCADE	CASCADE	1	1
+FK_Sede_Estado	dbo	Sede	1	IdEstado	dbo	Estado	IdEstado	NO_ACTION	NO_ACTION	1	1
+FK_Sede_Universidad	dbo	Sede	1	IdUniversidad	dbo	Universidad	IdUniversidad	NO_ACTION	NO_ACTION	1	1
+FK_Universidad_Estado	dbo	Universidad	1	IdEstado	dbo	Estado	IdEstado	NO_ACTION	NO_ACTION	1	1
+FK_Usuario_Carrera	dbo	Usuario	1	IdCarrera	dbo	Carrera	IdCarrera	NO_ACTION	NO_ACTION	1	1
+FK_Usuario_Estado	dbo	Usuario	1	IdEstado	dbo	Estado	IdEstado	NO_ACTION	NO_ACTION	1	1
+FK_Usuario_Sede	dbo	Usuario	1	IdSede	dbo	Sede	IdSede	NO_ACTION	NO_ACTION	1	1
+FK_Usuario_UsuarioTipo	dbo	Usuario	1	IdTipoUsuario	dbo	UsuarioTipo	IdTipoUsuario	NO_ACTION	NO_ACTION	1	1
+FK_UsuarioVacuna_Usuario	dbo	UsuarioVacuna	1	IdUsuario	dbo	Usuario	IdUsuario	CASCADE	CASCADE	1	1
+FK_UsuarioVacuna_Vacuna	dbo	UsuarioVacuna	1	IdVacuna	dbo	Vacuna	IdVacuna	NO_ACTION	NO_ACTION	1	1
+FK_Vacuna_Estado	dbo	Vacuna	1	IdEstado	dbo	Estado	IdEstado	NO_ACTION	NO_ACTION	1	1

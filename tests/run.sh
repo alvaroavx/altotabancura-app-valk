@@ -4,14 +4,19 @@ set -euo pipefail
 project_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$project_dir"
 
+database_override="${APP_DB_NAME:-}"
+base_url_override="${APP_BASE_URL:-}"
 set -a
 source .env
 set +a
+[[ -z "$database_override" ]] || APP_DB_NAME="$database_override"
+[[ -z "$base_url_override" ]] || APP_BASE_URL="$base_url_override"
 
 base_url="${APP_BASE_URL%/}"
 admin_password="${TEST_ADMIN_PASSWORD:-AltoLocal2026!}"
 student_password="${TEST_STUDENT_PASSWORD:-9999}"
 teacher_password="${TEST_TEACHER_PASSWORD:-DocenteLocal2026!}"
+admin_username="${TEST_ADMIN_USERNAME:-alvaro@avx.cl}"
 tmp_dir="$(mktemp -d)"
 tests_passed=0
 certificate_baseline=""
@@ -162,7 +167,9 @@ assert_eq "" "$missing_extensions" "PHP tiene todas las extensiones requeridas"
 docker compose exec -T -w /var/www/html web php < tests/php85-compat.php
 pass "runtime, codificación, PDF y XLSX son compatibles con PHP 8.5"
 
-./scripts/prepare-test-accounts.sh >/dev/null
+if [[ "${SKIP_PREPARE_TEST_ACCOUNTS:-0}" != 1 ]]; then
+    ./scripts/prepare-test-accounts.sh >/dev/null
+fi
 pass "fixtures ficticios preparados"
 
 home_body="$tmp_dir/home.html"
@@ -288,7 +295,7 @@ admin_login="$tmp_dir/admin-login.html"
 admin_dashboard="$tmp_dir/admin-dashboard.html"
 admin_content="$tmp_dir/admin-content.html"
 post_action "$admin_cookie" "$admin_login" Autentificar \
-    usuario alvaro@avx.cl pass "$admin_password" redsocial 1
+    usuario "$admin_username" pass "$admin_password" redsocial 1
 assert_contains "$admin_login" '$.LoadMidBlock(2)' "administrador inicia sesión"
 post_action "$admin_cookie" "$admin_dashboard" LoadMidBlock init 2
 assert_contains "$admin_dashboard" '$.LoadAdmin()' "administrador carga el contenedor de su panel"

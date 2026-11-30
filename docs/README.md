@@ -1,15 +1,15 @@
 ---
 doc: indice
-proyecto: avx-app-altotabancura
+proyecto: altotabancura-app-valk
 nombre_producto: Aplicación de Certificados de Vacunación — Clínica Alto Tabancura
 dominio_produccion: http://vacunatorioaltotabancura.cl/
 stack: PHP 8.5 · framework propio "Valk/Steins" · SQL Server · jQuery
-estado_documentacion: actualizada con investigación de Valk 1.1 Etapa 1.5, 2026-11-02
+estado_documentacion: actualizada con baseline SQL reproducible y auditoría de autenticación, 2026-11-09
 fuente_de_verdad: el código del repositorio; esta documentación es derivada
 alcance: evidencia estática; no certifica operación, base de datos ni producción
 ---
 
-# Documentación IA-First — avx-app-altotabancura
+# Documentación IA-First — altotabancura-app-valk
 
 > **Propósito de esta carpeta:** permitir que un agente de IA (o una persona nueva)
 > entienda, opere y modifique este sistema **sin leer todo el código fuente**.
@@ -35,6 +35,8 @@ Las rutas de código citadas en estos documentos se interpretan desde `src/`, qu
 | Escribir código que "encaje" en el proyecto | [`10-convenciones-valk.md`](10-convenciones-valk.md) |
 | Operar sobre el repo siendo un agente de IA | [`11-guia-para-agentes.md`](11-guia-para-agentes.md) |
 | Levantar el laboratorio Docker y restaurar el respaldo | [`entorno-local.md`](entorno-local.md) |
+| Reconstruir SQL Server desde cero | [`../database/README.md`](../database/README.md) |
+| Revisar fidelidad, autenticación y rendimiento SQL | [`database/informe-reconstruccion.md`](database/informe-reconstruccion.md) |
 | Consultar la evolución incremental Valk 1.1 | [`valk-1.1/README.md`](valk-1.1/README.md) |
 
 ## Resumen ejecutivo en 10 líneas
@@ -47,14 +49,13 @@ Las rutas de código citadas en estos documentos se interpretan desde `src/`, qu
 6. El endpoint `/g` resuelve acciones globales mediante un **registro explícito con denegación por defecto**; conserva el protocolo AJAX heredado.
 7. La salida final del negocio son **PDFs generados con FPDF** escritos a disco en `out/` y servidos por URL.
 8. El código data de **2018–2019**; el repositorio se publicó como *"First upload"* en **2021-11-22** (sin historia previa).
-9. Etapa 1 cerró dispatcher, sesión, CSRF y rutas internas; permanece crítica la **autorización horizontal de certificados**. Ver [`valk-1.1/README.md`](valk-1.1/README.md).
-10. El laboratorio tiene 89 verificaciones funcionales y 39 controles de seguridad; todavía no hay
-    pipeline de despliegue ni migraciones de BD versionadas.
+9. Valk 1.1 cierra dispatcher, sesión, CSRF, rutas internas y autorización horizontal de certificados. Ver [`valk-1.1/README.md`](valk-1.1/README.md).
+10. El laboratorio reconstruye la base original desde scripts y validó 89 casos funcionales, 39 de seguridad y 23 de autorización; no hay pipeline de despliegue.
 
 ## Mapa de archivos del repositorio
 
 ```
-avx-app-altotabancura/
+altotabancura-app-valk/
 ├── src/                   # ← raíz ejecutable y código fuente
 │   ├── index.php          # Único punto de entrada HTML (cascarón SPA)
 │   ├── manifest.php       # Configuración del entorno (URLs, flags, versiones)
@@ -83,6 +84,7 @@ avx-app-altotabancura/
 │   ├── res/ img/          # Recursos estáticos (íconos, logo, firma digitalizada)
 │   └── out/               # Salida productiva de certificados; debe ser escribible
 ├── data/                  # Respaldos locales de BD; los .bak no se versionan
+├── database/              # Baseline SQL, seeds, migraciones y contratos
 ├── docs/                  # ← documentación IA First
 ├── AGENTS.md              # Guía operativa para agentes
 └── README.md              # Entrada humana al repositorio
@@ -103,7 +105,7 @@ Una recomendación, diseño objetivo o plan de remediación no significa que ya 
 | Área | Evidencia disponible | Límite importante |
 |---|---|---|
 | Aplicación | Lectura estática, lint PHP 8.5, pruebas locales de login/certificados y verificación del runtime productivo | La validación local no reemplaza una regresión completa de cada rol en producción |
-| Persistencia | Contratos PHP, definitions críticas, metadatos y agregados del laboratorio local | No hay DDL, migraciones ni procedures versionados; el snapshot puede diferir de producción |
+| Persistencia | Baseline completo, manifiestos, seeds, migración y pruebas locales | El respaldo puede diferir de producción; falta contraste read-only autorizado |
 | Seguridad | Superficie y controles observables en el repositorio | No hubo pentest, escaneo dinámico ni verificación de configuración externa |
 | Operación | Requisitos y runbook propuestos desde el código | No hay despliegue reproducible, CI ni evidencia de producción |
 | Datos clínicos | Flujos y riesgos documentados | Nunca incluir datos reales, credenciales, tokens ni contenido de usuarios |
@@ -136,6 +138,9 @@ Una recomendación, diseño objetivo o plan de remediación no significa que ya 
 | [10 · Convenciones Valk](10-convenciones-valk.md) | ¿Cómo componer módulos sin romper contratos internos? |
 | [11 · Guía para agentes](11-guia-para-agentes.md) | ¿Cómo investigar, cambiar y validar con límites explícitos? |
 | [Valk 1.1](valk-1.1/README.md) | ¿Cuál es la línea base, qué contratos se preservan y qué se propone para la siguiente etapa? |
+| [Reconstrucción SQL](database/informe-reconstruccion.md) | ¿Cómo se demostró el baseline, los estados A/B y cuáles son sus límites? |
+| [Autenticación](database/autenticacion.md) | ¿Cómo se derivan y validan credenciales y cuál es la propuesta mínima? |
+| [Procedimientos y rendimiento](database/procedimientos-y-rendimiento.md) | ¿Qué procedimientos existen y qué costos se midieron? |
 
 ## Antes de intervenir o desplegar
 
@@ -153,7 +158,7 @@ index.php / rutas amigables
   -> valk/gatekeeper.php (/g, despacho dinámico)
   -> gate/omega o valk/ro (presentación y acciones)
   -> gate/class -> Wiss/Valk/Steins (servicios y datos)
-  -> SQL Server (procedimientos almacenados no versionados)
+  -> SQL Server (baseline y procedimientos versionados en database/)
 ```
 
 ## Mantenimiento de este índice

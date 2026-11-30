@@ -1,0 +1,47 @@
+schema	table	ordinal	column	type	max_length	precision	scale	nullable	identity	seed	increment	default_name	default_definition	collation
+dbo	Carrera	1	IdCarrera	int	4	10	0	0	1	1	1			
+dbo	Carrera	2	Nombre	varchar	50	0	0	0	0					Modern_Spanish_CI_AS
+dbo	Carrera	3	IdEstado	int	4	10	0	0	0			DF_Carrera_IdEstado	((1))	
+dbo	Certificado	1	IdCertificado	int	4	10	0	0	1	1	1			
+dbo	Certificado	2	IdUsuario	int	4	10	0	1	0					
+dbo	Certificado	3	Hash	varchar	50	0	0	1	0					Modern_Spanish_CI_AS
+dbo	Certificado	4	FechaGenerado	datetime	8	23	3	1	0					
+dbo	Certificado	5	URL	varchar	200	0	0	1	0					Modern_Spanish_CI_AS
+dbo	Estado	1	IdEstado	int	4	10	0	0	0					
+dbo	Estado	2	Nombre	varchar	50	0	0	1	0					Modern_Spanish_CI_AS
+dbo	Sede	1	IdSede	int	4	10	0	0	1	1	1			
+dbo	Sede	2	IdUniversidad	int	4	10	0	0	0					
+dbo	Sede	3	Nombre	varchar	100	0	0	0	0					Modern_Spanish_CI_AS
+dbo	Sede	4	IdEstado	int	4	10	0	0	0			DF_Sede_IdEstado	((1))	
+dbo	sysdiagrams	1	name	sysname	256	0	0	0	0					Modern_Spanish_CI_AS
+dbo	sysdiagrams	2	principal_id	int	4	10	0	0	0					
+dbo	sysdiagrams	3	diagram_id	int	4	10	0	0	1	1	1			
+dbo	sysdiagrams	4	version	int	4	10	0	1	0					
+dbo	sysdiagrams	5	definition	varbinary	-1	0	0	1	0					
+dbo	Universidad	1	IdUniversidad	int	4	10	0	0	1	1	1			
+dbo	Universidad	2	Nombre	varchar	50	0	0	0	0					Modern_Spanish_CI_AS
+dbo	Universidad	3	NombreLargo	varchar	100	0	0	1	0					Modern_Spanish_CI_AS
+dbo	Universidad	4	IdEstado	int	4	10	0	0	0			DF_Universidad_IdEstado	((1))	
+dbo	Usuario	1	IdUsuario	int	4	10	0	0	1	1	1			
+dbo	Usuario	2	Nombres	varchar	50	0	0	0	0					Modern_Spanish_CI_AS
+dbo	Usuario	3	Apellidos	varchar	50	0	0	0	0					Modern_Spanish_CI_AS
+dbo	Usuario	4	Username	varchar	50	0	0	0	0					Modern_Spanish_CI_AS
+dbo	Usuario	5	Password	varchar	200	0	0	0	0					Modern_Spanish_CI_AS
+dbo	Usuario	6	IdSede	int	4	10	0	1	0					
+dbo	Usuario	7	IdTipoUsuario	int	4	10	0	0	0					
+dbo	Usuario	8	Rut	varchar	15	0	0	1	0					Modern_Spanish_CI_AS
+dbo	Usuario	9	IdCarrera	int	4	10	0	1	0					
+dbo	Usuario	10	FechaNacimiento	varchar	20	0	0	1	0					Modern_Spanish_CI_AS
+dbo	Usuario	11	IdEstado	int	4	10	0	0	0			DF_Usuario_Borrado	((1))	
+dbo	UsuarioTipo	1	IdTipoUsuario	int	4	10	0	0	1	1	1			
+dbo	UsuarioTipo	2	Tipo	varchar	50	0	0	0	0					Modern_Spanish_CI_AS
+dbo	UsuarioVacuna	1	IdUsuarioVacuna	int	4	10	0	0	1	1	1			
+dbo	UsuarioVacuna	2	IdVacuna	int	4	10	0	0	0					
+dbo	UsuarioVacuna	3	IdUsuario	int	4	10	0	0	0					
+dbo	UsuarioVacuna	4	Fecha	date	3	10	0	0	0					
+dbo	UsuarioVacuna	5	Numero	int	4	10	0	1	0					
+dbo	UsuarioVacuna	6	Observacion	varchar	50	0	0	1	0					Modern_Spanish_CI_AS
+dbo	Vacuna	1	IdVacuna	int	4	10	0	0	1	1	1			
+dbo	Vacuna	2	Vacuna	varchar	50	0	0	1	0					Modern_Spanish_CI_AS
+dbo	Vacuna	3	Folio	varchar	100	0	0	1	0					Modern_Spanish_CI_AS
+dbo	Vacuna	4	IdEstado	int	4	10	0	0	0			DF_Vacuna_IdEstado	((1))	

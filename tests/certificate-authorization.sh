@@ -1,7 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+database_override="${APP_DB_NAME:-}"
+base_url_override="${APP_BASE_URL:-}"
 set -a; source .env; set +a
+[[ -z "$database_override" ]] || APP_DB_NAME="$database_override"
+[[ -z "$base_url_override" ]] || APP_BASE_URL="$base_url_override"
 
 base_url="${APP_BASE_URL%/}"
 tmp_dir="$(mktemp -d)"
@@ -57,7 +61,8 @@ reject_no_effect(){
 [[ "${APP_ENV:-}" == local ]] || fail "suite sólo local"
 grep -Fq 'usuarios.length > 1' src/gate/js/jxCertificado.js || fail "cliente no conserva generación múltiple atómica"
 grep -Fq 'usuarios.length > 1' src/cache/jx1.0.js || fail "bundle no conserva generación múltiple atómica"
-./scripts/prepare-test-accounts.sh >/dev/null
+if [[ "${SKIP_PREPARE_TEST_ACCOUNTS:-0}" != 1 ]]; then ./scripts/prepare-test-accounts.sh >/dev/null; fi
+admin_username="${TEST_ADMIN_USERNAME:-alvaro@avx.cl}"
 a1="$(scalar "SELECT IdUsuario FROM dbo.Usuario WHERE Username='99999991';")"
 a2="$(scalar "SELECT IdUsuario FROM dbo.Usuario WHERE Username='99999992';")"
 b1="$(scalar "SELECT IdUsuario FROM dbo.Usuario WHERE Username='99999995';")"
@@ -67,7 +72,7 @@ student="$tmp_dir/student.cookies"; student2="$tmp_dir/student2.cookies"; teache
 login "$student" 99999991 "${TEST_STUDENT_PASSWORD:-9999}"
 login "$student2" 99999992 "${TEST_STUDENT_PASSWORD:-9999}"
 login "$teacher" docente.prueba@local.test "${TEST_TEACHER_PASSWORD:-DocenteLocal2026!}"
-login "$admin" alvaro@avx.cl "${TEST_ADMIN_PASSWORD:-AltoLocal2026!}"
+login "$admin" "$admin_username" "${TEST_ADMIN_PASSWORD:-AltoLocal2026!}"
 
 status="$(post "$student" "$tmp_dir/ac01" VistaAlumno idusuario "$b1")"; assert_status "$status" 200 AC-01; grep -Fq 'Prueba Uno' "$tmp_dir/ac01" || fail AC-01; ! grep -Fq 'Prueba B Uno' "$tmp_dir/ac01" || fail AC-01; pass 'AC-01 alumno consulta sólo su ficha y vacunas'
 reject_no_effect 403 "$student" GenerarCertificado idusuario "$a2" multiple 0; pass 'AC-02 alumno no accede a otro alumno'
@@ -90,7 +95,7 @@ status="$(curl -sS -b "$student2" -o "$tmp_dir/ac17" -w '%{http_code}' "$own_url
 status="$(curl -sS -b "$teacher" -o "$tmp_dir/ac18" -w '%{http_code}' "$teacher_url")"; assert_status "$status" 200 AC-18; [[ "$(head -c 5 "$tmp_dir/ac18")" == '%PDF-' ]] || fail AC-18; pass 'AC-18 docente descarga consolidado autorizado'
 
 mixed_id='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
-admin_sql -Q "SET NOCOUNT ON; DELETE FROM dbo.ValkCertificateDocumentUser WHERE IdDocument IN(SELECT IdDocument FROM dbo.ValkCertificateDocument WHERE PublicId='$mixed_id'); DELETE FROM dbo.ValkCertificateDocument WHERE PublicId='$mixed_id'; INSERT dbo.ValkCertificateDocument(PublicId,PhysicalName,DownloadName,DocumentType,IdActor,Status,CompletedAt) VALUES('$mixed_id','mixed-test-nonexistent.pdf','mixed.pdf','multiple',(SELECT IdUsuario FROM dbo.Usuario WHERE Username='alvaro@avx.cl'),'Ready',SYSUTCDATETIME()); DECLARE @d bigint=SCOPE_IDENTITY(); INSERT dbo.ValkCertificateDocumentUser VALUES(@d,$a1),(@d,$b1);" >/dev/null
+admin_sql -v TestAdminUsername="$admin_username" -Q "SET NOCOUNT ON; DELETE FROM dbo.ValkCertificateDocumentUser WHERE IdDocument IN(SELECT IdDocument FROM dbo.ValkCertificateDocument WHERE PublicId='$mixed_id'); DELETE FROM dbo.ValkCertificateDocument WHERE PublicId='$mixed_id'; INSERT dbo.ValkCertificateDocument(PublicId,PhysicalName,DownloadName,DocumentType,IdActor,Status,CompletedAt) VALUES('$mixed_id','mixed-test-nonexistent.pdf','mixed.pdf','multiple',(SELECT IdUsuario FROM dbo.Usuario WHERE Username='\$(TestAdminUsername)'),'Ready',SYSUTCDATETIME()); DECLARE @d bigint=SCOPE_IDENTITY(); INSERT dbo.ValkCertificateDocumentUser VALUES(@d,$a1),(@d,$b1);" >/dev/null
 status="$(curl -sS -b "$teacher" -o "$tmp_dir/ac19" -w '%{http_code}' "$base_url/o/$mixed_id.pdf")"; assert_status "$status" 404 AC-19; pass 'AC-19 docente no descarga consolidado mixto'
 status="$(post "$admin" "$tmp_dir/ac20" GenerarCertificado idusuario "$b1" multiple 0)"; assert_status "$status" 200 AC-20; admin_url="$(cat "$tmp_dir/ac20")"; status="$(curl -sS -b "$admin" -o "$tmp_dir/ac20.pdf" -w '%{http_code}' "$admin_url")"; assert_status "$status" 200 AC-20; pass 'AC-20 administrador opera globalmente'
 
