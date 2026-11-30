@@ -45,6 +45,7 @@ restore_qa(){
     printf "RESTORE DATABASE [%s] FROM DISK=N'%s' WITH %s RECOVERY,STATS=20;\nGO\n" "$qa_db" "$backup_path" "$moves"
     printf "ALTER DATABASE [%s] SET COMPATIBILITY_LEVEL=130;\nGO\nUSE [%s];\n" "$qa_db" "$qa_db"
     printf "IF NOT EXISTS(SELECT 1 FROM sys.database_principals WHERE name=N'%s') CREATE USER [%s] FOR LOGIN [%s];\n" "$APP_DB_USER" "$APP_DB_USER" "$APP_DB_USER"
+    printf "ELSE ALTER USER [%s] WITH LOGIN=[%s];\n" "$APP_DB_USER" "$APP_DB_USER"
     printf "GRANT CONNECT TO [%s]; GRANT EXECUTE TO [%s];\nGO\n" "$APP_DB_USER" "$APP_DB_USER"
   } > "$restore_sql"
   "${sqlcmd[@]}" -i /dev/stdin < "$restore_sql" >/dev/null
