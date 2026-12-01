@@ -196,6 +196,9 @@
 	$encrypt_method = "AES-256-CBC";
 	$Keys = [];
 	require(constant('Root_Fisica').'valk/preloader.php');
+	if ($Keys['OpenSSL']['Key'] === '' || $Keys['OpenSSL']['IV'] === '') {
+		return false;
+	}
 	// hash
 	$key = hash('sha256', $Keys['OpenSSL']['Key']);
 	// iv - encrypt method AES-256-CBC expects 16 bytes - else you will get a warning

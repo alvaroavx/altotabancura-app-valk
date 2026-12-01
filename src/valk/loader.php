@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/runtime-config.php';
 if (session_status() !== PHP_SESSION_ACTIVE) {
     $https = (!empty($_SERVER['HTTPS']) && strtolower((string) $_SERVER['HTTPS']) !== 'off')
         || (isset($_SERVER['SERVER_PORT']) && (int) $_SERVER['SERVER_PORT'] === 443)
@@ -21,7 +22,7 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
 }
 /**********************************************************************************************************************/
 if(isset($_SERVER['APPL_PHYSICAL_PATH'])){
-	define('Root_Fisica', $_SERVER['APPL_PHYSICAL_PATH']);
+	define('Root_Fisica', rtrim($_SERVER['APPL_PHYSICAL_PATH'], '/\\') . '/');
 	define('WebServer','IIS');
 }
 else{

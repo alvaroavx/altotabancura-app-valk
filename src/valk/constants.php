@@ -22,7 +22,7 @@ $Constants['Prefix']['Omega']   = 'x';
 /**********************************************************************************************************************/
 $Constants['Root']['Cache']     = 'cache/';
 $Constants['Root']['Vendor']    = 'vendor/';
-$Constants['Root']['Out']       = getenv('APP_OUTPUT_DIR') ?: 'out/';
+$Constants['Root']['Out']       = ValkConfig('APP_OUTPUT_DIR', 'out/');
 $Constants['Root']['Endpoint']  = 'endpoint/';
 $Constants['Root']['Res']       = 'res/';
 $Constants['Root']['Static']    = 'static/';

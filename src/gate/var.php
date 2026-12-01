@@ -42,6 +42,6 @@ Njong Alvax
 
 /** Facebook **/
 {
-    $Var['Facebook']['Id']      = '';
-    $Var['Facebook']['Secret']  = '';
+    $Var['Facebook']['Id']      = ValkConfig('VALK_FACEBOOK_ID');
+    $Var['Facebook']['Secret']  = ValkConfig('VALK_FACEBOOK_SECRET');
 }

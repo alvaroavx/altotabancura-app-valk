@@ -7,3 +7,11 @@ data/*.mdf
 data/*.ndf
 data/*.ldf
 data/inspection/
+/valk-private/
+/docs/valk-1.1/preflight-results/
+# Material operativo local: nunca versionar
+/data/credenciales.txt
+/data/*.zip
+/backup/
+/phpinfo.php
+/*.deb
