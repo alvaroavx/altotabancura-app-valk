@@ -223,7 +223,9 @@ BEGIN
  IF EXISTS(SELECT 1 FROM dbo.ValkCertificateDocumentUser du LEFT JOIN dbo.Usuario u ON u.IdUsuario=du.IdUsuario LEFT JOIN dbo.Sede s ON s.IdSede=u.IdSede
   WHERE du.IdDocument=@IdDocument AND(u.IdUsuario IS NULL OR u.IdTipoUsuario<>1 OR u.IdEstado<>1
    OR NOT(@TipoActor=3 OR(@TipoActor=2 AND s.IdUniversidad=@UniversidadActor) OR(@TipoActor=1 AND u.IdUsuario=@IdActor)))) RETURN;
- SELECT PhysicalName,DownloadName,DocumentType FROM dbo.ValkCertificateDocument WHERE IdDocument=@IdDocument;
+ SELECT d.PhysicalName,d.DownloadName,d.DocumentType FROM dbo.ValkCertificateDocument d
+ WHERE d.IdDocument=@IdDocument AND EXISTS(
+  SELECT 1 FROM dbo.ValkCertificateDocumentUser du WHERE du.IdDocument=d.IdDocument);
 END;
 GO
 

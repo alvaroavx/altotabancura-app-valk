@@ -51,6 +51,12 @@ BEGIN TRY
  INSERT @Download EXEC dbo.spValk11_CertificadoDescargar 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa1',@Actor;
  IF NOT EXISTS(SELECT 1 FROM @Download WHERE PhysicalName='qa-complete.pdf') THROW 51207,'Descargar no resolvió el documento.',1;
 
+ INSERT dbo.ValkCertificateDocument(PublicId,PhysicalName,DownloadName,DocumentType,IdActor,Status)
+ VALUES('aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa3','qa-orphan.pdf','qa-orphan.pdf','individual',@Actor,'Ready');
+ DELETE FROM @Download;
+ INSERT @Download EXEC dbo.spValk11_CertificadoDescargar 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa3',@Actor;
+ IF EXISTS(SELECT 1 FROM @Download) THROW 51214,'Descargar devolvió un documento Ready sin alumnos asociados.',1;
+
  DELETE FROM @Started;
  INSERT @Started EXEC dbo.spValk11_CertificadoIniciar @Actor,@StudentList,'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa2','qa-failed.pdf','qa-failed.pdf','individual';
  SET @Document=(SELECT IdDocument FROM @Started);
