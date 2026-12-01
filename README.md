@@ -10,7 +10,7 @@ Es el repositorio de la **Aplicación de Certificados de Vacunación de Clínica
 
 ### Qué contiene y cómo trabaja
 
-Contiene un monolito PHP legado, el framework interno Valk/Steins, interfaz AJAX con jQuery, plantillas/estilos, librerías incorporadas manualmente y esta documentación. El navegador carga una carcasa inicial y solicita fragmentos HTML al backend; la lógica de dominio llama procedimientos almacenados de SQL Server y el flujo de emisión genera PDF en disco para su descarga. La línea base original está versionada en `database/baseline/`; Valk 1.1 permanece separado en `database/migrations/`.
+Contiene un monolito PHP legado, el framework interno Valk/Steins, interfaz AJAX con jQuery, plantillas/estilos, librerías incorporadas manualmente y esta documentación. El navegador carga una carcasa inicial y solicita fragmentos HTML al backend; la lógica de dominio llama procedimientos almacenados de SQL Server y la emisión de certificados genera el PDF en memoria y lo entrega por una ruta autenticada. Cuando el directorio de salida permite escritura, se guarda una copia para servirla en la descarga. La línea base original está versionada en `database/baseline/`; Valk 1.1 permanece separado en `database/migrations/`.
 
 ### Funcionalidades y tareas que resuelve
 

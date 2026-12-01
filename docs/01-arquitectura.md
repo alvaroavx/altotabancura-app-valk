@@ -88,7 +88,9 @@ graph TB
     OM --> CL --> WISS --> VALK --> MU
     MU --> ST --> QRY --> SQL --> DB
     OM --> CERT
-    CERT -->|"escribe archivo"| OUT["📁 out/*.pdf"]
+    CERT --> PDF["PDF en memoria"]
+    PDF -->|"persiste si hay escritura"| OUT["📁 out/*.pdf"]
+    PDF -->|"reconstruye tras autorización si falta el archivo"| ALP
 ```
 
 ## 3. Decisiones arquitectónicas de fondo (y sus consecuencias)
@@ -190,7 +192,7 @@ sequenceDiagram
 | 6 | `/vendor/*.{js,css}` | assets de terceros | `:53` |
 | 7 | `/gate/{js,css}/*` | assets de la app (modo desarrollo) | `:58` |
 | 8 | `/static/*.{img}` | archivos subidos por usuarios | `:63` |
-| 9 | `/o/<nombre>` | archivo generado en `out/` (PDF, XLSX) | `:68` |
+| 9 | `/o/<id-opaco>.pdf` | descarga autorizada por SQL en disco o reconstruida en la sesión emisora. Alphonse también procesa XLSX bajo sus reglas propias | `valk/alphonse.php` |
 | 10 | `/e/<payload-cifrado>` | endpoint de retorno OAuth (`valk/endpoint.php`) | `:79` |
 | 11 | `/g` | **dispatcher** (`valk/gatekeeper.php`) | `:87` |
 | 12 | `/u/*` | uploads — ⚠️ **bloque vacío, no implementado** | `:93` |

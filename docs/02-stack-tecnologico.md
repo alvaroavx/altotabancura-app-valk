@@ -82,14 +82,12 @@ con un archivo `doorlock.php` por librería que actúa como *autoloader* propio
 | Extensión `simplexml` habilitada | `ArrayToXml()` — usada para pasar filtros a los SP | `tFormato.php:157` |
 | Extensión `mbstring` | conversiones explícitas entre ISO-8859-1 y UTF-8 | `Latin1ToUtf8()` / `Utf8ToLatin1()` |
 | **Permiso de escritura** en `cache/` | generación de assets concatenados | `valk/scripts.php`, `valk/styles.php` |
-| **Permiso de escritura** en `out/` | escritura de PDFs generados | `gate/omega/xCertificado.php:70` |
+| Escritura en `out/` | exportaciones y persistencia opcional de certificados PDF | `PersistirCertificadoDocumento()` en `gate/omega/xCertificado.php` |
 | **Permiso de escritura** en la raíz | `log.txt` escrito por `Log2()` | `valk/tools/tCore.php:38-42` |
 | Variable `$_SERVER['APPL_PHYSICAL_PATH']` (IIS) o `CONTEXT_DOCUMENT_ROOT` (Apache) | resolución de rutas absolutas | `valk/loader.php:3-11` |
 | Módulo de reescritura de URL | routing | `.htaccess` / `web.config` |
 
-> ⚠️ **El directorio `out/` no existe en el repositorio.** Debe crearse manualmente
-> con permisos de escritura o la generación de certificados falla silenciosamente
-> (`FPDF::Output` con destino `'F'` sobre ruta inexistente).
+El PDF del certificado se genera en memoria. Si falta la copia en disco, la descarga depende del almacenamiento de sesión de PHP y de la autorización SQL vigente. Para servir copias persistidas, PHP requiere acceso de escritura, renombrado y lectura al directorio de salida.
 
 ## 5. Instalación y despliegue
 

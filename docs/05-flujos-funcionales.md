@@ -81,6 +81,12 @@ sequenceDiagram
 
 ## F-02 · Alumno: consulta y descarga su certificado
 
+En Valk 1.1, `GenerarCertificado` registra un documento `Pending` en SQL después de validar al actor y su selección. PHP construye el PDF, intenta persistirlo y conserva el identificador, tipo y alumnos en la sesión emisora. SQL revalida el alcance y registra la emisión al pasar a `Ready`. El navegador recibe una URL opaca `/o/<id>.pdf`.
+
+En cada descarga, `spValk11_CertificadoDescargar` comprueba el actor y su alcance vigente. Si existe la copia en disco, Alphonse la sirve. Si falta, reconstruye a partir de los datos vigentes solo cuando la sesión conserva la entrada del mismo actor y tipo. La sesión retiene hasta 20 entradas. Si ya no tiene la entrada, el enlace devuelve 404 y se debe generar otro certificado. [Validación de Valk 1.1](valk-1.1/validacion-previa.md#emisión-sin-escritura-en-out-1-de-diciembre-de-2026).
+
+Los diagramas siguientes muestran el flujo legado.
+
 ```mermaid
 sequenceDiagram
     autonumber
@@ -190,6 +196,8 @@ carreras de esa sede (`$.ResultadosPorSede` → `LoadSelectCarreraBySede`) y vic
 ---
 
 ## F-04 · Descarga masiva de certificados
+
+En Valk 1.1, los formatos múltiple y tabla usan el mismo registro y descarga autorizada de F-02. SQL valida la selección completa antes de emitir. El PDF se construye en memoria y la escritura en disco es opcional. Los diagramas siguientes muestran el flujo legado.
 
 ```mermaid
 flowchart TD

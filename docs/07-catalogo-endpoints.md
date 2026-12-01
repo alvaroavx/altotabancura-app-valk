@@ -5,7 +5,9 @@ lectura_previa: 01-arquitectura.md
 
 # 07 · Catálogo de endpoints y funciones invocables
 
-## 1. Endpoints HTTP reales
+## 1. Endpoints HTTP
+
+El catálogo siguiente describe el legado. En Valk 1.1, las acciones de `POST /g` pasan por un registro explícito con controles de sesión, permisos y CSRF según la acción. La descarga de certificados usa `GET /o/<id-opaco>.pdf`, exige sesión y autorización SQL, y puede reconstruir el PDF en la sesión emisora si falta la copia física. [Contrato vigente de Valk 1.1](valk-1.1/README.md).
 
 | Método | Ruta | Maneja | Autenticación | Descripción |
 |---|---|---|---|---|

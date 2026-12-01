@@ -176,7 +176,7 @@ La raíz desplegable es `src/`. Además del código y los recursos incluye:
 - `.htaccess`, para el enrutamiento equivalente bajo Apache local.
 - `web.config`, para el enrutamiento bajo IIS/SmarterASP.
 - `.user.ini`, que conserva el destino de registro de errores observado en el respaldo del hosting.
-- `out/`, directorio que debe existir y tener permiso de escritura en SmarterASP para generar certificados y exportaciones.
+- `out/` es el destino predeterminado en SmarterASP para exportaciones y copias persistidas de certificados. Si PHP carece de escritura, los certificados se siguen generando y se descargan desde la sesión emisora. Los XLSX conservan su dependencia de escritura.
 
 No forman parte del despliegue `default.asp` (página temporal del proveedor),
 `phpinfo.php` (expone configuración del servidor) ni el README histórico de PHP 5.6.
@@ -209,6 +209,6 @@ Esta lista debe cerrarse después de reproducir el fallo con la base local:
 
 - `src/vendor/FPDF/doorlock.php`: carga de FPDF compatible con sensibilidad de mayúsculas en Linux.
 - `src/vendor/FPDF/fpdf.php`: protección frente a funciones eliminadas desde PHP 7.
-- `src/valk/alphonse.php`: entrega del PDF usando la ruta física resuelta.
+- `src/valk/alphonse.php`: autoriza la descarga, sirve la copia física cuando existe y reconstruye desde la sesión emisora cuando corresponde.
 
 Los cambios de Compose, Apache, scripts, rutas locales y variables de entorno pertenecen al laboratorio y no implican que deban desplegarse en SmarterASP.

@@ -48,7 +48,7 @@ El sistema de archivos no participa en la transacción SQL:
 |---|---|---|
 | Después de `Iniciar`, antes de crear el PDF | `Pending`, sin archivo | Marcar `Failed` mediante el flujo compensatorio; investigar pendientes antes de producción |
 | Después de crear/renombrar PDF, antes de `Completar` | `Pending`, archivo no entregable por SQL | Marcar `Failed`; retirar manualmente el huérfano sólo con procedimiento operativo aprobado |
-| Después de `Completar`, antes de responder al navegador | `Ready`, emisión registrada y archivo existente | Reintentar descarga del mismo identificador; una nueva generación puede crear otra emisión |
+| Después de `Completar`, antes de responder al navegador | `Ready`, emisión registrada y copia en disco opcional | Si se conoce el identificador, descárgalo tras autorización. Si falta el archivo, se requiere la entrada de la sesión emisora. Una nueva generación puede crear otra emisión |
 | Fallo SQL durante `Completar` | Rollback de emisiones y estado; documento sigue `Pending` | PHP invoca `Fallar`; si también falla, queda para conciliación manual |
 
 No se promete rollback único entre DDL, datos y archivos. La recuperación del paquete SQL es *forward-fix*: ejecutar nuevamente el mismo archivo después de resolver la incompatibilidad reportada. No se borran tablas con emisiones.
