@@ -104,10 +104,30 @@ if (preg_match('~^/' . preg_quote(constant('Prefix_Out'), '~') . '/([a-f0-9]{32}
         AlphonseError(404);
     }
     $outputFile = AlphonseContainedFile($root . constant('Root_Out'), $document['PhysicalName']);
-    if ($outputFile === false) {
+    if ($outputFile !== false) {
+        AlphonseServeFile($outputFile, $document['DownloadName']);
+    }
+    // Sin archivo en disco (hosting sin escritura): se reconstruye en memoria
+    // para el mismo emisor. SQL ya autorizó el documento al actor.
+    require_once($root . constant('Root_Omega') . constant('Prefix_Omega') . 'Usuario.php');
+    require_once($root . constant('Root_Omega') . constant('Prefix_Omega') . 'Certificado.php');
+    $remembered = CertificadoDocumentoRecordado(strtolower($matches[1]));
+    if ($remembered === null || $remembered['tipo'] !== $document['DocumentType']) {
         AlphonseError(404);
     }
-    AlphonseServeFile($outputFile, $document['DownloadName']);
+    try {
+        $pdf = ConstruirCertificadoDocumento($remembered['usuarios'], $remembered['tipo']);
+    } catch (Throwable $error) {
+        error_log(sprintf('[Valk] Descarga de certificado: %s: %s en %s:%d',
+            get_class($error), $error->getMessage(), basename($error->getFile()), $error->getLine()));
+        AlphonseError(500);
+    }
+    header('Content-Type: application/pdf');
+    header('Content-Disposition: attachment; filename="' . basename($document['DownloadName']) . '"');
+    header('Content-Length: ' . strlen($pdf));
+    header('Cache-Control: private, no-store');
+    echo $pdf;
+    exit();
 }
 
 if (preg_match('~^/' . preg_quote(constant('Prefix_Out'), '~') . '/([A-Za-z0-9._-]+\.xlsx)$~i', $Url, $matches)) {

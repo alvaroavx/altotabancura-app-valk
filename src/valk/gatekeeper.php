@@ -142,7 +142,12 @@ try {
     $output = ob_get_clean();
 } catch (Throwable $error) {
     ob_end_clean();
-    ValkGateError(500, 'No fue posible completar la operación.');
+    $detail = sprintf('%s: %s en %s:%d', get_class($error), $error->getMessage(),
+        basename($error->getFile()), $error->getLine());
+    error_log('[Valk] '.$raw_data['valk'].': '.$detail);
+    // Solo el perfil administrador recibe el detalle técnico para diagnóstico.
+    ValkGateError(500, 'No fue posible completar la operación.'
+        .(Sesion('perfil') === 'admin' ? ' Detalle: '.$detail : ''));
     return;
 }
 header('X-Valk-CSRF-Token: '.CsrfToken());
