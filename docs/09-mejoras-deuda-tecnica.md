@@ -56,6 +56,11 @@ Trabajo residual:
 ### MEJ-02 · Versionar el esquema y los procedimientos de la base de datos
 **Impacto: crítico · Esfuerzo: medio**
 
+> Estado al 2026-12-01: avance parcial. La línea base reconstruida está en
+> `database/baseline/` y la migración de Valk 1.1 en `database/migrations/`. Falta
+> confirmar que la línea base coincide íntegramente con producción y adoptar el flujo
+> de migraciones numeradas para todo cambio futuro.
+
 🔴 **Este es el riesgo más grave de continuidad del proyecto**, por encima de cualquier
 problema del código PHP: **toda la lógica de negocio vive en ~56 procedimientos almacenados
 que no están en ningún repositorio.** Si se pierde la base de datos o el proveedor de
@@ -202,7 +207,12 @@ JSON con renderizado en cliente permitiría además versionar el contrato.
 ### MEJ-12 · Introducir pruebas automatizadas
 **Impacto: alto · Esfuerzo: alto**
 
-No existe **ni un solo test** en el repositorio. Cualquier cambio se valida a mano.
+> Estado al 2026-12-01: avance parcial. `tests/` contiene suites HTTP funcionales (89),
+> de autorización (23), de seguridad (39), de concurrencia y la regresión SQL de la
+> migración, que corren contra el laboratorio Docker. Faltan pruebas unitarias y su
+> ejecución automática (ver MEJ-14).
+
+Originalmente no existía ningún test en el repositorio y cualquier cambio se validaba a mano.
 
 Orden sugerido por relación valor/esfuerzo:
 1. Pruebas de humo HTTP sobre los flujos críticos (login, ver ficha, generar certificado).
@@ -325,3 +335,167 @@ y la base de datos versionada, evaluar la reescritura de la **capa PHP** (manten
 esquema y los procedimientos almacenados, que son el activo real) sobre un framework con
 soporte. Los procedimientos almacenados permiten migrar la aplicación **sin tocar los
 datos ni la lógica de negocio**, lo que hace la reescritura mucho menos arriesgada de lo habitual.
+
+## 10. Hallazgos de la puesta en producción de Valk 1.1 (diciembre 2026)
+
+Observaciones del despliegue en SmarterASP y de la revisión de la sección de
+administración en producción del 2026-12-01. Complementan las secciones anteriores;
+donde un punto amplía uno existente, se indica la referencia.
+
+### Resumen priorizado
+
+| ID | Mejora | Impacto | Esfuerzo | Prioridad |
+|---|---|---|---|---|
+| MEJ-16 | Permisos de escritura en `out/` y `log/`, y salud de la emisión | Alto | Bajo (depende de soporte) | 🔴 |
+| MEJ-17 | HTTPS sin costo | Alto | Bajo | 🔴 |
+| MEJ-18 | Secretos y credenciales operativas | Alto | Bajo | 🔴 |
+| MEJ-19 | Respaldos y artefactos dentro de la raíz web | Medio-alto | Muy bajo | 🟠 |
+| MEJ-20 | Rendimiento de "Ver alumnos" | Medio-alto | Medio | 🟠 |
+| MEJ-21 | Paginación de resultados | Medio | Bajo | 🟠 |
+| MEJ-22 | Limpieza y normalización de catálogos | Medio | Medio (requiere decisión del cliente) | 🟠 |
+| MEJ-23 | Registro de errores consultable | Medio | Bajo-medio | 🟠 |
+| MEJ-24 | Despliegue reproducible por lista de archivos | Medio | Medio | 🟡 |
+| MEJ-25 | Experiencia en administración y emisión | Medio | Bajo | 🟡 |
+| MEJ-26 | Limpieza de documentos `Failed` y métricas de emisión | Bajo-medio | Bajo | 🟡 |
+| MEJ-27 | Coherencia del laboratorio local | Bajo | Muy bajo | 🔵 |
+
+### MEJ-16 · Permisos de escritura en `out/` y `log/`, y salud de la emisión
+**Impacto: alto · Esfuerzo: bajo, depende de soporte del hosting**
+
+Tras recrear `out/` y `log/` por FTP y por el administrador de archivos, PHP perdió la
+escritura en ambas. El panel de SmarterASP no expone permisos por carpeta y el cambio
+de ACL debe pedirse a soporte. Entre el despliegue y la corrección quedaron 461 emisiones
+en `Failed`.
+
+- La emisión ya no depende de esa escritura (ver
+  [validación previa](valk-1.1/validacion-previa.md), sección "Emisión sin escritura en
+  `out/`"). Pero un PDF no persistido solo se puede descargar en la sesión que lo generó.
+- Acciones: confirmar con soporte el permiso Modify de la identidad del sitio sobre
+  `out/` y `log/`. Documentar en la guía de despliegue que **no se deben recrear esas
+  carpetas**. Agregar al health check de "Observabilidad mínima" una prueba de escritura
+  y renombrado en `out/` y una alerta si las emisiones `Failed` superan un umbral.
+
+### MEJ-17 · HTTPS sin costo
+**Impacto: alto · Esfuerzo: bajo**
+
+El sitio solo responde por HTTP: el puerto 443 rechaza la conexión. Las credenciales y la
+cookie de sesión viajan sin cifrar. Chrome, con "Usar siempre conexiones seguras",
+bloquea la navegación hasta que el usuario acepta un aviso. El certificado gratuito de
+SmarterASP ya está ocupado y el cliente no quiere comprar uno.
+
+- Alternativa sin costo: poner el dominio detrás de un proxy con TLS gratuito (por
+  ejemplo, el plan gratuito de Cloudflare) y forzar HTTPS. Requiere cambiar los DNS y
+  validar el modo de cifrado hacia el origen.
+- Después, agregar `Secure` a la cookie de sesión y activar HSTS. Relacionado con
+  [`08-seguridad.md`](08-seguridad.md).
+
+### MEJ-18 · Secretos y credenciales operativas
+**Impacto: alto · Esfuerzo: bajo**
+
+- `data/credenciales.txt` guarda en texto plano las contraseñas del panel, el FTP, la base
+  de datos y el administrador. Moverlas a un gestor de contraseñas y eliminar el archivo.
+- Rotar la contraseña de SQL, que sigue en el historial de git (`Steins.php` anterior),
+  y la del administrador.
+- `VALK_OPENSSL_KEY` y `VALK_OPENSSL_IV` no están definidas en producción. Hoy solo
+  afectan flujos inactivos (`endpoint.php`, login social), pero hay que definirlas o
+  retirar esos flujos (MEJ-05).
+- La cuenta de aplicación es `db_owner`. Crear un usuario de menor privilegio con
+  `EXECUTE` sobre los procedimientos (pendiente desde el ensayo).
+
+### MEJ-19 · Respaldos y artefactos dentro de la raíz web
+**Impacto: medio-alto · Esfuerzo: muy bajo**
+
+En `appcertificados/` quedan `backup/` (código anterior con secretos embebidos y
+`backup/out` con 26.431 PDF históricos), `out2/` (944 PDF), `valk-1.1-php-candidata-out.zip`
+y `backup/backup_20261130.zip`. Hoy no se pueden descargar porque `web.config` envía todo
+a `index.php`, pero un cambio de reglas los expondría. Moverlos fuera de la raíz pública o
+a almacenamiento privado, y definir qué hacer con los PDF históricos.
+
+### MEJ-20 · Rendimiento de "Ver alumnos"
+**Impacto: medio-alto · Esfuerzo: medio**
+
+"Ver alumnos" sin filtros consulta más de 100.000 registros y tarda entre 6 y 15 segundos.
+Mientras tanto la pantalla queda en gris y sin indicador.
+
+- Exigir al menos un filtro, o mostrar por defecto solo los registros recientes.
+- Paginar en el servidor y devolver el total en la misma consulta (`COUNT(*) OVER()`,
+  ver MEJ-13).
+- Revisar los índices que usan los procedimientos de búsqueda por nombre, RUT,
+  universidad y fecha.
+
+### MEJ-21 · Paginación de resultados
+**Impacto: medio · Esfuerzo: bajo**
+
+Con muchos registros, la paginación de alumnos dibuja miles de enlaces y ocupa media
+pantalla. Mostrar una ventana acotada (`1 … 4 5 6 … 1046`), un selector de página y el
+total de registros.
+
+### MEJ-22 · Limpieza y normalización de catálogos
+**Impacto: medio · Esfuerzo: medio, requiere decisión del cliente**
+
+Hay entradas duplicadas o casi duplicadas en universidades y carreras, por ejemplo
+`AIEP` (dos), `UNAB` (dos, una sin usos), `ALISERVICE` (dos), `MUNICIPALIDAD DE PIRQUE`
+(dos), `SAN BERNARDO` (dos), `LICEO LUIS HUMBERTO ACOSTA GAY` (dos),
+`Universidad San Sebastian` / `Universidad San Sebastián`, `Universidad de Las Américas`
+en variantes y `ASISTENTE DE ENFERMERIA` (dos carreras). También hay varias instituciones
+y sedes con cero usos.
+
+- Acordar con el cliente un listado de fusiones y bajas.
+- Ejecutarlo como migración versionada, con respaldo y prueba previa en el laboratorio:
+  reasignar usuarios y sedes, y luego eliminar.
+- Agregar validación de nombre único (sin distinguir mayúsculas ni acentos) al crear o
+  editar catálogos.
+
+### MEJ-23 · Registro de errores consultable
+**Impacto: medio · Esfuerzo: bajo-medio**
+
+El gatekeeper registra ahora con `error_log` cada excepción y muestra el detalle solo al
+administrador. Aun así, el log depende de la escritura en `log/` (MEJ-16), de la ruta
+absoluta en `.user.ini` y de que alguien lo revise por FTP.
+
+- Registrar las fallas de emisión en una tabla SQL, con acción, actor, documento, clase
+  de error y fecha, sin datos clínicos.
+- Mostrar en administración un panel con las últimas fallas.
+- Dejar documentado el valor de `error_log` del hosting
+  (`h:\root\home\altotabancura-001\www\appcertificados\log\php_errors.log`).
+
+### MEJ-24 · Despliegue reproducible por lista de archivos
+**Impacto: medio · Esfuerzo: medio** · Amplía MEJ-14
+
+El despliegue se hizo por FTP manual, carpeta a carpeta, y hubo que comparar archivo por
+archivo para saber qué había en el servidor.
+
+- Generar en cada versión un manifiesto con ruta y SHA-256 de cada archivo publicable.
+- Crear un script que compare el manifiesto con el servidor (solo lectura) y suba
+  únicamente los archivos que difieren, guardando antes una copia de los reemplazados.
+- Etiquetar en git cada versión publicada y hacer commit de todo lo desplegado. A la
+  fecha, la externalización de configuración y el bundle con CSRF están en producción
+  pero sin commit.
+
+### MEJ-25 · Experiencia en administración y emisión
+**Impacto: medio · Esfuerzo: bajo**
+
+| Observación | Propuesta |
+|---|---|
+| Carreras, Sedes y Vacunas cargan uno o dos segundos después que Docentes y Universidades; mientras tanto se ven vacías | Mostrar un indicador de carga por sección |
+| En resultados, el botón "Descargar certificados" aparece solo al marcar una casilla | Agregar un botón PDF por fila y un texto de ayuda |
+| La generación no indica progreso ni éxito; el PDF se descarga sin aviso | Mostrar estado de "generando" y confirmación, y en caso de error, un mensaje comprensible (MEJ-07) |
+| `jxCertificado.js` escribe la URL del PDF en la consola y llama a `revokeObjectURL` sobre una URL que no es un *blob* | Quitar el `console.log` y la revocación innecesaria |
+| La edición en línea guarda con un ícono ✓ muy cercano al de cancelar | Botones con texto ("Guardar", "Cancelar") y confirmación en borrados (MEJ-04) |
+
+### MEJ-26 · Limpieza de documentos `Failed` y métricas de emisión
+**Impacto: bajo-medio · Esfuerzo: bajo**
+
+`ValkCertificateDocument` acumuló 461 registros `Failed` del 2026-12-01. No afectan el
+servicio, pero ensucian la auditoría. Definir una retención (por ejemplo, archivar los
+`Failed` de más de 30 días) y una consulta de métricas por día y estado (`Ready`,
+`Failed`, `Pending`) para el health check.
+
+### MEJ-27 · Coherencia del laboratorio local
+**Impacto: bajo · Esfuerzo: muy bajo**
+
+El `.env` declara `APP_HTTP_PORT=18080` y `APP_BASE_URL=http://127.0.0.1:18080/`, pero el
+contenedor publica en `18081`. Además, `8080` lo ocupa otro proyecto. Las suites fallan
+salvo que se pase `APP_BASE_URL=http://127.0.0.1:18081/`. Alinear `.env` y
+`docs/entorno-local.md`, y hacer que los scripts de prueba detecten el puerto con
+`docker compose port web 80`.

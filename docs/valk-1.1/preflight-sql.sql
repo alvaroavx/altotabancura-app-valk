@@ -1,7 +1,5 @@
 -- Valk 1.1. Ejecutar en la base seleccionada explícitamente por el operador.
 -- Solo catálogo. Exportar localmente con acceso restringido. Sin SQL dinámico ni datos de negocio.
-SET NOCOUNT ON;
-SET LOCK_TIMEOUT 3000;
 SELECT DB_NAME() AS database_name, SERVERPROPERTY('ProductVersion') AS product_version,
        SERVERPROPERTY('ProductLevel') AS product_level, SERVERPROPERTY('Edition') AS edition,
        IS_MEMBER('db_owner') AS is_db_owner, IS_SRVROLEMEMBER('sysadmin') AS is_sysadmin,

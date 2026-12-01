@@ -36,3 +36,5 @@ clínicos ni respuestas con información personal a esta documentación.
 - [Registro de riesgos](riesgos-autorizacion-certificados.md)
 - [Propuesta técnica original](propuesta-etapa-1.md)
 - [Preparación de liberación productiva](liberacion-productiva.md) y [preflight SQL de solo lectura](preflight-sql.sql).
+- [Validación productiva previa y preparación del artefacto](validacion-previa.md).
+- [Preparación de la candidata y ensayo en SmarterASP](ensayo-smarterasp.md).
