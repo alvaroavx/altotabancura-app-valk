@@ -3,7 +3,7 @@ set -euo pipefail
 
 base_url="${APP_BASE_URL%/}"
 student_username="${TEST_STUDENT_USERNAME:-99999991}"
-student_password="${TEST_STUDENT_PASSWORD:-AlumnoLocal2026!}"
+student_password="${TEST_STUDENT_PASSWORD:-9999}"
 student_id="${TEST_STUDENT_ID:-10}"
 tmp_dir="$(mktemp -d)"
 trap 'rm -rf "$tmp_dir"' EXIT

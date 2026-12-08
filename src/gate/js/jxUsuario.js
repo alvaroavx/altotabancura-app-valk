@@ -285,8 +285,10 @@ $.CleanFilters = function(){
         success: function (response) {
             $('#filtros_data').html(response);
             // El docente vuelve a buscar al recargar su barra lateral; el
-            // administrador lo hace aquí si estaba viendo resultados.
-            if ($('#contenido_admin').length && $('#resultstable').length) {
+            // administrador lo hace aquí si estaba viendo resultados y no
+            // tiene una ficha abierta (la búsqueda reemplaza #resultsrow).
+            if ($('#contenido_admin').length && $('#resultstable').length
+                && !$('#usuarioform').hasClass('open')) {
                 $.LoadResultadosPaginado();
             }
             $.LoadSidebar();

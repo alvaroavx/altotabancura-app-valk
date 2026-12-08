@@ -1,0 +1,12 @@
+{
+  "name": "altotabancura-browser-tests",
+  "private": true,
+  "description": "Pruebas de navegador del laboratorio Valk (Playwright Test con el Chrome del sistema).",
+  "type": "module",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2"
+  }
+}

@@ -259,8 +259,18 @@ function LoadResultados($data) {
     }
 }
 
+/**
+ * Tamaños de página que ofrece la interfaz. Cualquier otro valor vuelve a 10,
+ * para no generar tablas o paginaciones desmedidas ni dividir por cero.
+ */
+function TamanoPaginaValido($Tamano) {
+    $Tamano = (int) $Tamano;
+    return in_array($Tamano, [10, 20, 50, 100, 200, 500], true) ? $Tamano : 10;
+}
+
 function LoadResultadosPaginado($data) {
 
+    $data['tamanopagina'] = TamanoPaginaValido($data['tamanopagina']);
     $Usuario = new Usuario();
 
     echo '<div id="topbar"></div>';
@@ -395,6 +405,7 @@ function LoadResultadosPaginado($data) {
 
 function LoadPaginacion($data) {
 
+    $data['tamanopagina'] = TamanoPaginaValido($data['tamanopagina']);
     $Usuario = new Usuario();
     $Busqueda = $Usuario->GetPaginadoTotal(
         Latin1ToUtf8($data['busqueda']),
@@ -412,8 +423,6 @@ function LoadPaginacion($data) {
         $Total = $T;
     }
     $PaginaActual = $data['numeropagina'];
-    // Un tamaño no numérico o 0 no debe tumbar la acción (división por cero).
-    $data['tamanopagina'] = max(1, (int) $data['tamanopagina']);
     $CantidadPaginas = ceil($Total / $data['tamanopagina']);
 
     if($data['tamanopagina'] < $Total)

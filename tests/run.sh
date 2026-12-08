@@ -146,8 +146,8 @@ for command in docker curl php pdfinfo pdftotext; do
 done
 pass "herramientas de prueba disponibles"
 
-[[ -d src/out ]] || fail "Falta src/out, requerido por el despliegue productivo para generar certificados"
-pass "directorio productivo de certificados incluido en src"
+[[ -d src/out ]] || fail "Falta src/out, carpeta de salida de las exportaciones XLSX"
+pass "carpeta de salida de exportaciones incluida en src (los certificados no se guardan en disco)"
 
 [[ "${APP_ENV:-}" == "local" ]] || fail "La suite solo puede ejecutarse con APP_ENV=local"
 [[ "$base_url" =~ ^http://127\.0\.0\.1:[0-9]+$ ]] || fail "APP_BASE_URL debe apuntar al laboratorio localhost"
