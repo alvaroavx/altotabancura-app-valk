@@ -57,7 +57,7 @@ build:         ninguno (copiar archivos al servidor)
 
 ### 2.3 Después de cambiar código
 
-- **Si tocaste JS o CSS: borra `cache/`** o el cambio no se verá en producción.
+- **Si tocaste JS o CSS: regenera los bundles de `cache/`** o el cambio no se verá en producción. `jx`/`ja` llevan `?v=<fecha del archivo>`; `jv` usa `MinorVersion` en `valk/mu/v1.0/Scripts.php` y su línea en `cache/jv1.0.php`, que hay que subir juntas. En el laboratorio Apache no puede escribir en `cache/` (montaje del usuario 1000), así que hay que generarlos fuera del servidor.
 - **No hay tests**: verifica manualmente el flujo afectado
   ([`05-flujos-funcionales.md`](05-flujos-funcionales.md) tiene los recorridos).
 - **No hay entorno de pruebas declarado**: confirma dónde probar antes de desplegar.

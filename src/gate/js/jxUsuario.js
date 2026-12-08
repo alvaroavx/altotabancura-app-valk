@@ -276,13 +276,19 @@ $.ResultadosPorCarrera = function (elem, idCarrera) {
  */
 $.CleanFilters = function(){
     $('input#alumno').val('');
-    $('input[type=date]').val('');
+    // Solo las fechas de los filtros: no tocar formularios abiertos.
+    $('#sidebar input[type=date]').val('');
     $(".opcion_filtro.selected.clearable").removeClass("selected");
     $('.opcion_filtro').removeClass('hidden');
     $.ajax({
         data: $.RawData("LoadFilterData"),
         success: function (response) {
             $('#filtros_data').html(response);
+            // El docente vuelve a buscar al recargar su barra lateral; el
+            // administrador lo hace aquí si estaba viendo resultados.
+            if ($('#contenido_admin').length && $('#resultstable').length) {
+                $.LoadResultadosPaginado();
+            }
             $.LoadSidebar();
         },
         complete: function () {

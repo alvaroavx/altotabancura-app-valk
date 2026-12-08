@@ -4,13 +4,8 @@
 
 /** OPCIONES BARRA LATERAL **/
 $.IsAdminUp = function() {
-    var admin = $('#adminrow');
-    var ret;
-    if(admin.css('display')==="flex")
-        ret = true;
-    else
-        ret = false;
-    return ret;
+    // El panel está cargado si sus columnas existen en el DOM.
+    return $('#resultsrow #docentesrow').length > 0;
 };
 $.SidebarFocus = function(seccion) {
     if(!$.IsAdminUp()) {
@@ -59,7 +54,7 @@ $.EditAlumno = function () {
 };
 $.AddDocente = function () {
     if(!$.IsAdminUp()) {
-        $.LoadAdmin("focus", "docente");
+        $.LoadAdmin("new", "docente");
     }
     else {
         $.LoadDocenteForm();
@@ -117,6 +112,8 @@ $.LoadAdmin = function(action=null, seccion=null){
                     $.LoadCarreraForm();
                 else if (seccion === "vacuna")
                     $.LoadVacunaForm();
+                else if (seccion === "docente")
+                    $.LoadDocenteForm();
             }
             else if (action==="focus") {
                 if(seccion==="universidad")
@@ -130,7 +127,7 @@ $.LoadAdmin = function(action=null, seccion=null){
                 else if(seccion==="alumno")
                     $.LoadAlumnoForm();
                 else if(seccion==="docente")
-                    $.LoadDocenteForm();
+                    $('#docentesrow').addClass("active");
             }
         }
     });

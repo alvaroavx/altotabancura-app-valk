@@ -68,12 +68,13 @@ function VistaAlumno($data) {
                             .'<th>Dosis</th>'
                             .'<th>Vacuna</th>'
                             .'<th>Fecha</th>'
+                            .'<th>Observación</th>'
                         .'</tr>';
 
     /** VACUNAS **/
     $Vacunas = $U->GetVaccines($IdUsuario);
-    $Dosis = '';
     foreach ($Vacunas as $V) {
+        $Dosis = ((int) $V['Dosis'] > 0) ? (int) $V['Dosis'].'ª dosis' : '';
         switch ($V['Dosis']) {
             case 1:
                 $Dosis = '1ra dosis';
@@ -411,6 +412,8 @@ function LoadPaginacion($data) {
         $Total = $T;
     }
     $PaginaActual = $data['numeropagina'];
+    // Un tamaño no numérico o 0 no debe tumbar la acción (división por cero).
+    $data['tamanopagina'] = max(1, (int) $data['tamanopagina']);
     $CantidadPaginas = ceil($Total / $data['tamanopagina']);
 
     if($data['tamanopagina'] < $Total)

@@ -80,8 +80,9 @@ else{
 			fclose($falfa);
 		}
 	}
-	echo '<script src="'.$FrontScriptsOmega.'"></script>';
-	echo '<script src="'.$FrontScriptsAlfa.'"></script>';
+	// Los bundles se sirven con caché larga: la fecha del archivo invalida la copia del navegador.
+	echo '<script src="'.$FrontScriptsOmega.'?v='.@filemtime(constant('Root_Fisica').$CacheScriptsOmega).'"></script>';
+	echo '<script src="'.$FrontScriptsAlfa.'?v='.@filemtime(constant('Root_Fisica').$CacheScriptsAlfa).'"></script>';
 }
 echo '<script>'
 	.'var plugin=[];';

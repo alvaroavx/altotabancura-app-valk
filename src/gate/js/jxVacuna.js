@@ -86,12 +86,14 @@ $.SaveVacuna = function(elem) {
     else {
         vacuna["vacuna"] = form.find('input[name=vacuna]').val();
     }
-    if(form.find('input[name=folio]').val() === "") {
-        form.find('input[name=folio]').css("border-color",  "red");
+    var folio = form.find('input[name=folio]');
+    // Una vacuna existente sin lote puede seguir sin lote; una nueva lo exige.
+    if(folio.val() === "" && folio.attr('data-original') !== "") {
+        folio.css("border-color",  "red");
         empty = true;
     }
     else {
-        vacuna["folio"] = form.find('input[name=folio]').val();
+        vacuna["folio"] = folio.val();
     }
     console.log(vacuna);
     if(empty) {

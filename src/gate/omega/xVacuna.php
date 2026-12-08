@@ -29,7 +29,7 @@ function LoadVacunaAdmin($data) {
                 </td>
                 <td>
                     <span class="view">'.$Folio.'</span>
-                    <input class="rework hidden" type="text" name="folio" value="'.$Folio.'">
+                    <input class="rework hidden" type="text" name="folio" value="'.$V['Folio'].'" data-original="'.$V['Folio'].'" placeholder="Sin lote">
                 </td>
                 <td>
                     <span class="view">'.$V['Cantidad'].'</span>
@@ -129,9 +129,9 @@ function AddVaccine($data) {
     $Vacuna = new Vacuna();
     $V = $Vacuna->GetLast($data['IdUsuario'])[0];
     echo '<div class="vacunarow" data-idusuariovacuna="'.$V['IdUsuarioVacuna'].'" data-edited="false">'
-            .'<input class="adminput" type="number" name="numero" value="'.$V['Numero'].'" placeholder="Ingrese Dosis">';
+            .'<input class="adminput" type="number" name="numero" value="'.$V['Numero'].'" placeholder="Ingrese Dosis" onchange="$.UpdateVaccine(this)">';
     VacunaSelect($data, $V['IdVacuna']);
-    echo '<input class="adminput" type="date" name="fecha" value="'.$V['Fecha']->format('Y-m-d').'" placeholder="Ingrese Fecha de Vacunación">'
+    echo '<input class="adminput" type="date" name="fecha" value="'.$V['Fecha']->format('Y-m-d').'" placeholder="Ingrese Fecha de Vacunación" onchange="$.UpdateVaccine(this)">'
             .'<div class="formbotones view">'
                 .'<div class="icon small" onclick="$.RemoveVaccine('.$V['IdUsuarioVacuna'].')" title="Eliminar esta Vacuna"><div class="trashblue right"></div></div>'
                 .'<div class="icon small" onclick="$.AddVaccine('.$data['IdUsuario'].')" title="Agregar otra Vacuna"><div class="newblue right"></div></div>'

@@ -78,3 +78,22 @@ Validación en laboratorio con PHP 8.5.12: con salida escribible y con la carpet
 Por decisión del responsable del proyecto, los certificados emitidos ya no se guardan: no hay motivo para conservar copias. `xCertificado.php` dejó de intentar escribir en `out/` (se eliminó `PersistirCertificadoDocumento`), y `alphonse.php` ya no busca el archivo en disco: toda descarga reconstruye el PDF en memoria para la sesión emisora. La emisión todavía construye el PDF una vez para validarlo antes de marcar el documento `Ready`. El contrato SQL no cambia: `PhysicalName` sigue siendo obligatorio y único, y se llena con un nombre aleatorio que nunca se escribe. `out/` queda solo para exportaciones XLSX.
 
 El mismo día se verificó en producción que PHP escribe en `log/php_errors.log`: una excepción provocada de forma controlada con una acción de solo lectura quedó registrada. En `out/` quedaban 92 PDF del 3 de diciembre, generados por la versión que todavía intentaba guardarlos.
+
+### Corrección de defectos de la interfaz (8 de diciembre de 2026)
+
+Defectos detectados en la auditoría de UX y verificados en el código. No agregan ni quitan funciones:
+
+| # | Defecto | Corrección |
+|---|---|---|
+| 1 | Una dosis recién agregada no marcaba como editados su número ni su fecha, y esos cambios no se guardaban | `AddVaccine` (`xVacuna.php`) agrega `onchange="$.UpdateVaccine(this)"` igual que las filas existentes |
+| 2 | Editar una vacuna sin lote guardaba el texto "Sin lote" como lote | El campo de edición queda vacío. `SaveVacuna` acepta lote vacío solo si la vacuna ya lo tenía vacío (`data-original`); una nueva lo sigue exigiendo |
+| 3 | En la vista del alumno, desde la cuarta dosis la etiqueta repetía la anterior, y la columna Observación no tenía encabezado | Etiqueta calculada por fila (`Nª dosis` desde la cuarta) y encabezado `Observación` |
+| 4 | "Modificar un Docente" abría el formulario de alta | Con el panel sin cargar, `focus` resalta la tabla de docentes; "Agregar un Docente" usa la acción `new` |
+| 5 | `$.IsAdminUp()` buscaba `#adminrow`, que es una clase, y cada atajo recargaba los cinco paneles | Detecta el panel por `#resultsrow #docentesrow` |
+| 6 | "Eliminar filtros" del administrador no volvía a buscar y vaciaba todas las fechas de la página | Vuelve a buscar si había resultados y limpia solo las fechas de la barra lateral |
+| 7 | Los errores HTTP solo llegaban a la consola y los 500 no se capturaban | `$.ValkNotice` muestra un aviso accesible (`role="alert"`) para todo estado ≥ 400 salvo 401, que conserva el regreso a la portada. Para 500 usa el texto del servidor |
+| 8 | `LoadPaginacion` con tamaño de página 0 o no numérico producía `DivisionByZeroError` | El tamaño se normaliza a un mínimo de 1 |
+
+Además, `jx1.0.js` y `ja1.0.js` se servían sin parámetro de versión y con caché de un año. `valk/scripts.php` agrega ahora `?v=<fecha del archivo>`, y `jv1.0.js` sube a `?v=1.2`. Los bundles de `cache/` se regeneraron desde las fuentes, con el mismo minimizador de Valk; la versión anterior de `jx1.0.js` se reproduce byte a byte desde HEAD.
+
+Validación en el laboratorio: pasaron 89 comprobaciones funcionales, 23 de autorización, 39 de seguridad y la de concurrencia. Las correcciones del servidor (1, 2, 3 y 8) se comprobaron por HTTP. Las de JavaScript (4 a 7) se comprobaron en Chrome headless, sin excepciones JS en la página.

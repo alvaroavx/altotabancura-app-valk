@@ -1,7 +1,7 @@
 <?php
 class Scripts{
 	private $Manifest;
-	private $MinorVersion = '1.1';
+	private $MinorVersion = '1.2';
 	public function __construct($Manifest, $Gate, $Data){
 		$this->Manifest     = $Manifest;
 	}

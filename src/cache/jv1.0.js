@@ -90,9 +90,7 @@ $.LoadWaitRecover = function(){
 			$("#midblock").html(response);
 		}
 	});
-};
-
-if (window.frameElement){
+};if (window.frameElement){
     top.location.href = location.href;
 }
 $.ajaxSetup({
@@ -100,7 +98,7 @@ $.ajaxSetup({
     type: "POST"
 });
 
-$.ValkHttpError = function(status){
+$.ValkHttpError = function(status, detail){
     var messages = {
         400: "La solicitud no es válida.",
         401: "Tu sesión no está activa. Ingresa nuevamente.",
@@ -108,20 +106,51 @@ $.ValkHttpError = function(status){
         404: "La operación solicitada no está disponible."
     };
     var message = messages[status] || "No fue posible completar la operación.";
+    // El servidor puede enviar un texto más preciso (p. ej. el detalle para administradores).
+    if (status >= 500 && typeof detail === "string" && detail !== "" && detail.length <= 400 && detail.indexOf("<") === -1) {
+        message = detail;
+    }
 
     $(document).trigger("valk:http-error", [status, message]);
     if (status === 401 && $.LoadCore) {
         $.LoadCore();
         return;
     }
-    if (window.console && console.warn) {
-        console.warn(message);
-    }
+    $.ValkNotice(message);
 };
 
-$(document).ajaxError(function(event, xhr){
-    if ([400, 401, 403, 404].indexOf(xhr.status) !== -1) {
-        $.ValkHttpError(xhr.status);
+/**
+ * Aviso de error visible y accesible. Autocontenido para no depender del CSS
+ * de la aplicación; el rediseño puede estilizar .valk-notice.
+ */
+$.ValkNotice = function(message){
+    var box = $("#valk-notice");
+    if (!box.length) {
+        box = $('<div id="valk-notice" class="valk-notice" role="alert" aria-live="assertive"></div>')
+            .css({position: "fixed", left: "50%", bottom: "24px", transform: "translateX(-50%)",
+                  zIndex: 10000, maxWidth: "min(90vw, 480px)", padding: "12px 44px 12px 16px",
+                  background: "#B42318", color: "#fff", borderRadius: "6px", fontSize: "15px",
+                  lineHeight: "1.4", boxShadow: "0 12px 24px -4px rgba(16,24,40,.25)", display: "none"});
+        var close = $('<button type="button" aria-label="Cerrar aviso">&times;</button>')
+            .css({position: "absolute", top: "6px", right: "8px", background: "none", border: 0,
+                  color: "#fff", fontSize: "22px", lineHeight: "1", cursor: "pointer", padding: "4px"})
+            .on("click", function(){ box.stop(true, true).fadeOut(150); });
+        box.append('<span class="valk-notice-text"></span>').append(close);
+        $("body").append(box);
+    }
+    box.find(".valk-notice-text").text(message);
+    box.stop(true, true).fadeIn(150);
+    clearTimeout($.ValkNoticeTimer);
+    $.ValkNoticeTimer = setTimeout(function(){ box.fadeOut(300); }, 8000);
+};
+
+$(document).ajaxError(function(event, xhr, settings, thrown){
+    // status 0: petición abortada o sin conexión al cerrar/navegar; no se avisa.
+    if (xhr.status === 0 || thrown === "abort") {
+        return;
+    }
+    if (xhr.status >= 400) {
+        $.ValkHttpError(xhr.status, xhr.responseText);
     }
 });
 
@@ -358,7 +387,6 @@ $(document).ready(function(){
     });
 
 });
-
 /**
  * watchdog: registro de errores, debug
  */
