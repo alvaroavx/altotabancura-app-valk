@@ -72,3 +72,9 @@ En producción, todas las emisiones posteriores al despliegue quedaron `Failed` 
 No hay cambios de SQL, configuración ni JavaScript. Limitación: si el PDF no quedó en disco, el enlace sirve únicamente en la sesión que lo generó; para otra descarga se emite de nuevo.
 
 Validación en laboratorio con PHP 8.5.12: con salida escribible y con la carpeta de salida en modo `555` pasaron 89 comprobaciones funcionales, 23 de autorización, 39 de seguridad y la prueba de concurrencia. En modo sin escritura no se creó ningún archivo.
+
+### Certificados sin copia en disco (8 de diciembre de 2026)
+
+Por decisión del responsable del proyecto, los certificados emitidos ya no se guardan: no hay motivo para conservar copias. `xCertificado.php` dejó de intentar escribir en `out/` (se eliminó `PersistirCertificadoDocumento`), y `alphonse.php` ya no busca el archivo en disco: toda descarga reconstruye el PDF en memoria para la sesión emisora. La emisión todavía construye el PDF una vez para validarlo antes de marcar el documento `Ready`. El contrato SQL no cambia: `PhysicalName` sigue siendo obligatorio y único, y se llena con un nombre aleatorio que nunca se escribe. `out/` queda solo para exportaciones XLSX.
+
+El mismo día se verificó en producción que PHP escribe en `log/php_errors.log`: una excepción provocada de forma controlada con una acción de solo lectura quedó registrada. En `out/` quedaban 92 PDF del 3 de diciembre, generados por la versión que todavía intentaba guardarlos.

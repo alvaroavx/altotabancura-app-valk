@@ -89,7 +89,6 @@ graph TB
     MU --> ST --> QRY --> SQL --> DB
     OM --> CERT
     CERT --> PDF["PDF en memoria"]
-    PDF -->|"persiste si hay escritura"| OUT["📁 out/*.pdf"]
     PDF -->|"reconstruye tras autorización si falta el archivo"| ALP
 ```
 

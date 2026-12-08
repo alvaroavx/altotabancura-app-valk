@@ -105,7 +105,7 @@ function GenerarCertificadoTabla($data) {
 
 /**
  * Construye en memoria el PDF de un documento autorizado.
- * Se usa al emitir y, si el archivo no quedó en disco, al descargar.
+ * Se usa al emitir, para validar, y al descargar, para entregarlo.
  * @param array $Usuarios
  * @param string $Tipo individual|multiple|table
  * @return string bytes del PDF
@@ -125,23 +125,6 @@ function ConstruirCertificadoDocumento(array $Usuarios, $Tipo) {
         throw new RuntimeException('No fue posible construir el documento.');
     }
     return $Pdf;
-}
-
-/**
- * Intenta persistir el PDF en la carpeta de salida. Devuelve false si el
- * hosting no concede escritura; en ese caso la descarga lo reconstruye.
- */
-function PersistirCertificadoDocumento($Pdf, $NombreFisico) {
-    $Final = constant('Root_Fisica').constant('Root_Out').$NombreFisico;
-    $Temporal = $Final.'.part-'.bin2hex(random_bytes(8));
-    $Escrito = @file_put_contents($Temporal, $Pdf, LOCK_EX);
-    if ($Escrito === strlen($Pdf) && @rename($Temporal, $Final)) {
-        return true;
-    }
-    if (is_file($Temporal)) {
-        @unlink($Temporal);
-    }
-    return false;
 }
 
 /**
@@ -169,28 +152,26 @@ function CertificadoDocumentoRecordado($PublicId) {
 function GuardarCertificadoAutorizado(array $Usuarios, $Tipo, $NombreDescarga, $SimularFallo = false) {
     $U = new Usuario();
     $PublicId = bin2hex(random_bytes(16));
+    // El contrato SQL exige un nombre físico, pero el PDF no se guarda en disco:
+    // la descarga lo reconstruye en memoria para el mismo emisor.
     $NombreFisico = bin2hex(random_bytes(16)).'.pdf';
     $Inicio = $U->StartCertificateDocument($Usuarios, $PublicId, $NombreFisico, $NombreDescarga, $Tipo);
     if (!is_array($Inicio) || !isset($Inicio[0]['IdDocument'])) {
         throw new RuntimeException('No fue posible iniciar la generación.');
     }
     $IdDocument = (int) $Inicio[0]['IdDocument'];
-    $Final = constant('Root_Fisica').constant('Root_Out').$NombreFisico;
     try {
         if ($SimularFallo) {
             throw new RuntimeException('Fallo local simulado.');
         }
-        $Pdf = ConstruirCertificadoDocumento($Usuarios, $Tipo);
-        PersistirCertificadoDocumento($Pdf, $NombreFisico);
+        // Valida que el documento se pueda construir antes de completarlo.
+        ConstruirCertificadoDocumento($Usuarios, $Tipo);
         RecordarCertificadoDocumento($PublicId, $Usuarios, $Tipo);
         $Resultado = $U->CompleteCertificateDocument($IdDocument);
         if (is_string($Resultado)) {
             throw new RuntimeException('No fue posible completar la emisión.');
         }
     } catch (Throwable $error) {
-        if (is_file($Final)) {
-            @unlink($Final);
-        }
         $U->FailCertificateDocument($IdDocument);
         throw $error;
     }

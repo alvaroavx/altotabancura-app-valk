@@ -47,7 +47,7 @@ Las rutas de código citadas en estos documentos se interpretan desde `src/`, qu
 4. **Toda la lógica de datos vive en procedimientos almacenados de SQL Server**; el PHP no escribe SQL.
 5. Es una **SPA rudimentaria**: `index.php` pinta un cascarón HTML vacío y todo el contenido llega por AJAX como **fragmentos de HTML** (no JSON).
 6. El endpoint `/g` resuelve acciones globales mediante un **registro explícito con denegación por defecto**; conserva el protocolo AJAX heredado.
-7. La salida final del negocio son **PDFs generados en memoria con FPDF** y descargados tras autorización. La escritura en `out/` es opcional para certificados.
+7. La salida final del negocio son **PDFs generados en memoria con FPDF** y descargados tras autorización. Los certificados no se guardan en disco: cada descarga reconstruye el PDF para la sesión emisora.
 8. El código data de **2018–2019**; el repositorio se publicó como *"First upload"* en **2021-11-22** (sin historia previa).
 9. Valk 1.1 cierra dispatcher, sesión, CSRF, rutas internas y autorización horizontal de certificados. Ver [`valk-1.1/README.md`](valk-1.1/README.md).
 10. El laboratorio reconstruye la base original desde scripts y validó 89 casos funcionales, 39 de seguridad y 23 de autorización; no hay pipeline de despliegue.
@@ -82,7 +82,7 @@ altotabancura-app-valk/
 │   ├── vendor/            # Librerías de terceros copiadas a mano (sin Composer)
 │   │   └── FPDF/ PHPMailer/ Facebook/ Google/ Jodit/
 │   ├── res/ img/          # Recursos estáticos (íconos, logo, firma digitalizada)
-│   └── out/               # Salida en disco de exportaciones y copias opcionales de certificados
+│   └── out/               # Salida en disco de exportaciones XLSX (los certificados no se guardan)
 ├── data/                  # Respaldos locales de BD; los .bak no se versionan
 ├── database/              # Baseline SQL, seeds, migraciones y contratos
 ├── docs/                  # ← documentación IA First

@@ -103,11 +103,7 @@ if (preg_match('~^/' . preg_quote(constant('Prefix_Out'), '~') . '/([a-f0-9]{32}
     if ($document === null) {
         AlphonseError(404);
     }
-    $outputFile = AlphonseContainedFile($root . constant('Root_Out'), $document['PhysicalName']);
-    if ($outputFile !== false) {
-        AlphonseServeFile($outputFile, $document['DownloadName']);
-    }
-    // Sin archivo en disco (hosting sin escritura): se reconstruye en memoria
+    // Los certificados no se guardan en disco: se reconstruyen en memoria
     // para el mismo emisor. SQL ya autorizó el documento al actor.
     require_once($root . constant('Root_Omega') . constant('Prefix_Omega') . 'Usuario.php');
     require_once($root . constant('Root_Omega') . constant('Prefix_Omega') . 'Certificado.php');

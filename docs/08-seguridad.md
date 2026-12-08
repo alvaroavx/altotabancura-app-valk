@@ -8,7 +8,7 @@ fuera_de_alcance: base de datos, configuración del servidor, red, pruebas diná
 
 # 08 · Revisión de seguridad
 
-> **Nota histórica (actualizada el 1 de diciembre de 2026).** El catálogo describe el código anterior a Valk 1.1. La versión actual incorpora controles de dispatcher, sesión, CSRF y autorización SQL para emisión y descarga. Cuando hay una copia física del PDF, el hosting debe impedir su acceso directo. El detalle de excepciones de `/g` aparece en el log PHP y se devuelve únicamente a administradores. [Estado y evidencia de Valk 1.1](valk-1.1/validacion-previa.md).
+> **Nota histórica (actualizada el 1 de diciembre de 2026).** El catálogo describe el código anterior a Valk 1.1. La versión actual incorpora controles de dispatcher, sesión, CSRF y autorización SQL para emisión y descarga. Los certificados no se guardan en disco; los PDF históricos que queden en el hosting deben seguir sin acceso directo. El detalle de excepciones de `/g` aparece en el log PHP y se devuelve únicamente a administradores. [Estado y evidencia de Valk 1.1](valk-1.1/validacion-previa.md).
 
 > ## 🚨 Conclusión ejecutiva
 >

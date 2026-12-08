@@ -209,6 +209,6 @@ Esta lista debe cerrarse después de reproducir el fallo con la base local:
 
 - `src/vendor/FPDF/doorlock.php`: carga de FPDF compatible con sensibilidad de mayúsculas en Linux.
 - `src/vendor/FPDF/fpdf.php`: protección frente a funciones eliminadas desde PHP 7.
-- `src/valk/alphonse.php`: autoriza la descarga, sirve la copia física cuando existe y reconstruye desde la sesión emisora cuando corresponde.
+- `src/valk/alphonse.php`: autoriza la descarga y reconstruye el PDF en memoria desde la sesión emisora; no lee copias en disco.
 
 Los cambios de Compose, Apache, scripts, rutas locales y variables de entorno pertenecen al laboratorio y no implican que deban desplegarse en SmarterASP.
