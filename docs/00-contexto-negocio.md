@@ -41,7 +41,7 @@ graph LR
 
 | Dato | Valor | Fuente |
 |---|---|---|
-| Autoría del framework | "Njong Alvax" / Alvax Informática (`www.avx.cl`) | comentarios en `valk/*.php`, footer en `gate/omega/xCore.php:124` |
+| Autoría del framework | "Njong Alvax" / Alvax Informática (`www.avx.cl`) | comentarios en `valk/*.php`, footer en `gate/omega/xCore.php:122`, que muestra «AVX» |
 | Fechas en comentarios de código | 09-2018 a 04-2019 | encabezados `NJONG 25.09.18`, `ALVAX 02.04.2019` |
 | Primer commit del repositorio | 2021-11-22 (`First upload`) | `git log` |
 | Última entrada del log de aplicación | 2019-03-04 | `log.txt` |

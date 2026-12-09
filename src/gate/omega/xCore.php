@@ -119,7 +119,7 @@ function LoadFooter($data){
         case 1:
         default:
         echo ''
-            . '<div id="footer">Implementado por <a href="https://www.avx.cl" target="blank">Alvax Informática</a></div>'
+            . '<div id="footer">Implementado por <a href="https://www.avx.cl" target="blank">AVX</a></div>'
             . '';
             break;
     }
