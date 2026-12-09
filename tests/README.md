@@ -25,6 +25,8 @@ Las pruebas de navegador fallan ante cualquier excepción JS, `console.error` o 
 
 **Al cambiar JS de `gate/js` o `valk/js`:** ejecutar `php scripts/build-bundles.php` y versionar `src/cache`. `bundles.sh` falla si se olvida.
 
+**Cobertura (2026-12-08):** no se mide cobertura de líneas; el laboratorio no tiene `pcov` ni `xdebug`. De las 61 acciones de `src/gate/actions.php`, las pruebas nombran 25 (alrededor de 40 %); las de navegador ejercitan otras de forma indirecta (cabecera, barra lateral, paneles). Sin pruebas: alta, edición y eliminación de sedes, carreras, universidades y usuarios (`CreateModify*`, `Remove*`), registro y recuperación de contraseña (`Registrar`, `RecoverPass*`) y los selects encadenados (`LoadSelect*`).
+
 **Límites conocidos:**
 - Los fixtures tienen 5 alumnos, así que el formato tabla (más de 5) solo se prueba como umbral en el navegador; la emisión en tabla la cubre `certificate-authorization.sh`.
 - No hay pruebas de volumen de la emisión múltiple (100 a 500 alumnos).

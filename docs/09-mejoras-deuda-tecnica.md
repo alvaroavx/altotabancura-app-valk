@@ -420,6 +420,7 @@ Mientras tanto la pantalla queda en gris y sin indicador.
 - Exigir al menos un filtro, o mostrar por defecto solo los registros recientes.
 - Paginar en el servidor y devolver el total en la misma consulta (`COUNT(*) OVER()`,
   ver MEJ-13).
+- Medición y prioridades en [`rendimiento-busquedas.md`](rendimiento-busquedas.md) (2026-12-08).
 - Revisar los índices que usan los procedimientos de búsqueda por nombre, RUT,
   universidad y fecha.
 

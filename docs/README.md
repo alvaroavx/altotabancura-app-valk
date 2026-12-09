@@ -37,6 +37,7 @@ Las rutas de código citadas en estos documentos se interpretan desde `src/`, qu
 | Levantar el laboratorio Docker y restaurar el respaldo | [`entorno-local.md`](entorno-local.md) |
 | Reconstruir SQL Server desde cero | [`../database/README.md`](../database/README.md) |
 | Revisar fidelidad, autenticación y rendimiento SQL | [`database/informe-reconstruccion.md`](database/informe-reconstruccion.md) |
+| Mejorar el tiempo de la búsqueda de alumnos | [`rendimiento-busquedas.md`](rendimiento-busquedas.md) |
 | Consultar la evolución incremental Valk 1.1 | [`valk-1.1/README.md`](valk-1.1/README.md) |
 
 ## Resumen ejecutivo en 10 líneas
