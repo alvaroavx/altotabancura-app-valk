@@ -1,0 +1,245 @@
+#docentes.at-admin {
+    width: min(calc(100% - 2rem), 76rem);
+    height: auto;
+    margin: 0 auto;
+    padding-block: clamp(1.25rem, 4vw, 3rem);
+}
+.at-admin h1,.at-admin h2 {
+    font-family: "Alto Tabancura Inter", system-ui, sans-serif;
+    line-height: 1.2;
+    margin: 0;
+}
+.at-admin h1 { font-size: clamp(1.75rem, 4vw, 2.5rem); letter-spacing: -.03em; }
+.at-admin h2 { font-size: 1.25rem; }
+.at-admin-heading,.at-admin-nav,.at-admin-dialog-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .5rem 1rem;
+}
+.at-admin-heading { justify-content: space-between; }
+.at-admin-nav { gap: .25rem; }
+.at-admin button,.at-admin .at-admin-icon-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    margin: 0;
+    padding: .45rem .85rem;
+    border: 1px solid var(--at-control);
+    border-radius: 30px;
+    color: var(--at-action);
+    background: white;
+    font: 600 1rem/1.25 "Alto Tabancura Heebo", system-ui, sans-serif;
+    text-align: center;
+    cursor: pointer;
+}
+.at-admin button[aria-current=page],.at-admin button.success,
+.at-admin #usergrid button,.at-admin .botonesadmin button {
+    background: var(--at-action);
+    border-color: var(--at-action);
+    color: white;
+}
+.at-admin button:hover,.at-admin .at-admin-icon-action:hover { box-shadow: inset 0 0 0 1px currentColor; }
+.at-admin button[aria-current=page]:hover,.at-admin button.success:hover { background: var(--at-dark); }
+.at-admin :focus-visible { outline: 3px solid var(--at-action); outline-offset: 3px; }
+.at-admin #at-admin-status { min-height: 1.5em; margin: .5rem 0; color: var(--at-muted); text-align: start; }
+.at-admin #at-admin-status[data-error] { color: var(--at-danger); }
+.at-admin-workspace {
+    display: grid;
+    grid-template-columns: minmax(13rem, 16rem) minmax(0, 1fr);
+    align-items: start;
+    gap: 1rem;
+}
+.at-admin #sidebar,.at-admin #resultsrow {
+    display: block;
+    position: static;
+    width: auto;
+    height: auto;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    background: transparent;
+    box-shadow: none;
+}
+.at-admin #sidebar { display: grid; gap: .65rem; }
+.at-admin #admin,.at-admin #filtros,.at-admin #usergrid,.at-admin .admincol,.at-admin .formulario:not(tr) {
+    margin: 0;
+    padding: clamp(.8rem, 2vw, 1.2rem);
+    background: white;
+    border: 1px solid var(--at-line);
+    border-radius: var(--at-radius);
+}
+.at-admin #filtros_data { display: none; }
+.at-admin #sidebar .title {
+    text-align: start;
+    font: 650 1rem/1.4 "Alto Tabancura Inter",system-ui,sans-serif;
+    text-transform: none;
+    letter-spacing: 0;
+    color: var(--at-ink);
+    border-color: var(--at-line);
+}
+.at-admin #sidebar .filtro { margin-block: .55rem; }
+.at-admin #sidebar .filtro .nombre {
+    text-transform: none;
+    letter-spacing: 0;
+    padding: .35rem 0;
+}
+.at-admin #sidebar [role=button] { cursor: pointer; }
+.at-admin #sidebar .opcion_admin,.at-admin #sidebar .opcion_filtro { min-height: 30px; align-content: center; }
+.at-admin #sidebar .nombre .icon { min-height: 30px; }
+.at-admin #sidebar .valores { padding: 0; min-width: 0; }
+.at-admin #sidebar .button { min-height: 40px; margin-top: .5rem; padding: .35rem; }
+.at-admin #sidebar .date_filter { display: grid; }
+.at-admin #sidebar .date_filter > .opcion_admin_date { display: none; }
+.at-admin:not([data-admin-view=alumnos]) #filtros,
+.at-admin:not([data-admin-view=alumnos]) #usergrid,
+.at-admin:not([data-admin-view=alumnos]) #usuarioform,
+.at-admin:not([data-admin-view=docentes]) #docenteform,
+.at-admin[data-admin-view=alumnos] #admingrid,
+.at-admin[data-admin-view=docentes] #admingrid .admincol:not(#docentesrow),
+.at-admin[data-admin-view=catalogos] #docentesrow { display: none; }
+.at-admin #usergrid { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+.at-admin #usergrid p { margin: 0; color: var(--at-muted); text-align: start; }
+.at-admin #admingrid {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    align-items: start;
+    gap: .75rem;
+}
+.at-admin[data-admin-view=docentes] #admingrid { grid-template-columns: minmax(0,1fr); }
+.at-admin .adminrow { display: contents; }
+.at-admin .admincol { min-width: 0; }
+.at-admin .admincol.active { border-color: var(--at-action); }
+.at-admin .botonesadmin { margin-top: .5rem; }
+.at-admin .adminform,.at-admin #usuarioform,.at-admin #docenteform { margin: .75rem 0; }
+.at-admin .adminform { border: 0; }
+.at-admin .formulario .titulo { padding: 0; margin: .15rem 0 .65rem; color: var(--at-ink); font-size: 1.15rem; }
+.at-admin .formulario form:not(tr form),.at-admin .vacunarow {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(min(100%,12rem),1fr));
+    align-items: start;
+    gap: .65rem;
+}
+.at-admin .vacunarow { margin-block: .55rem; padding: .55rem; border: 1px solid var(--at-line); border-radius: 8px; }
+.at-admin .at-admin-field { display: grid; gap: .2rem; min-width: 0; font-weight: 600; }
+.at-admin .at-admin-field:has(> .hidden) { display: none; }
+.at-admin input:not([type=hidden],[type=checkbox]),.at-admin select {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    min-height: 44px;
+    margin: 0;
+    padding: .45rem .6rem;
+    border: 1px solid var(--at-control);
+    border-radius: 8px;
+    background: white;
+    color: var(--at-ink);
+    font: inherit;
+}
+.at-admin input[type=checkbox] {
+    appearance: auto;
+    width: 1.15rem;
+    height: 1.15rem;
+    accent-color: var(--at-action);
+}
+.at-admin input[type=checkbox]::before { content: none; }
+.at-admin :is(.botonesformulario,.formbotones,.usuariobotones) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem .55rem;
+}
+.at-admin .botonesformulario { grid-column: 1 / -1; margin-top: .65rem; }
+.at-admin :is(.botonesformulario,.formbotones,.usuariobotones) .icon > div { display: none; }
+.at-admin :is(.botonesformulario,.formbotones,.usuariobotones) .at-admin-icon-action::after { content: attr(data-at-label); }
+.at-admin .at-admin-icon-action { min-height: 36px; padding: .3rem .55rem; font-size: .875rem; }
+.at-admin .at-admin-danger {
+    color: var(--at-danger);
+    border-color: var(--at-danger);
+    background: white;
+}
+/* Cancelar y PDF heredan .adminbtn.cancel (rojo lleno): se presentan como acciones
+   secundarias para que solo Eliminar se lea como destructiva. */
+.at-admin button.adminbtn.cancel:not(.at-admin-danger),
+.at-admin button.adminbtn.cancel:not(.at-admin-danger):is(:hover,:focus,:active) {
+    color: var(--at-action);
+    border-color: var(--at-control);
+    background: white;
+}
+.at-admin button.adminbtn.cancel > .icon div { display: none; }
+.at-admin button.adminbtn.cancel.at-admin-danger:is(:hover,:focus,:active) {
+    color: var(--at-danger);
+    border-color: var(--at-danger);
+    background: white;
+}
+.at-admin .results_admin,.at-admin .dataTables_wrapper { min-width: 0; }
+.at-admin .dataTables_wrapper { padding: 0; }
+.at-admin .dataTables_wrapper :is(.dataTables_length,.dataTables_filter) {
+    float: none;
+    margin-bottom: .45rem;
+    text-align: start;
+}
+.at-admin .dataTables_length select,.at-admin #pagesizer select { width: auto; }
+.at-admin .dataTables_filter input { margin: .2rem 0 0; }
+.at-admin #paginacion { padding: .45rem 0; flex-wrap: wrap; }
+.at-admin #paginacion .info { min-width: 0; }
+.at-admin #pagesizer { margin: .4rem 0; }
+.at-admin table { width: 100% !important; border-collapse: collapse; color: var(--at-ink); }
+.at-admin table :is(th,td) { padding: .4rem; overflow-wrap: anywhere; }
+@media (min-width: 43.01rem) {
+    /* En escritorio los encabezados no se parten a mitad de palabra y la columna
+       de acciones conserva el ancho de sus botones. */
+    .at-admin table :is(th,td) { overflow-wrap: break-word; word-break: normal; }
+    .at-admin table td:has(.at-admin-icon-action) { width: 1%; white-space: nowrap; overflow-wrap: normal; }
+}
+.at-admin table td { border-bottom: 1px solid var(--at-line); }
+.at-admin #resultstable { margin: .5rem 0; }
+.at-admin #topbar { height: auto; min-height: 50px; gap: .5rem; flex-wrap: wrap; }
+.at-admin #topbar .leftrow,.at-admin #topbar .rightrow { gap: .5rem; flex-wrap: wrap; }
+.at-admin #at-admin-delete {
+    width: min(100% - 2rem, 30rem);
+    max-width: none;
+    padding: 1.25rem;
+    border: 1px solid var(--at-line);
+    border-radius: var(--at-radius);
+    color: var(--at-ink);
+    background: white;
+}
+.at-admin #at-admin-delete::backdrop { background: rgb(23 34 77 / .55); }
+.at-admin #at-admin-delete p { text-align: start; }
+.at-admin-dialog-actions { justify-content: end; }
+@media (max-width: 57rem) {
+    .at-admin-workspace,.at-admin #admingrid { grid-template-columns: minmax(0,1fr); }
+}
+@media (max-width: 43rem) {
+    .at-admin table,.at-admin table :is(thead,tbody,tfoot) { display: block; }
+    .at-admin table thead tr { display: flex; flex-wrap: wrap; }
+    .at-admin table thead th { flex: 1 1 auto; font-size: .8rem; }
+    .at-admin table thead th:empty,.at-admin table tfoot { display: none; }
+    .at-admin table tbody tr {
+        display: grid;
+        grid-template-columns: repeat(2,minmax(0,1fr));
+        gap: .15rem .55rem;
+        padding: .5rem .65rem;
+        margin-bottom: .4rem;
+        border: 1px solid var(--at-line);
+        border-radius: 8px;
+    }
+    .at-admin table tbody td { display: grid; border: 0; padding: .15rem 0; font-size: .875rem; }
+    .at-admin table tbody td[data-at-label]::before {
+        content: attr(data-at-label);
+        color: var(--at-muted);
+        font-size: .775rem;
+    }
+    .at-admin table tbody td:last-child { grid-column: 1 / -1; }
+    .at-admin .at-admin-icon-action { min-height: 44px; }
+}
+.at-admin .hidden { display: none !important; }
+.at-admin .at-admin-filter-details summary {
+    min-height: 40px;
+    align-content: center;
+    color: var(--at-action);
+    font-weight: 600;
+    cursor: pointer;
+}

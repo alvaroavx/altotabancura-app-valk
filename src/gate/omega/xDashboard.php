@@ -25,13 +25,51 @@ function LoadFilterData($data) {
         .'<div data-tipo="orderby" data-valor="1"></div>';
 }
 
+function LoadFiltrosDocente($data) {
+    $Universidad = (int) Sesion('universidad');
+    if ($Universidad < 1) {
+        echo '<p role="alert">No se pudo identificar tu universidad. Contacta al vacunatorio.</p>';
+        return;
+    }
+    $Universidades = (new Universidad())->Get($Universidad);
+    $Nombre = $Universidades[0]['Nombre'] ?? '';
+    echo '<div id="filtros_data" hidden>';
+    LoadFilterData($data);
+    echo '</div>'
+        .'<div id="filtros"><form id="contenido_filtros" class="at-teacher-filter">'
+            .'<p class="at-teacher-institution">'.htmlspecialchars($Nombre, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8').'</p>'
+            .'<label for="alumno">Buscar por nombre, apellido o RUT</label>'
+            .'<div class="at-teacher-search"><input type="search" id="alumno" name="alumno">'
+                .'<button type="submit" class="at-teacher-primary">Buscar</button></div>'
+            .'<details><summary>Filtros</summary><div class="at-teacher-filter-grid">';
+    $Opciones = [
+        ['select_sedes', 'sede', 'Sede', 'Todas', 'IdSede', (new Sede())->Get($Universidad)],
+        ['select_carreras', 'carrera', 'Carrera', 'Todas', 'IdCarrera', (new Carrera())->Get($Universidad)],
+    ];
+    foreach ($Opciones as [$Id, $Tipo, $Etiqueta, $Vacio, $Clave, $Valores]) {
+        echo '<label id="'.$Id.'">'.$Etiqueta.'<select name="'.$Tipo.'"><option value="">'.$Vacio.'</option>';
+        foreach ($Valores ?: [] as $Valor) {
+            echo '<option value="'.(int) $Valor[$Clave].'">'
+                .htmlspecialchars($Valor['Nombre'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8').'</option>';
+        }
+        echo '</select></label>';
+    }
+    echo '<label>Vacunación desde<input name="fechavacunadesde" type="date"></label>'
+        .'<label>Vacunación hasta<input name="fechavacunahasta" type="date"></label>'
+        .'<button type="reset">Eliminar filtros</button></div></details></form></div>';
+}
+
 function LoadSidebar($data) {
+    if (Sesion('perfil') === 'docente') {
+        LoadFiltrosDocente($data);
+        return;
+    }
     if(EsAdmin($data)) {
         /* Muestra sección de Administración */
         echo ''
             .'<div id="admin">'
             .'<div class="title">'
-                .'<div id="adminbutton" class="icon small" onclick="$.ToggleSeccion(this, \'admin\')">Administración <div class="right-caret right"></div></div>'
+                .'<div id="adminbutton" class="icon small" onclick="$.ToggleSeccion(this, \'admin\')">Atajos administrativos <div class="right-caret right"></div></div>'
             .'</div>'
             .'<div id="contenido_admin">'
             .'<div class="filtro">'
@@ -42,6 +80,11 @@ function LoadSidebar($data) {
                 .'<ul class="valores">'
                     .'<li><div class="opcion_admin" onclick="$.AddAlumno()">Agregar un Alumno</div></li>'
                     .'<li><div class="opcion_admin" onclick="$.EditAlumno()">Modificar un Alumno</div></li>'
+                .'</ul>'
+            .'</div>'
+            .'<div class="filtro">'
+                .'<div class="nombre">Docentes</div>'
+                .'<ul class="valores">'
                     .'<li><div class="opcion_admin" onclick="$.AddDocente()">Agregar un Docente</div></li>'
                     .'<li><div class="opcion_admin" onclick="$.SidebarFocus(\'docente\')">Modificar un Docente</div></li>'
                 .'</ul>'
@@ -100,6 +143,8 @@ function LoadSidebar($data) {
             .'</div>'
         .'</div>';
 
+
+    echo '<details class="at-admin-filter-details"><summary>Filtros adicionales</summary>';
 
     if(Sesion('perfil') == 'admin') {
         echo '<div class="filtro">'
@@ -172,6 +217,8 @@ function LoadSidebar($data) {
         .'</div>'
         .'</div>';
 
+    echo '</details>';
+
     if(Sesion('perfil') == 'admin') {
         echo '<div class="button filter selectDisable" onclick="$.LoadResultadosPaginado();">'
             . '<span>Aplicar filtros</span>'
@@ -220,27 +267,23 @@ function LoadRightCol($data){
  * @param $data
  */
 function LoadPortada($data) {
-    echo '<div id="fondo_portada">'
-            .'<div id="brand" class="portada"></div>'
-            .'<div id="contenedor_portada">'
-                .'<div class="portada_ayuda">'
-                    .'<div class="bloque_texto">'
-                        .'<h1 class="center">Bienvenid@ a la Plataforma de Certificados</h1>'
-                        .'<p><b>¿Eres alumn@ y te vacunaste con nosotros?</b></p>'
-                        .'<p>En el campo usuario ingresa tu Rut sin puntos ni dígito verificador:<br/><i><b>Ejemplo: 12345678</b></i></p>'
-                        .'<p>En el campo contraseña, ingresa los primeros 4 dígitos de tu Rut:<br/><i><b>Ejemplo: 1234</b></i></p>'
-                        .'<p>¡Y listo!</p>'
-                        .'<p><b>¿Eres docente y buscas los certificados de alumnos de tu institución?</b></p>'
-                        .'<p>Necesitarás una cuenta creada especialmente para ti, por favor contáctanos a nuestro correo <b><a href="mailto:vacu.altotabancura@gmail.com">vacu.altotabancura@gmail.com</a></b></p>'
-                        .'<p>¡Muchas gracias!</p>'
-                    .'</div>'
-                .'</div>'
-                .'<div class="portada_login">'
-                    .'<div id="logo_portada" class="center">Ingresar al sistema</div>'
+    echo '<main id="fondo_portada" class="at-access">'
+            .'<div id="brand" class="portada at-brand">'.AltoTabancuraLogo().'</div>'
+            .'<div id="contenedor_portada" class="at-access-grid">'
+                .'<section class="portada_login at-panel" aria-labelledby="logo_portada">'
+                    .'<h1 id="logo_portada">Ingresa a tus certificados</h1>'
+                    .'<p>Accede con los datos que ya utilizas.</p>'
                     .'<div id="contenedor_form">';
     LoadLogin($data);
-    echo '</div>'
+    echo '</div></section>'
+        .'<aside class="portada_ayuda at-panel">'
+            .'<div class="bloque_texto">'
+                .'<h2>¿Necesitas ayuda para ingresar?</h2>'
+                .'<p>Si eres alumno, usa tu RUT sin puntos ni dígito verificador. Tu contraseña corresponde a los primeros cuatro dígitos del RUT.</p>'
+                .'<p>Si eres docente y necesitas una cuenta para consultar certificados de tu institución, contacta al vacunatorio.</p>'
+                .'<a href="mailto:vacu.altotabancura@gmail.com">vacu.altotabancura@gmail.com</a>'
+            .'</div>'
+        .'</aside>'
         .'</div>'
-        .'</div>'
-        .'</div>';
+        .'</main>';
 }

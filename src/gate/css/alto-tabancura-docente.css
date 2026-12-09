@@ -1,0 +1,161 @@
+body:has(.at-teacher) {
+    --at-ink: #17224d;
+    --at-action: #0a37aa;
+    --at-dark: #09205a;
+    --at-muted: #485477;
+    --at-bg: #f7f9fd;
+    --at-wash: #edf1fc;
+    --at-line: #d9e2f3;
+    --at-control: #7886a4;
+    --at-radius: 10px;
+    min-width: 0;
+    color: var(--at-ink);
+    background: var(--at-bg);
+    font: 400 1rem/1.5 "Alto Tabancura Heebo", system-ui, sans-serif;
+}
+body:has(.at-teacher):not(.bodyfixed) { overflow: auto; }
+body:has(.at-teacher) #midblock { height: auto; overflow: visible; }
+.at-teacher[aria-busy] { cursor: progress; }
+#docentes.at-teacher {
+    width: min(calc(100% - 2rem), 70rem);
+    height: auto;
+    margin: 0 auto;
+    padding-block: clamp(1.25rem, 4vw, 3rem);
+}
+.at-teacher h1 {
+    font: 700 clamp(1.75rem, 4vw, 2.65rem)/1.15 "Alto Tabancura Inter", system-ui, sans-serif;
+    margin: 0 0 .9rem;
+    letter-spacing: -.03em;
+}
+.at-teacher #sidebar,.at-teacher #resultsrow {
+    display: block;
+    position: static;
+    width: auto;
+    height: auto;
+    padding: 0;
+    margin: 0;
+    overflow: visible;
+    background: transparent;
+    box-shadow: none;
+}
+.at-teacher #sidebar > [hidden],.at-teacher [hidden] { display: none !important; }
+.at-teacher #filtros,.at-teacher #resultsrow {
+    border: 1px solid var(--at-line);
+    border-radius: var(--at-radius);
+    background: white;
+    padding: clamp(.85rem, 2vw, 1.35rem);
+}
+.at-teacher #contenido_filtros { display: block; }
+.at-teacher .at-teacher-institution {
+    color: var(--at-muted);
+    margin: 0 0 .65rem;
+    font-weight: 600;
+    text-align: start;
+}
+.at-teacher label { font-weight: 600; }
+.at-teacher .at-teacher-search,.at-teacher #topbar .leftrow,.at-teacher #topbar .rightrow,
+.at-teacher #paginacion,.at-teacher #paginacion .paginas {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .4rem .75rem;
+}
+.at-teacher .at-teacher-search { margin-block: .35rem; }
+.at-teacher .at-teacher-search input { flex: 1 1 12rem; }
+.at-teacher summary {
+    color: var(--at-action);
+    cursor: pointer;
+    font-weight: 600;
+    min-height: 44px;
+    align-content: center;
+}
+.at-teacher .at-teacher-filter-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(min(100%,11rem),1fr));
+    gap: .65rem;
+    align-items: end;
+}
+.at-teacher .at-teacher-filter-grid label { display: grid; gap: .2rem; }
+.at-teacher input:not([type=checkbox]),.at-teacher select {
+    font: inherit;
+    min-width: 0;
+    min-height: 44px;
+    padding: .4rem .6rem;
+    background: white;
+    color: var(--at-ink);
+    border: 1px solid var(--at-control);
+    border-radius: 8px;
+}
+.at-teacher button,.at-teacher #certificado_button,.at-teacher #certificado_masivo_button {
+    min-height: 44px;
+    padding: .45rem .85rem;
+    border: 1px solid var(--at-control);
+    border-radius: 30px;
+    color: var(--at-action);
+    background: white;
+    font: 600 1rem/1.25 "Alto Tabancura Heebo",system-ui,sans-serif;
+    cursor: pointer;
+}
+.at-teacher button.at-teacher-primary,.at-teacher #certificado_button {
+    border-color: var(--at-action);
+    background: var(--at-action);
+    color: white;
+}
+.at-teacher button[aria-disabled=true],.at-teacher button:disabled { opacity: .65; cursor: default; }
+.at-teacher :focus-visible { outline: 3px solid var(--at-action); outline-offset: 3px; }
+.at-teacher #at-teacher-status { min-height: 1.5em; color: var(--at-muted); margin: .55rem 0; }
+.at-teacher #resultsrow .inicio { position: static; height: auto; min-height: 0; font: inherit; margin: 0; color: var(--at-muted); }
+.at-teacher #resultsrow:empty { display: none; }
+.at-teacher #topbar { display: block; position: static; height: auto; padding: .55rem .75rem; background: var(--at-wash); border-radius: 8px; }
+.at-teacher #topbar .leftrow,.at-teacher #topbar .rightrow { float: none; justify-content: start; }
+.at-teacher #topbar .rightrow { margin-top: .4rem; }
+.at-teacher #topbar .selectall { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; }
+.at-teacher input[type=checkbox] {
+    appearance: auto;
+    width: 1.15rem;
+    height: 1.15rem;
+    margin: 0;
+    accent-color: var(--at-action);
+}
+.at-teacher input[type=checkbox]::before { content: none; }
+.at-teacher .at-teacher-choice { display: inline-grid; place-items: center; min-width: 28px; min-height: 28px; cursor: pointer; }
+.at-teacher #at-teacher-min,.at-teacher #at-teacher-count { color: var(--at-muted); font-size: .875rem; }
+.at-teacher #at-teacher-download:empty { margin: 0; }
+.at-teacher #pagesizer { position: static; float: none; margin: .45rem 0; }
+.at-teacher #resultstable { width: 100%; border-collapse: collapse; margin: .45rem 0; }
+.at-teacher #resultstable th,.at-teacher #resultstable td {
+    text-align: start;
+    padding: .55rem .4rem;
+    border-bottom: 1px solid var(--at-line);
+    color: var(--at-ink);
+    overflow-wrap: anywhere;
+    white-space: normal;
+}
+.at-teacher #resultstable td:nth-child(2) { font-weight: 650; }
+.at-teacher .at-teacher-cell-label { display: none; }
+.at-teacher #paginacion { justify-content: space-between; position: static; margin-top: .65rem; }
+.at-teacher #paginacion .paginas { flex-wrap: wrap; }
+@media (max-width: 42rem) {
+    .at-teacher #resultstable,.at-teacher #resultstable tbody { display: block; }
+    .at-teacher #resultstable thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .at-teacher #resultstable tr {
+        display: grid;
+        grid-template-columns: minmax(0,1fr) minmax(0,1fr) auto;
+        gap: .15rem .55rem;
+        border: 1px solid var(--at-line);
+        border-radius: 8px;
+        margin: .45rem 0;
+        padding: .35rem .6rem;
+    }
+    .at-teacher #resultstable td { display: grid; border: 0; padding: 0; font-size: .875rem; }
+    .at-teacher #resultstable .at-teacher-select { grid-column: 3; grid-row: 1 / 3; place-items: center; }
+    .at-teacher .at-teacher-choice { min-width: 44px; min-height: 44px; }
+    .at-teacher #resultstable td:nth-child(2) { grid-column: 1 / 3; font-size: 1rem; }
+    .at-teacher #resultstable td:nth-child(5) { grid-column: 1; }
+    .at-teacher .at-teacher-cell-label { display: inline; color: var(--at-muted); font-size: .765rem; }
+    .at-teacher #resultstable td:nth-child(2) .at-teacher-cell-label { display: none; }
+}
+body:has(.at-teacher) { margin: 0; }
+.at-teacher #paginacion { padding: 0; }
+.at-teacher #paginacion .info { min-width: 0; }
+.at-teacher .at-teacher-filter-grid input,.at-teacher .at-teacher-filter-grid select { width: 100%; }

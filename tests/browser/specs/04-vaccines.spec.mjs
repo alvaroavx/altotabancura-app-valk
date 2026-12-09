@@ -37,6 +37,9 @@ test('B-06 una vacuna sin lote se edita sin inventar un lote', async ({ page, wa
   sql(`INSERT dbo.Vacuna(Vacuna, Folio, IdEstado) VALUES('${name}', '', 1);`);
   const id = sql(`SELECT MAX(IdVacuna) FROM dbo.Vacuna WHERE Vacuna='${name}';`);
   await login(page, accounts.admin);
+  // Con el rediseño de administración los catálogos están en su propia sección.
+  const catalogos = page.getByRole('navigation', { name: 'Secciones de administración' }).getByRole('button', { name: 'Catálogos', exact: true });
+  if (await catalogos.count()) await catalogos.click();
   // La tabla pagina en el cliente (DataTables): se filtra con su buscador.
   await page.locator('#vacunastable_filter input').fill(name);
   const row = page.locator(`#vacunastable tr[data-idvacuna="${id}"]`);

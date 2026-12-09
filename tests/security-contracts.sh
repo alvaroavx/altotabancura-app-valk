@@ -174,7 +174,7 @@ guest_cookie="$tmp_dir/guest.cookies"
 public_body="$tmp_dir/public.html"
 status="$(post_action "$guest_cookie" "$public_body" LoadMidBlock init 1)"
 assert_eq "200" "$status" "acción pública legítima permanece disponible"
-assert_contains "$public_body" "Plataforma de Certificados" "acción pública conserva su respuesta HTML"
+assert_contains "$public_body" 'id="user_login"' "acción pública conserva su respuesta HTML"
 
 status="$(curl --silent --show-error --output "$tmp_dir/static.js" --write-out '%{http_code}' \
     "$base_url/valk/js/v1.0/valk.core.js")"

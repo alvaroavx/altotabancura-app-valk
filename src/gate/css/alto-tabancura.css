@@ -1,0 +1,245 @@
+@font-face {
+    font-family: "Alto Tabancura Inter";
+    src: url("../../res/alto-tabancura/inter.woff2") format("woff2");
+    font-weight: 400 700;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Alto Tabancura Heebo";
+    src: url("../../res/alto-tabancura/heebo.woff2") format("woff2");
+    font-weight: 400 700;
+    font-display: swap;
+}
+
+body:has(.at-access, .at-student, .at-admin) {
+    --at-ink: #17224d;
+    --at-action: #0a37aa;
+    --at-dark: #09205a;
+    --at-muted: #485477;
+    --at-bg: #f7f9fd;
+    --at-wash: #edf1fc;
+    --at-line: #d9e2f3;
+    --at-control: #7886a4;
+    --at-danger: #9f2444;
+    --at-radius: 10px;
+    margin: 0;
+    min-width: 0;
+    background: var(--at-bg);
+    color: var(--at-ink);
+    font: 400 1rem/1.5 "Alto Tabancura Heebo", system-ui, sans-serif;
+}
+body:has(.at-access, .at-student, .at-admin):not(.bodyfixed) { overflow: auto; }
+body:has(.at-access, .at-student, .at-admin) #midblock { height: auto; overflow: visible; }
+body:has(.at-access, .at-student, .at-admin) #footer {
+    position: static;
+    color: var(--at-muted);
+    background: white;
+    border-top: 1px solid var(--at-line);
+    padding: 1rem;
+}
+.at-access,.at-student,.at-header { color: var(--at-ink); }
+.at-access :focus-visible,.at-student :focus-visible,.at-header :focus-visible {
+    outline: 3px solid var(--at-action);
+    outline-offset: 3px;
+}
+.at-access h1,.at-student h1,.at-access h2,.at-student h2 {
+    margin: 0;
+    font-family: "Alto Tabancura Inter", system-ui, sans-serif;
+    line-height: 1.2;
+}
+.at-access h1,.at-student h1 { font-size: clamp(1.75rem, 4vw, 2.65rem); letter-spacing: -.03em; }
+.at-access h2,.at-student h2 { font-size: 1.25rem; }
+.at-access p,.at-student p { margin: .65rem 0 0; text-align: start; }
+.at-access a,.at-student a { color: var(--at-action); overflow-wrap: anywhere; text-decoration: underline; }
+.at-access .at-panel,.at-student .at-panel {
+    min-width: 0;
+    background: white;
+    border: 1px solid var(--at-line);
+    border-radius: var(--at-radius);
+    padding: clamp(1rem, 3vw, 1.75rem);
+}
+.at-access #brand.at-brand,.at-header #brand.at-brand {
+    display: block;
+    width: clamp(144px, 25vw, 216px);
+    height: auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+}
+.at-brand img { display: block; width: 100%; height: auto; }
+.at-visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+#fondo_portada.at-access {
+    display: grid;
+    align-content: start;
+    justify-items: center;
+    gap: clamp(1.25rem, 4vw, 3rem);
+    min-height: calc(100svh - 60px);
+    height: auto;
+    padding: clamp(1.25rem, 5vw, 3.5rem) 1rem;
+    background: var(--at-bg);
+}
+.at-access #contenedor_portada {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
+    align-items: start;
+    gap: 1.25rem;
+    width: min(100%, 58rem);
+}
+.at-access .portada_login,.at-access .portada_ayuda { width: auto; height: auto; }
+.at-access .portada_login {
+    padding: clamp(1rem, 4vw, 2.5rem);
+    box-shadow: 0 10px 24px rgb(23 34 77 / .075);
+}
+.at-access .portada_ayuda { background: var(--at-wash); }
+.at-access .bloque_texto p { font-size: inherit; text-align: start; }
+.at-access .bloque_texto a { display: inline-block; margin-top: .75rem; }
+.at-access #logo_portada { color: var(--at-ink); font-size: clamp(1.65rem, 4vw, 2.5rem); }
+.at-access #form_login {
+    display: grid;
+    gap: .35rem;
+    width: 100%;
+    max-width: none;
+    margin: 1.25rem 0 0;
+    padding: 0;
+}
+.at-access .label_login { color: var(--at-ink); font-weight: 600; }
+.at-access .input_login {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    margin: 0;
+    padding: .5rem .7rem;
+    background: white;
+    border: 1px solid var(--at-control);
+    border-radius: 8px;
+    color: var(--at-ink);
+    font: inherit;
+}
+.at-access input[aria-invalid=true] { border-color: var(--at-danger); }
+.at-access .at-field-help { margin: 0 0 .55rem; color: var(--at-muted); font-size: .875rem; }
+.at-access #error_login,.at-access label.error {
+    margin: 0;
+    color: var(--at-danger);
+    text-align: start;
+    background: none;
+    font-size: .9375rem;
+}
+.at-access #error_login label { display: block; padding: 0; }
+.at-access #submit_login,.at-student #certificado_button,.at-header #signout {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: auto;
+    min-height: 44px;
+    min-width: 44px;
+    padding: .6rem 1.15rem;
+    margin: 0;
+    border: 1px solid transparent;
+    border-radius: 30px;
+    background: var(--at-action);
+    color: white;
+    font: 600 1rem/1.25 "Alto Tabancura Heebo", system-ui, sans-serif;
+    white-space: normal;
+}
+.at-access #submit_login { width: 100%; margin-top: .45rem; }
+.at-access #submit_login:hover,.at-student #certificado_button:hover { background: var(--at-dark); }
+.at-access #submit_login[aria-disabled=true],.at-student #certificado_button[aria-disabled=true] { opacity: .7; cursor: wait; }
+.at-access .at-status,.at-student .at-status { color: var(--at-muted); margin: 0; }
+.at-student .at-status { grid-column: 1 / -1; }
+.at-access .at-status:empty,.at-student .at-status:empty { display: block; height: 0; }
+.at-header#header {
+    padding: 0;
+    box-shadow: none;
+    background: white;
+    border-color: var(--at-line);
+}
+.at-header .at-header-inner,.at-student.contenedor {
+    width: min(calc(100% - 2rem), 70rem);
+    margin-inline: auto;
+}
+.at-header .at-header-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem 1rem;
+    min-height: 76px;
+    padding-block: .55rem;
+}
+.at-header #message { display: block; margin-inline-start: auto; color: var(--at-muted); font-size: .875rem; }
+.at-header #userpanel { position: static; }
+.at-header #sidebarbtn[hidden] { display: none; }
+.at-header #signout { border-color: var(--at-control); background: white; color: var(--at-action); }
+.at-student.contenedor { padding-block: clamp(1.25rem, 4vw, 3rem); }
+.at-student #introduccion {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: .65rem 1rem;
+    margin: 0 0 1rem;
+    padding: clamp(1rem, 3vw, 2rem);
+    border: 1px solid var(--at-line);
+    border-radius: var(--at-radius);
+    background: var(--at-wash);
+    text-align: start;
+}
+.at-student #introduccion p { color: var(--at-muted); }
+.at-student #descarga { max-width: none; margin: 0; padding: 0; display: block; text-align: start; }
+.at-student .at-student-grid { display: grid; grid-template-columns: minmax(13rem, .8fr) minmax(0, 2fr); gap: 1rem; }
+.at-student #informacion,.at-student #vacunas,.at-student #listadovacunas {
+    width: auto;
+    margin: 0;
+    height: auto;
+    overflow: visible;
+    text-align: start;
+}
+.at-student .titulo { color: var(--at-ink); text-align: start; padding: 0; font-weight: 650; }
+.at-student .at-facts { display: grid; gap: .7rem; margin: .85rem 0 0; }
+.at-student .at-facts dt { color: var(--at-muted); font-size: .875rem; }
+.at-student .at-facts dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.at-student .tablealumno {
+    width: 100%;
+    min-width: 0;
+    margin: .75rem 0 0;
+    border-collapse: collapse;
+    text-align: start;
+    font-size: .9375rem;
+}
+.at-student .tablealumno th,.at-student .tablealumno td {
+    text-align: start;
+    padding: .55rem .35rem;
+    border-bottom: 1px solid var(--at-line);
+    color: var(--at-ink);
+    overflow-wrap: anywhere;
+}
+.at-student .at-cell-label { display: none; }
+.at-student .at-support { color: var(--at-muted); margin-top: 1rem; }
+
+@media (max-width: 50rem) {
+    .at-access #contenedor_portada,.at-student .at-student-grid { grid-template-columns: minmax(0, 1fr); }
+    .at-student .at-facts { grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); }
+}
+@media (max-width: 37rem) {
+    .at-student #introduccion { grid-template-columns: minmax(0, 1fr); }
+    .at-student #certificado_button { width: 100%; }
+    .at-header #message { display: none; }
+    .at-header #userpanel { margin-inline-start: auto; }
+    .at-student .tablealumno,.at-student .tablealumno tbody,.at-student .tablealumno tr { display: block; }
+    .at-student .tablealumno thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .at-student .tablealumno tbody tr { padding: .5rem .7rem; border: 1px solid var(--at-line); border-radius: 8px; }
+    .at-student .tablealumno tbody tr + tr { margin-top: .55rem; }
+    .at-student .tablealumno td { display: grid; grid-template-columns: minmax(5.5rem, 38%) minmax(0, 1fr); gap: .5rem; border: 0; padding: .2rem 0; }
+    .at-student .at-cell-label { display: inline; color: var(--at-muted); font-size: .875rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .at-access *,.at-student *,.at-header * { animation: none; transition: none; scroll-behavior: auto; }
+}

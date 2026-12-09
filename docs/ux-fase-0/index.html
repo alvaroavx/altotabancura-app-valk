@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alto Tabancura · Revisión de diseño</title>
+<link rel="stylesheet" href="prototipo.css">
+<script src="prototipo.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#contenido">Saltar al contenido</a>
+<nav class="review" aria-label="Vistas del prototipo">
+  <span>Prototipo · Datos ficticios</span>
+  <a href="?vista=acceso" data-view="acceso">Acceso</a>
+  <a href="?vista=alumno" data-view="alumno">Alumno</a>
+  <a href="?vista=docente" data-view="docente">Docente</a>
+  <a href="?vista=admin" data-view="admin">Administrador</a>
+</nav>
+<header class="header"><div class="shell header-inner">
+  <img src="assets/logo-vacunatorio.jpg" width="1600" height="474" alt="Vacunatorio Alto Tabancura">
+  <div class="header-account"><span id="contexto">Plataforma de certificados</span><a href="?vista=acceso" data-signout hidden>Cerrar sesión</a></div>
+</div></header>
+<main id="contenido" class="shell" tabindex="-1"></main>
+<footer class="footer"><div class="shell"><strong>Vacunatorio Alto Tabancura</strong><a href="mailto:vacu.altotabancura@gmail.com">vacu.altotabancura@gmail.com</a><a href="tel:+56223719062">+56 2 2371 9062</a></div></footer>
+
+<template id="acceso">
+  <div class="access">
+    <section class="paper login">
+      <h1>Ingresa a tus certificados</h1>
+      <p>Accede a la plataforma con los datos que ya utilizas.</p>
+      <form data-login>
+        <label for="user_login">Usuario</label>
+        <input id="user_login" name="user_login" autocomplete="username" aria-describedby="user_help" required>
+        <span class="hint" id="user_help">Alumnos: RUT sin puntos ni dígito verificador.</span>
+        <label for="pass_login">Contraseña</label>
+        <input id="pass_login" name="pass_login" type="password" autocomplete="current-password" aria-describedby="pass_help" required>
+        <span class="hint" id="pass_help">Alumnos: los primeros cuatro dígitos del RUT.</span>
+        <button class="button primary" type="submit">Entrar</button>
+        <p role="status" data-status hidden></p>
+      </form>
+    </section>
+    <aside class="access-help">
+      <h2>¿Necesitas ayuda para ingresar?</h2>
+      <p>Si eres docente y necesitas una cuenta para consultar los certificados de tu institución, contacta al vacunatorio.</p>
+      <a href="mailto:vacu.altotabancura@gmail.com">Escribir al vacunatorio</a>
+    </aside>
+  </div>
+</template>
+
+<template id="alumno">
+  <section class="hero">
+    <div><h1>Mi certificado</h1><p>Hola, Camila. Revisa tus datos y descarga tu certificado de vacunas.</p></div>
+    <button class="button primary" type="button" data-download>Descargar certificado</button>
+    <p class="status" role="status" data-status hidden></p>
+  </section>
+  <div class="student-grid">
+    <section class="paper">
+      <h2>Datos personales</h2>
+      <dl class="facts">
+        <div><dt>Nombre completo</dt><dd>Camila Ejemplo Soto</dd></div>
+        <div><dt>RUT</dt><dd>99.999.991-3</dd></div>
+        <div><dt>Fecha de nacimiento</dt><dd>14 de marzo de 2002</dd></div>
+        <div><dt>Universidad</dt><dd>Universidad de Ejemplo</dd></div>
+        <div><dt>Sede</dt><dd>Sede Central</dd></div>
+        <div><dt>Carrera</dt><dd>Enfermería</dd></div>
+      </dl>
+    </section>
+    <section class="paper">
+      <h2>Registro de vacunas</h2>
+      <table class="vaccines" role="table">
+        <caption class="sr">Vacunas registradas para Camila Ejemplo Soto</caption>
+        <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Vacuna</th><th scope="col" role="columnheader">Dosis</th><th scope="col" role="columnheader">Fecha</th><th scope="col" role="columnheader">Lote</th><th scope="col" role="columnheader">Observaciones</th></tr></thead>
+        <tbody role="rowgroup">
+          <tr role="row"><td role="cell" data-label="Vacuna">Hepatitis B</td><td role="cell" data-label="Dosis">1.ª dosis</td><td role="cell" data-label="Fecha">15/04/2025</td><td role="cell" data-label="Lote">FIC-014</td><td role="cell" data-label="Observaciones">Sin observaciones</td></tr>
+          <tr role="row"><td role="cell" data-label="Vacuna">Hepatitis B</td><td role="cell" data-label="Dosis">2.ª dosis</td><td role="cell" data-label="Fecha">20/05/2025</td><td role="cell" data-label="Lote">FIC-036</td><td role="cell" data-label="Observaciones">Sin observaciones</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </div>
+</template>
+
+<template id="operacion">
+  <div class="work-layout">
+    <aside class="work-nav paper" data-admin hidden aria-label="Administración">
+      <nav aria-label="Secciones"><button type="button" data-section="alumnos" aria-current="page">Alumnos</button><button type="button" data-section="docentes">Docentes</button><button type="button" data-section="catalogos">Catálogos</button></nav>
+    </aside>
+    <div class="work-main">
+      <section data-panel="alumnos">
+        <div class="page-heading"><div><p class="kicker" data-scope></p><h1>Alumnos</h1></div><button class="button primary" type="button" data-admin data-edit="Nuevo alumno" hidden>Nuevo Alumno</button></div>
+        <form class="paper search" data-search>
+          <label for="alumno">Buscar por nombre, apellido o RUT</label>
+          <div class="search-row"><input id="alumno" name="alumno" type="search"><button type="submit" class="button primary">Buscar</button></div>
+          <details><summary>Filtros</summary><div class="filter-grid">
+            <label data-admin hidden>Universidad<select name="universidad"><option value="">Todas</option><option>Universidad de Ejemplo</option></select></label>
+            <label>Sede<select name="sede"><option value="">Todas</option><option>Sede Central</option></select></label>
+            <label>Carrera<select name="carrera"><option value="">Todas</option><option>Enfermería</option><option>Kinesiología</option></select></label>
+            <label>Vacunación desde<input type="date" name="desde"></label>
+            <label>Vacunación hasta<input type="date" name="hasta"></label>
+          </div></details>
+        </form>
+        <section class="paper results" aria-labelledby="resultados">
+          <div class="results-head"><h2 id="resultados">Resultados</h2><span data-count></span><label class="page-size">Por página <select data-page-size><option>10</option><option>20</option><option>50</option><option>100</option><option>200</option><option>500</option></select></label></div>
+          <div class="selection">
+            <label><input type="checkbox" data-select-page> Seleccionar esta página</label>
+            <span role="status" data-selection>0 seleccionados</span>
+            <div class="actions" data-context-actions hidden><button class="button secondary" type="button" data-download data-bulk disabled>Descargar certificados</button><button class="button secondary" type="button" data-download data-format disabled aria-describedby="minimo">Formato tabla</button></div>
+            <span class="hint" id="minimo" hidden>Formato tabla disponible desde 6 alumnos seleccionados.</span>
+          </div>
+          <p class="status" role="status" data-status hidden></p>
+          <div data-rows></div>
+          <nav class="pagination" aria-label="Páginas de resultados"><button type="button" data-page="-1">Anterior</button><span data-page-label>Página 1 de 2</span><button type="button" data-page="1">Siguiente</button></nav>
+        </section>
+      </section>
+      <section data-panel="docentes" hidden>
+        <div class="page-heading"><h1>Docentes</h1><button class="button primary" data-edit="Nuevo docente" type="button">Nuevo Docente</button></div>
+        <div class="paper simple-list"><div><span><strong>Elena Ejemplo</strong><br>Universidad de Ejemplo</span><button type="button" class="button secondary" data-edit="Editar docente">Editar</button></div></div>
+      </section>
+      <section data-panel="catalogos" hidden>
+        <div class="page-heading"><h1>Catálogos</h1></div>
+        <div class="catalog-grid">
+          <details class="paper"><summary>Universidades</summary><p>Universidad de Ejemplo</p><button type="button" class="button secondary" data-edit="Editar universidad">Editar</button> <button type="button" class="button secondary" data-edit="Nueva universidad">Agregar</button></details>
+          <details class="paper"><summary>Sedes</summary><p>Sede Central</p><button type="button" class="button secondary" data-edit="Editar sede">Editar</button> <button type="button" class="button secondary" data-edit="Nueva sede">Agregar</button></details>
+          <details class="paper"><summary>Carreras</summary><p>Enfermería</p><button type="button" class="button secondary" data-edit="Editar carrera">Editar</button> <button type="button" class="button secondary" data-edit="Nueva carrera">Agregar</button></details>
+          <details class="paper"><summary>Vacunas</summary><p>Hepatitis B</p><button type="button" class="button secondary" data-edit="Editar vacuna">Editar</button> <button type="button" class="button secondary" data-edit="Nueva vacuna">Agregar</button></details>
+        </div>
+      </section>
+    </div>
+  </div>
+</template>
+
+<dialog id="editor" aria-labelledby="editor-titulo">
+  <form method="dialog">
+    <h2 id="editor-titulo">Editar registro</h2>
+    <div data-editor-fields></div>
+    <div class="dialog-actions"><button type="button" class="button danger" data-delete hidden>Eliminar</button><button type="submit" class="button secondary" value="cancelar" formnovalidate>Cancelar</button><button type="submit" class="button primary" value="guardar">Guardar</button></div>
+  </form>
+</dialog>
+<dialog id="confirmar" aria-labelledby="confirmar-titulo"><form method="dialog"><h2 id="confirmar-titulo">Eliminar registro</h2><p>Confirma la eliminación de este registro de ejemplo.</p><div class="dialog-actions"><button class="button secondary" value="cancelar" autofocus>Cancelar</button><button class="button danger" value="eliminar">Eliminar</button></div></form></dialog>
+</body>
+</html>

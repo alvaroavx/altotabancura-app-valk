@@ -13,6 +13,9 @@
 | D-09 | Trabajar Valk 1.1 en un único checkout y ramas sucesivas | 2026-11-05 | vigente |
 | D-10 | Liberar Valk 1.1 mediante una única intervención SQL coordinada | 2026-11-05 | vigente |
 | D-12 | Usar altotabancura-app-valk como nombre del repositorio y de su carpeta local | 2026-11-30 | vigente |
+| D-13 | Usar la identidad institucional y CSS encapsulado para modernizar Valk por perfil | 2026-12-08 | vigente |
+| D-14 | Aplicar filtros docentes al buscar y mantener la selección en la página actual | 2026-12-08 | vigente |
+| D-15 | Organizar la administración en Alumnos, Docentes y Catálogos | 2026-12-08 | vigente |
 
 ## D-01: Adoptar PHP 8.5 como runtime soportado
 
@@ -291,3 +294,32 @@ cifrada/no recuperable o una diferencia productiva que obligue a crear una nueva
 **Consecuencias asumidas:** actualizar la URL de clonación y las referencias locales al repositorio.
 
 **Condiciones de revisión:** reconsiderar el nombre si cambia la convención de nombres de los proyectos Valk.
+
+
+## D-13 · Usar la identidad institucional y CSS encapsulado para modernizar Valk por perfil
+
+**Fecha** 2026-12-08 · **Decidió** Álvaro Vargas · **Estado** vigente.
+
+El compromiso con el cliente cubre el rediseño responsive. Se aprueba usar el logotipo original, Inter y Heebo, y la paleta azul verificada. La implementación usa Grid y Flexbox encapsulados, con Bootstrap fuera de esta fase. Las etapas se revisan antes de pasar al siguiente perfil.
+
+La Fase 1 abarca base visual, acceso y alumno. Se conserva el correo de soporte vigente hasta que el cliente confirme el canal. El diseño docente compacta filas y muestra acciones contextuales junto al listado, en el flujo normal de la página. Su implementación corresponde a la etapa siguiente.
+
+La entrega de WOFF2 usa la ruta estática controlada por Valk con tipografía de sistema como alternativa. Se revisará esta estrategia si IIS intercepta la ruta o si la validación del proveedor muestra un MIME distinto. Zoom nativo, teclado y lector de pantalla forman parte de la aceptación.
+
+
+## D-14 · Aplicar filtros docentes al buscar y mantener la selección en la página actual
+
+**Fecha** 2026-12-08 · **Decidió** Álvaro Vargas · **Estado** vigente.
+
+La Fase 2 aplica los filtros al pulsar Buscar o Enter. La paginación conserva la búsqueda aplicada y reinicia la selección cuando cambia la página. Las descargas usan las operaciones y el umbral existentes. La barra contextual permanece junto al listado en el flujo de la página. Se conserva la revisión por fase antes de intervenir administración.
+
+Para el cierre visual quedaron pendientes el uso del espacio y la escala tipográfica de escritorio, particularmente en «Mi certificado», y comprobar la presentación del foco inicial del título. Lector de pantalla y entrega de WOFF2 en IIS permanecen como condiciones de aceptación productiva.
+
+
+## D-15 · Organizar la administración en Alumnos, Docentes y Catálogos
+
+**Fecha** 2026-12-08 · **Decidió** Álvaro Vargas · **Estado** vigente.
+
+La Fase 3 separa la navegación administrativa en tres áreas usando los contratos de Valk existentes. Los formularios mantienen sus operaciones y el mismo momento de persistencia. Las eliminaciones iniciadas desde la interfaz requieren confirmación. Las correcciones funcionales quedan fuera de este rediseño.
+
+Para el cierre docente queda compactar la barra móvil, especialmente con cero selecciones, y hacer visible la descarga individual usando exclusivamente el recorrido y permisos existentes. Falta una emisión real en formato tabla con al menos seis alumnos ficticios. La simulación del umbral solo acredita la presentación. El cierre visual de alumno, la prueba con lector de pantalla y la entrega WOFF2 en IIS siguen pendientes. La Fase 4 queda sujeta a la revisión de Administración.

@@ -7,11 +7,13 @@ function LoadLogin($data){
 	}
 	echo '<form id="form_login" class="loginrow">'
 		.'<label for="user_login" class="label_login selectDisable">Usuario:</label>'
-		.'<input type="text" id="user_login" name="user_login" class="input_login" autocomplete="username" placeholder="Ingrese su Rut sin puntos ni dígito verificador o su usuario">'
+		.'<input type="text" id="user_login" name="user_login" class="input_login" autocomplete="username" aria-describedby="at-user-help error_login" required>'
+		.'<p id="at-user-help" class="at-field-help">Alumnos: RUT sin puntos ni dígito verificador.</p>'
 		.'<label for="pass_login" class="label_login selectDisable">Contraseña:</label>'
 		/*.'<div class="recover_login selectDisable" onclick="$.LoadCoreRecoverPass();">Recuperar Contraseña</div>'*/
-		.'<input type="password" id="pass_login" name="pass_login" class="input_login" autocomplete="current-password" placeholder="Ingrese los primeros 4 dígitos de su Rut o su contraseña">'
-		.'<div id="error_login"></div>'
+		.'<input type="password" id="pass_login" name="pass_login" class="input_login" autocomplete="current-password" aria-describedby="at-pass-help error_login" required>'
+		.'<p id="at-pass-help" class="at-field-help">Alumnos: los primeros cuatro dígitos del RUT.</p>'
+		.'<div id="error_login" role="alert"></div><p id="at-login-status" class="at-status" role="status"></p>'
 		.'<input type="submit" id="submit_login" name="submit_login" class="submit_login boton" value="Entrar">'
 		/*.'<div id="register_login" class="submit_login boton" onclick="$.LoadCoreRegistro();">Registrarse</div>'*/
 		.'';
@@ -33,10 +35,10 @@ function LoadLogin($data){
                 pass_login: { required: "Debes ingresar tu contraseña."}
             },
             errorPlacement: function(error, element){
-                error.appendTo($("#error_login"));
+                error.insertAfter(element.next(".at-field-help"));
             },
             submitHandler: function(){
-				$.Autentificar();
+				$.AltoTabancuraLogin();
             }
         });
     </script>';

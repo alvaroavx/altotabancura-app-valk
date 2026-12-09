@@ -8,6 +8,9 @@ echo '<!DOCTYPE html>'
     .'<meta name="valk-csrf-token" content="'.htmlspecialchars(CsrfToken(), ENT_QUOTES, 'UTF-8').'">';
 include_once(constant('File_Meta'));
 require_once(constant('File_Styles'));
+echo '<link rel="stylesheet" href="gate/css/alto-tabancura.css?v=2">'
+    .'<link rel="stylesheet" href="gate/css/alto-tabancura-docente.css?v=1">'
+    .'<link rel="stylesheet" href="gate/css/alto-tabancura-admin.css?v=3">';
 require_once(constant('File_Snitch'));
 echo '</head>'
     .'<body onload="$.LoadCore();">';
@@ -25,5 +28,8 @@ echo '<header></header>'
     .'<div id="midblock"></div>'
     .'<footer></footer>';
 require_once(constant('File_Scripts'));
+echo '<script src="gate/js/alto-tabancura.js?v=2"></script>'
+    .'<script src="gate/js/alto-tabancura-docente.js?v=1"></script>'
+    .'<script src="gate/js/alto-tabancura-admin.js?v=1"></script>';
 echo '</body>'
     .'</html>';

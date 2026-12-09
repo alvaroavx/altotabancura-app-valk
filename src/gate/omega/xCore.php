@@ -65,6 +65,10 @@ function LoadMidBlock($data){
     }
 }
 
+function AltoTabancuraLogo() {
+    return '<img src="res/alto-tabancura/logo-vacunatorio.jpg" width="1600" height="474" alt="Vacunatorio Alto Tabancura">';
+}
+
 /**
  * LoadHeader
  * Encargada de actualizar la cabecera
@@ -77,33 +81,27 @@ function LoadHeader($data){
         case 2:
             switch ($Perfil) {
                 case 'alumno':
-                    $Message = 'Bienvenid@ al sistema de descarga de certificados.';
-                    break;
                 case 'docente':
-                    $Message = 'Bienvenid@ al sistema de descarga de certificados.<br>Utilice los filtros para acotar su búsqueda.';
-                    break;
                 case 'admin':
-                    $Message = 'Bienvenid@ al sistema de administración de certificados.<br>Puede ingresar al administrador o buscar usuarios con los filtros de búsqueda.';
-                    break;
+                    echo '<div id="header" class="at-header">'
+                        .'<div class="at-header-inner">'
+                            .'<div id="sidebarbtn" hidden></div>'
+                            .'<button type="button" id="brand" class="clickable at-brand" onclick="$.LoadCore()">'
+                                .AltoTabancuraLogo()
+                            .'</button>'
+                            .'<div id="message">'.(['docente' => 'Portal docente', 'alumno' => 'Portal de alumnos', 'admin' => 'Portal de administración'][$Perfil]).'</div>'
+                            .'<div id="userpanel">'
+                                .'<span id="greets" class="at-visually-hidden">Bienvenid@, '.htmlspecialchars(ucfirst(Sesion('usuario')), ENT_QUOTES, 'UTF-8').'</span>'
+                                .'<button type="button" id="signout" class="button filter selectDisable" onclick="$.DeleteSesion();">Cerrar sesión</button>'
+                            .'</div>'
+                        .'</div>'
+                    .'</div>';
+                    return;
                 default:
                     echo '<script>$.LoadCore();</script>';
                     break;
             }
 
-            echo ''
-                .'<div id="header">'
-                .'<div id="sidebarbtn" class="button filter" onclick="$.ShowSidebar()"><div class="icon"><div class="bars"></div></div></div>'
-                .'<div id="brand" class="clickable" onclick="$.LoadCore()"></div>'
-                .'<div id="message">'.$Message.'</div>'
-                .'<div id="userpanel">'
-                    .'<div id="greets">Bienvenid@, '.ucfirst(Sesion('usuario')).'</div>'
-                    .'<div id="signout" class="button filter selectDisable" onclick="$.DeleteSesion();">'
-                        .'<span>Cerrar sesión</span>'
-                        .'<div class="icon"><div class="logout"></div></div>'
-                        .'</div>'
-                    .'</div>'
-                .'</div>'
-                .'';
             break;
         case 1:
         default:

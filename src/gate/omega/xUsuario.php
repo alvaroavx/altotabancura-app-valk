@@ -21,119 +21,111 @@ function VistaAlumno($data) {
     $U = new Usuario();
     $IdUsuario = Sesion('idusuario');
 
-    echo '<style>body {overflow-y: scroll;}</style>';
-
-    /** USUARIO **/
     $Usuario = $U->GetById($IdUsuario)[0];
     $FechaNac = CheckFecha($Usuario['FechaNacimiento']);
-    echo ''
-        .'<div class="contenedor">'
-            .'<div id="introduccion">'
-                .'<div>Hola '.explode(' ', $Usuario['Nombres'])[0].',<br>Verifica si tus datos están correctos y descarga tu certificado de vacunas.</div>'
+    $Nombre = explode(' ', $Usuario['Nombres'])[0];
+    $Texto = static function ($Valor) {
+        return htmlspecialchars((string) $Valor, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    };
+    $Datos = [
+        'Nombre completo' => $Usuario['Nombres'].' '.$Usuario['Apellidos'],
+        'RUT' => $Usuario['Rut'],
+        'Fecha de nacimiento' => $FechaNac,
+        'Universidad' => $Usuario['Universidad'],
+        'Sede' => $Usuario['Sede'],
+        'Carrera' => $Usuario['Carrera'],
+    ];
+
+    echo '<main class="contenedor at-student">'
+        .'<section id="introduccion" aria-labelledby="at-certificate-title">'
+            .'<div><h1 id="at-certificate-title" tabindex="-1">Mi certificado</h1>'
+                .'<p>Hola, '.$Texto($Nombre).'. Revisa tus datos y descarga tu certificado de vacunas.</p></div>'
+            .'<div id="descarga">'
+                .'<button type="button" id="certificado_button" class="button file" onclick="$.AltoTabancuraDescargar(this, '.(int) $IdUsuario.')">Descargar certificado</button>'
             .'</div>'
-            .'<div id="informacion">'
-                .'<div class="titulo">Información personal</div>'
-                .'<table class="tablealumno">'
-                    .'<tr>'
-                        .'<td>Nombre Completo</td>'
-                        .'<td><b>'.$Usuario['Nombres'].' '.$Usuario['Apellidos'].'</b></td>'
-                    .'</tr>'
-                    .'<tr>'
-                        .'<td>Rut</td>'
-                        .'<td><b>'.$Usuario['Rut'].'</b></td>'
-                    .'</tr>'
-                    .'<tr>'
-                        .'<td>Fecha de Nacimiento</td>'
-                        .'<td><b>'.$FechaNac.'</b></td>'
-                    .'</tr>'
-                    .'<tr>'
-                        .'<td>Universidad</td>'
-                        .'<td><b>'.$Usuario['Universidad'].'</b></td>'
-                    .'</tr>'
-                    .'<tr>'
-                        .'<td>Sede</td>'
-                        .'<td><b>'.$Usuario['Sede'].'</b></td>'
-                    .'</tr>'
-                    .'<tr>'
-                        .'<td>Carrera</td>'
-                        .'<td><b>'.$Usuario['Carrera'].'</b></td>'
-                    .'</tr>'
-                .'</table>'
-            .'</div>'
-            .'<div id="vacunas">'
-                .'<div class="titulo">Vacunas</div>'
-                .'<div id="listadovacunas">'
-                    .'<table class="tablealumno" style="text-align: center;">'
-                        .'<tr>'
-                            .'<th>Dosis</th>'
-                            .'<th>Vacuna</th>'
-                            .'<th>Fecha</th>'
-                            .'<th>Observación</th>'
-                        .'</tr>';
+            .'<p id="at-download-status" class="at-status" role="status"></p>'
+        .'</section>'
+        .'<div class="at-student-grid">'
+            .'<section id="informacion" class="at-panel" aria-labelledby="at-personal-title">'
+                .'<h2 id="at-personal-title" class="titulo">Información personal</h2><dl class="at-facts">';
+    foreach ($Datos as $Etiqueta => $Valor) {
+        echo '<div><dt>'.$Etiqueta.'</dt><dd>'.$Texto($Valor).'</dd></div>';
+    }
+    echo '</dl></section>'
+        .'<section id="vacunas" class="at-panel" aria-labelledby="at-vaccines-title">'
+            .'<h2 id="at-vaccines-title" class="titulo">Registro de vacunas</h2>'
+            .'<div id="listadovacunas">';
 
     /** VACUNAS **/
     $Vacunas = $U->GetVaccines($IdUsuario);
-    foreach ($Vacunas as $V) {
-        $Dosis = ((int) $V['Dosis'] > 0) ? (int) $V['Dosis'].'ª dosis' : '';
-        switch ($V['Dosis']) {
-            case 1:
-                $Dosis = '1ra dosis';
-                break;
-            case 2:
-                $Dosis = '2da dosis';
-                break;
-            case 3:
-                $Dosis = '3ra dosis';
-                break;
+    if (!$Vacunas) {
+        echo '<p>No hay vacunas registradas para mostrar.</p>';
+    } else {
+        echo '<table class="tablealumno" role="table" aria-labelledby="at-vaccines-title">'
+            .'<thead role="rowgroup"><tr role="row">'
+                .'<th scope="col" role="columnheader">Vacuna</th><th scope="col" role="columnheader">Dosis</th>'
+                .'<th scope="col" role="columnheader">Fecha</th><th scope="col" role="columnheader">Lote</th>'
+                .'<th scope="col" role="columnheader">Observación</th>'
+            .'</tr></thead><tbody role="rowgroup">';
+        foreach ($Vacunas as $V) {
+            $Dosis = ((int) $V['Dosis'] > 0) ? (int) $V['Dosis'].'ª dosis' : '';
+            switch ($V['Dosis']) {
+                case 1:
+                    $Dosis = '1ra dosis';
+                    break;
+                case 2:
+                    $Dosis = '2da dosis';
+                    break;
+                case 3:
+                    $Dosis = '3ra dosis';
+                    break;
+            }
+            $FechaVac = CheckFecha($V['Fecha']);
+            $Campos = [
+                'Vacuna' => $V['Vacuna'],
+                'Dosis' => $Dosis,
+                'Fecha' => $FechaVac,
+                'Lote' => trim($V['Lote']),
+                'Observación' => $V['Observacion'],
+            ];
+            echo '<tr role="row">';
+            foreach ($Campos as $Etiqueta => $Valor) {
+                echo '<td role="cell">'
+                    .'<span class="at-cell-label" aria-hidden="true">'.$Etiqueta.'</span>'
+                    .'<span>'.$Texto($Valor).'</span></td>';
+            }
+            echo '</tr>';
         }
-        $FechaVac = CheckFecha($V['Fecha']);
-        $Lote = trim($V['Lote']) === '' ? '' : '('.trim($V['Lote']).')';
-        echo ''
-            .'<tr>'
-                .'<td>'.$Dosis.'</td>'
-                .'<td>'.$V['Vacuna'].' '.$Lote.'</td>'
-                .'<td>'.$FechaVac.'</td>'
-                .'<td>'.$V['Observacion'].'</td>'
-            .'</tr>'
-            .'';
+        echo '</tbody></table>';
     }
-    echo '</table>'
-                .'</div>'
-            .'</div>'
-            .'<div id="descarga">'
-                .'<div id="certificado_button" class="button file" onclick="$.GenerarCertificado('.$IdUsuario.')">'
-                    .'<div class="icon"><div class="file"></div></div>'
-                    .'<span>Descargar certificado</span>'
-                .'</div>'
-            .'</div>'
-        .'</div>'
-        .'';
-
+    echo '</div></section></div>'
+        .'<p class="at-support">¿Necesitas ayuda? <a href="mailto:vacu.altotabancura@gmail.com">vacu.altotabancura@gmail.com</a></p>'
+        .'</main>'
+        .'<script>document.getElementById("at-certificate-title").focus({preventScroll: true});</script>';
 }
 
-function VistaDocente($data){
-
+function VistaDocente($data) {
     FiltrarSesion();
-
-    echo ''
-        .'<div id="docentes">'
-            .'<div id="sidebar"></div>'
-            .'<div class="cargando"></div>'
-            .'<div id="resultsrow">'
-                .'<div class="inicio">'
-                .'<span>Seleccione un filtro para comenzar</span>'
-                //.'<span><div class="icon"><div class="search"></div></div></span>'
-                .'</div>'
-            .'</div>'
-        .'</div>'
-        .'';
-
-    echo ''
-        .'<script>$.LoadSidebar()</script>'
-        .'';
+    echo '<main id="docentes" class="at-teacher" aria-labelledby="at-teacher-title">'
+        .'<h1 id="at-teacher-title">Alumnos</h1>'
+        .'<div id="sidebar"></div>'
+        .'<p id="at-teacher-status" role="status" tabindex="-1"></p>'
+        .'<div id="resultsrow"><div class="inicio"><span>Seleccione un filtro para comenzar</span></div></div>'
+        .'</main><script>$.AltoTabancuraDocente();</script>';
 }
 
 function LoadTopbar($data) {
+    if (Sesion('perfil') === 'docente') {
+        echo '<div class="leftrow"><label class="selectall">'
+            .'<input type="checkbox" id="todos" name="todos"> Seleccionar esta página</label>'
+            .'<span id="at-teacher-count" role="status">0 seleccionados</span></div>'
+            .'<div class="rightrow" hidden>'
+                .'<button type="button" id="certificado_button" class="button file at-teacher-primary">Descargar certificados</button>'
+                .'<button type="button" id="certificado_masivo_button" class="button file" hidden>Formato tabla</button>'
+                .'<span id="at-teacher-min">Formato tabla desde 6 alumnos seleccionados.</span>'
+            .'</div><p id="at-teacher-download" role="status"></p>';
+        return;
+    }
     echo ''
         .'<div class="leftrow">'
             .'<div class="selectall">'
@@ -273,12 +265,18 @@ function LoadResultadosPaginado($data) {
     $data['tamanopagina'] = TamanoPaginaValido($data['tamanopagina']);
     $Usuario = new Usuario();
 
-    echo '<div id="topbar"></div>';
+    $Docente = Sesion('perfil') === 'docente';
+    echo '<div id="topbar">';
+    if ($Docente) {
+        LoadTopbar($data);
+    }
+    echo '</div>';
 
     echo '<div id="usuarioform"></div>';
+    $ControlPagina = $Docente ? 'data-teacher-size' : 'onchange="$.ActualizaFiltros(\'tamanopagina\',this.value)"';
     echo '<div id="pagesizer">'
         .'<span>Mostrar '
-            .'<select class="pagesize" name="select" onchange="$.ActualizaFiltros(\'tamanopagina\',this.value)">'
+            .'<select class="pagesize" name="select" aria-label="Registros por página" '.$ControlPagina.'>'
                 .'<option value="10">10</option>'
                 .'<option value="20">20</option>'
                 .'<option value="50">50</option>'
@@ -353,18 +351,18 @@ function LoadResultadosPaginado($data) {
     }
     else {
         /* SI ES DOCENTE */
-        echo '<table id="resultstable" class="display">
-            <thead>
-                <tr>
-                    <th></th>
-                    <th>Nombre</th>
-                    <th>Rut</th>
-                    <th>Fecha Nacimiento</th>
-                    <th>Carrera</th>
-                    <th>Sede</th>
+        echo '<table id="resultstable" class="display" role="table" aria-label="Alumnos encontrados">
+            <thead role="rowgroup">
+                <tr role="row">
+                    <th scope="col" role="columnheader">Selección</th>
+                    <th scope="col" role="columnheader">Nombre</th>
+                    <th scope="col" role="columnheader">RUT</th>
+                    <th scope="col" role="columnheader">Fecha de nacimiento</th>
+                    <th scope="col" role="columnheader">Carrera</th>
+                    <th scope="col" role="columnheader">Sede</th>
                 </tr>
             </thead>
-            <tbody>';
+            <tbody role="rowgroup">';
         $Busqueda = $Usuario->GetPaginado(
             Latin1ToUtf8($data['busqueda']),
             $data['iduniversidad'],
@@ -377,27 +375,25 @@ function LoadResultadosPaginado($data) {
             $data['orderby']
         );
         foreach ($Busqueda as $usuario) {
-            echo '<tr data-idusuario="'.$usuario['IdUsuario'].'">
-                    <td><input class="check_usuario" type="checkbox" name="usuario" data-idusuario="'.$usuario['IdUsuario'].'" onclick="$.CheckClick()"></td>
-                    <td>'.$usuario['Nombres'].' '.$usuario['Apellidos'].'</td>
-                    <td>'.$usuario['Rut'].'</td>
-                    <td>'.($usuario['FechaNacimiento'] == '1900-01-00' ? '' : $usuario['FechaNacimiento']).'</td>
-                    <td>'.$usuario['Carrera'].'</td>
-                    <td>'.$usuario['Sede'].'</td>
-                </tr>';
+            $Id = (int) $usuario['IdUsuario'];
+            $Nombre = $usuario['Nombres'].' '.$usuario['Apellidos'];
+            echo '<tr role="row" data-idusuario="'.$Id.'">'
+                .'<td role="cell" class="at-teacher-select"><label class="at-teacher-choice"><input class="check_usuario" type="checkbox" name="usuario" data-idusuario="'.$Id.'" aria-label="Seleccionar a '
+                .htmlspecialchars($Nombre, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8').'"></label></td>';
+            $Datos = [
+                'Nombre' => $Nombre,
+                'RUT' => $usuario['Rut'],
+                'Nacimiento' => $usuario['FechaNacimiento'] == '1900-01-00' ? '' : $usuario['FechaNacimiento'],
+                'Carrera' => $usuario['Carrera'],
+                'Sede' => $usuario['Sede'],
+            ];
+            foreach ($Datos as $Etiqueta => $Valor) {
+                echo '<td role="cell"><span class="at-teacher-cell-label" aria-hidden="true">'.$Etiqueta.'</span><span>'
+                    .htmlspecialchars((string) $Valor, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8').'</span></td>';
+            }
+            echo '</tr>';
         }
-        echo '</tbody>
-            <tfoot>
-                <tr>
-                    <th></th>
-                    <th>Nombre</th>
-                    <th>Rut</th>
-                    <th>Fecha Nacimiento</th>
-                    <th>Carrera</th>
-                    <th>Sede</th>
-                </tr>
-            </tfoot>
-        </table>';
+        echo '</tbody></table>';
     }
 
     echo '<div id="paginacion"></div>';
@@ -424,6 +420,20 @@ function LoadPaginacion($data) {
     }
     $PaginaActual = $data['numeropagina'];
     $CantidadPaginas = ceil($Total / $data['tamanopagina']);
+
+    if (Sesion('perfil') === 'docente') {
+        $Pagina = (int) $PaginaActual;
+        $Ultima = (int) $CantidadPaginas;
+        echo '<span class="info">'.(int) $Total.' resultados</span>';
+        if ($Ultima > 1) {
+            echo '<nav class="paginas" aria-label="Páginas de resultados">'
+                .'<button type="button" data-teacher-page="'.($Pagina - 1).'"'.($Pagina <= 1 ? ' disabled' : '').'>Anterior</button>'
+                .'<span aria-current="page">Página '.$Pagina.' de '.$Ultima.'</span>'
+                .'<button type="button" data-teacher-page="'.($Pagina + 1).'"'.($Pagina >= $Ultima ? ' disabled' : '').'>Siguiente</button>'
+                .'</nav>';
+        }
+        return;
+    }
 
     if($data['tamanopagina'] < $Total)
         echo "<div class='info'>Mostrando ".$data['tamanopagina']." de un total de ".$Total." registros </div>";

@@ -181,7 +181,7 @@ assert_contains "$home_body" 'name="mobile-web-app-capable" content="yes"' "port
 guest_cookie="$tmp_dir/guest.cookies"
 guest_body="$tmp_dir/guest-dashboard.html"
 post_action "$guest_cookie" "$guest_body" LoadMidBlock init 1
-assert_contains "$guest_body" "Plataforma de Certificados" "portada AJAX contiene el formulario de acceso"
+assert_contains "$guest_body" 'id="user_login"' "portada AJAX contiene el formulario de acceso"
 
 invalid_cookie="$tmp_dir/invalid.cookies"
 invalid_body="$tmp_dir/invalid-login.html"

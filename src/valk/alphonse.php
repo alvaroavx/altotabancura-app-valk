@@ -46,6 +46,7 @@ function AlphonseServeFile($file, $downloadName = '')
         'pdf' => 'application/pdf', 'js' => 'application/javascript; charset=UTF-8',
         'ico' => 'image/x-icon', 'svg' => 'image/svg+xml',
         'xlsx' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        'woff2' => 'font/woff2',
     ];
     if (!isset($mimeTypes[$extension])) {
         AlphonseError(404);
@@ -85,6 +86,8 @@ $root = constant('Root_Fisica');
 $staticFile = false;
 if (preg_match('~^/' . preg_quote(constant('Prefix_Cache'), '~') . '/(.+\.(?:js|css))$~i', $Url, $matches)) {
     $staticFile = AlphonseContainedFile($root . constant('Root_Cache'), $matches[1]);
+} elseif (preg_match('~^/res/alto-tabancura/(inter|heebo)\.woff2$~', $Url, $matches)) {
+    $staticFile = AlphonseContainedFile($root . 'res/alto-tabancura', $matches[1] . '.woff2');
 } elseif (preg_match('~^/(res|static)/(.+\.(?:png|bmp|jpe?g|svg|ico|gif|mjpg))$~i', $Url, $matches)) {
     $staticFile = AlphonseContainedFile($root . $matches[1], $matches[2]);
 } elseif (preg_match('~^/(valk/(?:js|css)|vendor|gate/(?:js|css))/(.+\.(?:js|css))$~i', $Url, $matches)) {

@@ -64,13 +64,15 @@ test('B-03 "Eliminar filtros" no cierra una ficha abierta ni borra sus fechas', 
   expect(watch.count('LoadResultadosPaginado')).toBe(before);
 });
 
-test('B-03 "Eliminar filtros" del docente vuelve a buscar', async ({ page, watch }) => {
+test('B-03 "Eliminar filtros" del docente espera a Buscar', async ({ page, watch }) => {
   await login(page, accounts.teacher);
-  await search(page, 'Prueba Uno');
+  await search(page, '99999991');
   const before = watch.count('LoadResultadosPaginado');
-  await page.locator('#sidebar [onclick="$.CleanFilters();"]').click();
+  await page.locator('.at-teacher summary').click();
+  await page.getByRole('button', { name: 'Eliminar filtros' }).click();
   await ajaxIdle(page);
-  expect(watch.count('LoadResultadosPaginado')).toBeGreaterThan(before);
+  await expect(page.locator('#alumno')).toHaveValue('');
+  expect(watch.count('LoadResultadosPaginado')).toBe(before);
   await expect(page.locator('#resultstable')).toBeVisible();
 });
 
