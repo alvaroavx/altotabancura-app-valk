@@ -67,6 +67,7 @@ body:has(.at-access, .at-student, .at-admin) #footer {
     border: 0;
     background: none;
 }
+.at-access #brand.at-brand { width: clamp(172.8px, 30vw, 259.2px); }
 .at-brand img { display: block; width: 100%; height: auto; }
 .at-visually-hidden {
     position: absolute;
@@ -229,6 +230,9 @@ body:has(.at-access, .at-student, .at-admin) #footer {
     .at-student .at-facts { grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); }
 }
 @media (max-width: 37rem) {
+    #fondo_portada.at-access { padding-inline: 0; grid-template-columns: minmax(0, 1fr); }
+    .at-access #brand.at-brand { width: 80%; }
+    .at-access #contenedor_portada { width: calc(100% - 2rem); }
     .at-student #introduccion { grid-template-columns: minmax(0, 1fr); }
     .at-student #certificado_button { width: 100%; }
     .at-header #message { display: none; }
@@ -242,4 +246,25 @@ body:has(.at-access, .at-student, .at-admin) #footer {
 }
 @media (prefers-reduced-motion: reduce) {
     .at-access *,.at-student *,.at-header * { animation: none; transition: none; scroll-behavior: auto; }
+}
+
+.at-access,.at-header,.at-student,.at-teacher,.at-admin,#footer {
+    font-family: "Alto Tabancura Heebo", system-ui, sans-serif;
+}
+/* Valk asigna Helvetica directamente a cada elemento, incluso dentro de títulos. */
+body :where(.at-access,.at-header,.at-student,.at-teacher,.at-admin,#footer) *,
+body :where(.at-access,.at-header,.at-student,.at-teacher,.at-admin,#footer) *::before,
+body :where(.at-access,.at-header,.at-student,.at-teacher,.at-admin,#footer) *::after {
+    font-family: inherit;
+}
+#at-back-to-top { display: none; }
+body:has(.at-student,.at-teacher,.at-admin) #at-back-to-top {
+    display: block;
+    margin: 1rem auto;
+    padding: .65rem 1rem;
+    background: white;
+    color: #0a37aa;
+    font: inherit;
+    cursor: pointer;
+    text-decoration: underline;
 }

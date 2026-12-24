@@ -7,15 +7,16 @@ test.beforeAll(() => prepareAccounts());
 // (layout heredado): se pulsan por DOM, que dispara el mismo onclick que el usuario.
 const toggle = locator => locator.evaluate(el => el.click());
 const isPdf = file => readFileSync(file).subarray(0, 5).toString() === '%PDF-';
-const download = async (page, locator) => {
+const download = async (page, locator, expectedName) => {
   const [d] = await Promise.all([page.waitForEvent('download'), locator.click()]);
+  if (expectedName) expect(d.suggestedFilename()).toBe(expectedName);
   return d.path();
 };
 
 test('B-07 el alumno descarga su certificado en PDF, dos veces', async ({ page, watch }) => {
   await login(page, accounts.student);
-  expect(isPdf(await download(page, page.locator('#certificado_button')))).toBe(true);
-  expect(isPdf(await download(page, page.locator('#certificado_button')))).toBe(true);
+  expect(isPdf(await download(page, page.locator('#certificado_button'), 'CertificadoVacunas_999999913.pdf'))).toBe(true);
+  expect(isPdf(await download(page, page.locator('#certificado_button'), 'CertificadoVacunas_999999913.pdf'))).toBe(true);
 });
 
 test('B-08 el docente descarga un certificado individual y uno múltiple', async ({ page, watch }) => {

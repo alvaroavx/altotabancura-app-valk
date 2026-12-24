@@ -64,13 +64,12 @@ $.GenerarCertificado = function (idUsuario) {
             'multiple': 0
         }),
         success: function (fileURL) {
-            var fileName = 'certificado.pdf';
             if (!window.ActiveXObject) {
                 var save = document.createElement('a');
                 save.href = fileURL;
                 console.log(fileURL);
                 save.target = '_blank';
-                save.download = fileName || 'unknown';
+                save.download = ''; // El servidor entrega el nombre con el RUT.
 
                 var evt = new MouseEvent('click', {
                     'view': window,
@@ -103,7 +102,7 @@ $.GenerarCertificadoTabla = function() {
             'multiple': 1
         }),
         success: function (fileURL) {
-            var fileName = 'consolidado-tabla.pdf';
+            var fileName = 'ConsolidadoCertificadosVacunas.pdf';
             if (!window.ActiveXObject) {
                 var save = document.createElement('a');
                 save.href = fileURL;

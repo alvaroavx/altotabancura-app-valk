@@ -61,7 +61,13 @@ function GenerarCertificado($data) {
         throw new InvalidArgumentException('Solicitud inválida.');
     }
     $Tipo = $multiple ? 'multiple' : 'individual';
-    $Descarga = $multiple ? 'consolidado.pdf' : 'certificado.pdf';
+    $Descarga = 'consolidado.pdf';
+    if (!$multiple) {
+        $Alumno = (new Usuario())->GetById($Usuarios[0])[0];
+        $Rut = strtoupper(str_replace(['.', '-', ' '], '', trim($Alumno['Rut'])));
+        $Descarga = preg_match('/^[0-9]+[0-9K]$/D', $Rut)
+            ? 'CertificadoVacunas_'.$Rut.'.pdf' : 'certificado.pdf';
+    }
     $SimularFallo = getenv('APP_ENV') === 'local' && !empty($data['simulatefailure']);
     echo GuardarCertificadoAutorizado($Usuarios, $Tipo, $Descarga, $SimularFallo);
 }
@@ -100,7 +106,7 @@ function GenerarCertificadoTabla($data) {
     if ($Usuarios === null) {
         throw new InvalidArgumentException('Solicitud inválida.');
     }
-    echo GuardarCertificadoAutorizado($Usuarios, 'table', 'consolidado-tabla.pdf');
+    echo GuardarCertificadoAutorizado($Usuarios, 'table', 'ConsolidadoCertificadosVacunas.pdf');
 }
 
 /**
