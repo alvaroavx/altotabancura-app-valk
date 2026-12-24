@@ -300,7 +300,7 @@ assert_contains "$admin_login" '$.LoadMidBlock(2)' "administrador inicia sesión
 post_action "$admin_cookie" "$admin_dashboard" LoadMidBlock init 2
 assert_contains "$admin_dashboard" '$.LoadAdmin()' "administrador carga el contenedor de su panel"
 post_action "$admin_cookie" "$admin_content" LoadAdmin
-assert_contains "$admin_content" "Nuevo Alumno" "administrador accede a los controles de su panel"
+assert_contains "$admin_dashboard" "Nuevo Alumno" "administrador accede a los controles de su panel"
 
 crud_name_initial="Valk QA CRUD Inicial"
 crud_name_updated="Valk QA CRUD Modificada"

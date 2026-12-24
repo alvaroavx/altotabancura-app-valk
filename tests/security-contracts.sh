@@ -250,6 +250,6 @@ login "$admin_cookie" "$admin_username" "$admin_password"
 admin_body="$tmp_dir/admin.html"
 status="$(post_action "$admin_cookie" "$admin_body" LoadAdmin)"
 assert_eq "200" "$status" "administrador conserva acceso a LoadAdmin"
-assert_contains "$admin_body" "Nuevo Alumno" "administrador conserva la respuesta legítima"
+assert_contains "$admin_body" "Busca un alumno para consultar su ficha" "administrador conserva la respuesta legítima"
 
 printf '\nResultado seguridad: %d comprobaciones aprobadas.\n' "$tests_passed"

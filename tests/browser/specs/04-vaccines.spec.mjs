@@ -54,7 +54,7 @@ test('B-06 una vacuna sin lote se edita sin inventar un lote', async ({ page, wa
 
 test('B-06 una vacuna nueva sigue exigiendo lote', async ({ page, watch }) => {
   await login(page, accounts.admin);
-  await page.locator('#vacunasrow [onclick="$.LoadVacunaForm()"]').first().evaluate(el => el.click());
+  await page.locator('[data-create-view=vacunas]').evaluate(el => el.click());
   const form = page.locator('#vacunaform');
   await expect(form).toHaveClass(/open/);
   await form.locator('input[name=vacuna]').fill(`Valk QA sin lote ${Date.now()}`);

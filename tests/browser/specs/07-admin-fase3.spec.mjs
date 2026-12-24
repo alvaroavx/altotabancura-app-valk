@@ -45,7 +45,7 @@ test('Catálogo crea, edita y elimina una universidad ficticia con confirmación
   const filter = panel.locator('#universidadtable_filter input');
   const row = () => panel.locator('#universidadtable tbody tr').filter({ hasText: currentName });
   try {
-    await panel.getByRole('button', { name: 'Nueva Universidad' }).click();
+    await page.getByRole('button', { name: 'Nueva Universidad' }).click();
     await panel.locator('#formUniversidad').getByRole('textbox', { name: 'Nombre', exact: true }).fill(name);
     await panel.locator('#formUniversidad').getByRole('button', { name: 'Crear' }).click();
     await ajaxIdle(page);
