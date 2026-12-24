@@ -145,6 +145,12 @@ $.EditThis = function(elem) {
         tr.find(".rework").addClass("hidden");
     }
     else {
+        /* Las listas largas llegan una vez por tabla y se copian al editar */
+        tr.find("select[data-opciones]").each(function(){
+            var actual = $(this).val();
+            $(this).html($("#" + $(this).attr("data-opciones")).html()).removeAttr("data-opciones");
+            if(actual) $(this).val(actual);
+        });
         tr.find(".view").addClass("hidden");
         tr.find(".rework").removeClass("hidden");
         tr.find('input').focus();

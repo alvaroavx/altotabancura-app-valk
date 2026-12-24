@@ -23,6 +23,7 @@ El nombre debe comenzar con `alto_tabancura_disposable_`. El instalador rechaza 
 5. `seeds/001_structural.sql` y `seeds/002_fixtures.sql`
 6. contratos de `tests/baseline_contracts.sql`
 7. opcionalmente, `migrations/001_valk11_certificate_authorization.sql`
+8. opcionalmente, `migrations/002_rendimiento_consultas.sql` (índices y consultas; reversa en `002_rendimiento_consultas_reversa.sql`)
 
 `baseline/manifest/` contiene inventarios verificables extraídos de catálogos SQL Server. No hay vistas, tipos definidos por usuario, secuencias, sinónimos, triggers de base, módulos cifrados ni full-text en la referencia restaurada.
 

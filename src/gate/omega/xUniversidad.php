@@ -118,18 +118,27 @@ function UniversidadSelect($data) {
     echo '</select>';
 }
 
-function UniversidadSelectRework($data, $Univ) {
-    $Universidad = new Universidad();
-    $Universidades = $Universidad->GetAll();
-    echo '<select name="universidad" id="universidades" class="rework hidden">';
-    foreach ($Universidades as $U) {
-        if($Univ == $U['Nombre']) {
-            echo '<option value="'.$U['IdUniversidad'].'" selected>'.$U['Nombre'].'</option>';
-        }
-        else {
-            echo '<option value="'.$U['IdUniversidad'].'">'.$U['Nombre'].'</option>';
-        }
+/**
+ * Lista de universidades para editar una sede. Se escribe una vez por tabla y
+ * $.EditThis la copia en la fila que se edita: repetirla en cada fila generaba
+ * más de 100.000 opciones.
+ */
+function UniversidadOpcionesRework() {
+    echo '<template id="universidades-opciones">';
+    foreach ((new Universidad())->GetAll() as $U) {
+        echo '<option value="'.$U['IdUniversidad'].'">'.$U['Nombre'].'</option>';
+    }
+    echo '</template>';
+}
 
+function UniversidadSelectRework($data, $Univ) {
+    static $Ids = null;
+    if ($Ids === null) {
+        $Ids = array_column((new Universidad())->GetAll(), 'IdUniversidad', 'Nombre');
+    }
+    echo '<select name="universidad" id="universidades" class="rework hidden" data-opciones="universidades-opciones">';
+    if (isset($Ids[$Univ])) {
+        echo '<option value="'.$Ids[$Univ].'" selected>'.$Univ.'</option>';
     }
     echo '</select>';
 }

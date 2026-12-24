@@ -7,6 +7,8 @@ class SqlServer{
     private $Port;
     private $Procedure;
     private $Variables;
+    /** Conexiones abiertas en esta petición: abrir una por consulta es lo más lento de las consultas cortas. */
+    private static $Conexiones = [];
 
     public function __construct($Capsule){
         $this->Host     = $Capsule['Host'];
@@ -41,7 +43,14 @@ class SqlServer{
             $ConnInfo['Encrypt'] = true;
             $ConnInfo['TrustServerCertificate'] = true;
         }
-        $Conexion = sqlsrv_connect($Server, $ConnInfo);
+        $Clave = md5(serialize([$Server, $ConnInfo]));
+        $Conexion = self::$Conexiones[$Clave] ?? null;
+        if (!$Conexion) {
+            $Conexion = sqlsrv_connect($Server, $ConnInfo);
+            if ($Conexion) {
+                self::$Conexiones[$Clave] = $Conexion;
+            }
+        }
         //$Conexion = mssql_connect($this->Host, $this->Usuario, $this->Password);
 
         $terrors = '';
@@ -58,6 +67,9 @@ class SqlServer{
                     $terrors .= 'message: '.$error[ 'message'].'<br>';
                 }
             }
+            // Tras un error se descarta: la siguiente consulta parte con una conexión limpia.
+            unset(self::$Conexiones[$Clave]);
+            sqlsrv_close($Conexion);
 	        return $terrors;
         }
         $Output = [];
@@ -65,8 +77,6 @@ class SqlServer{
             $Output[] = $Row;
         }
         sqlsrv_free_stmt($Stmt);
-        sqlsrv_close($Conexion);
-
 
         return $Output;
     }

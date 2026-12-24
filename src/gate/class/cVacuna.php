@@ -2,18 +2,21 @@
 
 class Vacuna extends Wiss {
 
+    /** Resultado ya consultado en esta petición: los formularios lo piden una vez por fila. */
+    private static $Todas = null;
+
     public function  Get($IdUniversidad) {
         $Datos['IdUniversidad'] = $IdUniversidad;
         return Wiss::Query('spSel_Carrera', $Datos);
     }
 
     public function GetAll() {
-        $Datos = array();
-        return Wiss::Query('spSel_Vacuna', $Datos);
+        return self::$Todas ??= Wiss::Query('spSel_Vacuna', array());
     }
 
     public function CreateModify($IdVacuna, $Vacuna, $Lote) {
         $Datos['IdVacuna'] = $IdVacuna;
+        self::$Todas = null;
         $Datos['Vacuna'] = Latin1ToUtf8($Vacuna);
         $Datos['Lote'] = Latin1ToUtf8($Lote);
         return Wiss::Query('spIns_Vacuna', $Datos);
@@ -21,6 +24,7 @@ class Vacuna extends Wiss {
 
     public function Remove($IdVacuna) {
         $Datos['IdVacuna'] = $IdVacuna;
+        self::$Todas = null;
         return Wiss::Query('spDel_Vacuna', $Datos);
     }
 
@@ -39,11 +43,13 @@ class Vacuna extends Wiss {
         $Datos['IdUsuario'] = $IdUsuario;
         $Datos['Numero'] = $Numero;
         $Datos['Fecha'] = $Fecha;
+        self::$Todas = null;
         return Wiss::Query('spIns_UsuarioVacuna', $Datos);
     }
 
     public function DetachVaccine($IdUsuarioVacuna) {
         $Datos['IdUsuarioVacuna'] = $IdUsuarioVacuna;
+        self::$Todas = null;
         return Wiss::Query('spDel_UsuarioVacuna', $Datos);
     }
 

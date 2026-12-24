@@ -105,6 +105,7 @@ function LoadSedeAdmin($data) {
     /*foreach ($Sedes as $S) {
         echo '<div class="opcion_filtro selectDisable clearable" data-tipo="2" data-valor="'.$S['IdSede'].'">'.$S['Nombre'].' <small>('.$S['Universidad'].')</small><i>('.$S['Cantidad'].')</i></div>';
     }*/
+    UniversidadOpcionesRework();
     echo '<table id="sedetable" class="display compact">
         <thead>
             <tr>

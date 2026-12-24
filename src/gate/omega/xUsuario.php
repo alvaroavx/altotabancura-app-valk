@@ -581,8 +581,8 @@ function LoadUsuario($data) {
     $Usuario = new Usuario();
 
     if(is_numeric($data['usuario'])) {
-        if($Usuario->GetById($data['usuario'])) {
-            $U = $Usuario->GetById($data['usuario'])[0];
+        if($PorId = $Usuario->GetById($data['usuario'])) {
+            $U = $PorId[0];
         }
         else {
             $U = $Usuario->GetByRut($data['usuario'])[0];
@@ -627,8 +627,8 @@ function LoadUsuario($data) {
 function LoadDocente($data) {
     $Usuario = new Usuario();
     if(is_numeric($data['usuario'])) {
-        if($Usuario->GetById($data['usuario'])) {
-            $U = $Usuario->GetById($data['usuario'])[0];
+        if($PorId = $Usuario->GetById($data['usuario'])) {
+            $U = $PorId[0];
         }
         else {
             $U = $Usuario->GetByRut($data['usuario'])[0];

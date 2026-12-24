@@ -1,6 +1,6 @@
 # Rendimiento de la búsqueda de alumnos
 
-Medición y prioridades para las mejoras SQL de la búsqueda de alumnos (MEJ-13, MEJ-20 en [`09-mejoras-deuda-tecnica.md`](09-mejoras-deuda-tecnica.md)). Se midió en el laboratorio el 2026-12-08. No hay cambios aplicados.
+Medición y prioridades para las mejoras SQL de la búsqueda de alumnos (MEJ-13, MEJ-20 en [`09-mejoras-deuda-tecnica.md`](09-mejoras-deuda-tecnica.md)). Se midió en el laboratorio el 2026-12-08. Es el diagnóstico previo: los cambios y su resultado están en [`reporte-rendimiento-2026-12-24.md`](reporte-rendimiento-2026-12-24.md).
 
 Es una mejora acotada, fuera de lo comprometido con el cliente. No debe cambiar lo que hace la aplicación: mismos resultados, mismo orden y los mismos filtros.
 

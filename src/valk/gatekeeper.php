@@ -136,6 +136,12 @@ unset($Variable['valk'],$Variable['fact'],$Variable['edward'],$Variable['load'],
 if(constant('Entorno_Developer') && !empty($raw_data['edward'])){
 	Edward($raw_data['valk'], $Variable);
 }
+// Las lecturas no escriben en la sesión: liberarla permite atender en paralelo
+// las peticiones simultáneas de una misma pantalla, que si no esperan en fila.
+if (!$action['csrf'] && preg_match('/^(?:Load|Vista|SedeGuia|UserMessage|AddVaccine)/', $raw_data['valk'])) {
+    CsrfToken();
+    session_write_close();
+}
 ob_start();
 try {
     call_user_func($action['callable'], $raw_data);
@@ -151,4 +157,4 @@ try {
     return;
 }
 header('X-Valk-CSRF-Token: '.CsrfToken());
-echo $output;
+echo ValkComprimir($output);

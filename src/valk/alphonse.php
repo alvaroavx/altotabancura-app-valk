@@ -51,6 +51,8 @@ function AlphonseServeFile($file, $downloadName = '')
     if (!isset($mimeTypes[$extension])) {
         AlphonseError(404);
     }
+    // Un archivo no necesita la sesión: no hacer esperar al resto de la pantalla.
+    session_write_close();
     header('Content-Type: ' . $mimeTypes[$extension]);
     if ($downloadName !== '') {
         header('Content-Disposition: attachment; filename="' . basename($downloadName) . '"');
@@ -59,8 +61,17 @@ function AlphonseServeFile($file, $downloadName = '')
         $modified = filemtime($file);
         header('Last-Modified: ' . gmdate('r', $modified));
         header('Cache-Control: public, max-age=31536000');
-        header('Etag: ' . md5($modified . $file));
+        $etag = '"' . md5($modified . $file) . '"';
+        header('Etag: ' . $etag);
         header('Pragma:');
+        if (strpos($_SERVER['HTTP_IF_NONE_MATCH'] ?? '', $etag) !== false) {
+            http_response_code(304);
+            exit();
+        }
+        if ($extension === 'js' || $extension === 'css') {
+            echo ValkComprimir((string) file_get_contents($file));
+            exit();
+        }
     }
     readfile($file);
     exit();
