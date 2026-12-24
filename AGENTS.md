@@ -22,3 +22,14 @@ Lee `README.md`, `docs/README.md`, `docs/01-arquitectura.md`, `docs/10-convencio
 - El esquema y procedures no están versionados; `data/` contiene respaldos locales no versionados. Para cambios de datos pide evidencia externa, respaldo y estrategia de despliegue.
 - No expongas secretos ni datos clínicos. Los riesgos prioritarios están en `docs/08-seguridad.md`.
 - Mantén las convenciones Valk y actualiza documentos afectados.
+
+## Rediseño Valk
+
+- Antes de iniciar una fase de rediseño o cambiar la dirección visual acordada, presenta el diagnóstico de la pantalla real y la propuesta de cambios para revisión. Una vez aprobada la fase, aplica y valida los ajustes dentro de ese alcance.
+- Limita cada revisión a los perfiles solicitados y conserva sus funcionalidades. Reutiliza los estilos y componentes de la aplicación. Revisa jerarquía visual, espacio útil, navegación con teclado y comportamiento móvil y de escritorio según el cambio.
+- Verifica los recorridos afectados en el laboratorio con datos ficticios. Informa qué se comprobó y qué quedó pendiente. En una continuación, recupera el último acuerdo y contrástalo con Git y el estado local antes de repetir trabajo.
+- Mantén las mejoras de rendimiento SQL como un alcance acotado para el final. Retoma el backlog de seguridad u operación cuando el usuario lo solicite y comunica los riesgos nuevos que afecten al trabajo en curso.
+
+## Entrega
+
+- Crea commits cuando el usuario lo pida, con Conventional Commits de una línea y sin coautoría. El push y el despliegue requieren autorización explícita.
