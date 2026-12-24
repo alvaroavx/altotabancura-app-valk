@@ -1,8 +1,8 @@
 #docentes.at-admin {
-    width: min(calc(100% - 2rem), 76rem);
+    width: 100%;
     height: auto;
     margin: 0 auto;
-    padding-block: clamp(1rem, 2vw, 1.5rem) clamp(1.25rem, 4vw, 3rem);
+    padding: 0;
 }
 .at-admin h1,.at-admin h2 {
     font-family: "Alto Tabancura Inter", system-ui, sans-serif;
@@ -243,3 +243,118 @@
     font-weight: 600;
     cursor: pointer;
 }
+
+body:has(.at-admin) .at-header-inner { width: 100%; padding-inline: 0; }
+body:has(.at-admin) #footer { padding-inline: 0; }
+.at-admin-content { min-width: 0; padding-block: clamp(1rem, 2vw, 1.5rem); }
+.at-admin-sidebar {
+    align-self: stretch;
+    min-width: 0;
+    padding-block: 1rem;
+    background: var(--at-action);
+    color: white;
+}
+.at-admin-sidebar .at-admin-nav { display: grid; gap: .35rem; padding-inline: .8rem; }
+.at-admin-sidebar .at-admin-nav button {
+    justify-content: start;
+    color: white;
+    border-color: rgb(255 255 255 / .55);
+    background: transparent;
+}
+.at-admin-sidebar .at-admin-nav button[aria-current=page] { background: var(--at-dark); border-color: white; }
+.at-admin-sidebar #admin,.at-admin-sidebar #filtros { border: 0; background: transparent; }
+.at-admin-sidebar #at-admin-shortcuts :is(.title,.nombre,.opcion_admin,.opcion_filtro,.valores,.opcion_admin_date,.icon,.button,summary,label) {
+    color: white;
+}
+.at-admin-sidebar #at-admin-shortcuts :is(.opcion_admin,.opcion_filtro,.button) {
+    background: transparent;
+    border-color: transparent;
+}
+.at-admin-sidebar #at-admin-shortcuts :is(.opcion_admin,.opcion_filtro,.button):is(:hover,:focus-visible,.active,.selected) { background: var(--at-dark); }
+.at-admin-sidebar :focus-visible { outline-color: white; }
+@media (max-width: 57rem) {
+    .at-admin-sidebar .at-admin-nav { grid-template-columns: repeat(3,minmax(0,1fr)); }
+    .at-admin-sidebar .at-admin-nav button { justify-content: center; padding-inline: .25rem; }
+}
+.at-admin-sidebar #at-admin-shortcuts .valores { background: transparent; }
+
+.at-admin[data-menu-open="false"] .at-admin-workspace,
+.at-admin[data-admin-view=catalogos] #admingrid {
+    grid-template-columns: minmax(0, 1fr);
+}
+.at-admin[data-menu-open="false"] .at-admin-sidebar { display: none; }
+
+.at-admin .at-admin-content {
+    padding-inline: 0;
+    text-align: start;
+}
+.at-admin .at-admin-heading {
+    justify-content: flex-start;
+    padding-bottom: .85rem;
+    border-bottom: 1px solid var(--at-line);
+}
+.at-admin #at-admin-menu-toggle {
+    flex: 0 0 auto;
+    min-width: 44px;
+    border-radius: 30px;
+}
+.at-admin #at-admin-title {
+    font-size: clamp(1.5rem, 1.1rem + 1.5vw, 2.25rem);
+    font-weight: 700;
+}
+.at-admin #at-admin-status:empty { min-height: 0; margin: .75rem 0; }
+.at-admin .admincol h2.titulo {
+    font: 650 1.25rem/1.3 "Alto Tabancura Inter", system-ui, sans-serif;
+    text-align: start;
+}
+.at-admin .at-admin-nav button {
+    gap: .65rem;
+    border-radius: 30px;
+    font-size: .875rem;
+}
+.at-admin .at-admin-nav button[data-admin-view=alumnos] { --nav-icon: url("/res/icon/userstudent.svg"); }
+.at-admin .at-admin-nav button[data-admin-view=docentes] { --nav-icon: url("/res/icon/graduation.svg"); }
+.at-admin .at-admin-nav button[data-admin-view=catalogos] { --nav-icon: url("/res/icon/list.svg"); }
+.at-admin .at-admin-nav button[data-admin-view]:not(:has(svg, img, .icon))::before {
+    content: "";
+    flex: 0 0 1.2rem;
+    height: 1.2rem;
+    background: currentColor;
+    mask: var(--nav-icon) center / contain no-repeat;
+}
+.at-admin .at-admin-content #filtros {
+    margin-block: .75rem;
+    color: var(--at-ink);
+}
+.at-admin .at-admin-content #contenido_filtros {
+    display: grid;
+    gap: .75rem;
+}
+.at-admin .at-admin-content #filtros .nombre {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    font-weight: 600;
+}
+.at-admin .at-admin-content .at-admin-filter-details[open] {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: .75rem 1rem;
+}
+.at-admin .at-admin-filter-details summary { grid-column: 1 / -1; }
+@media (max-width: 36rem) {
+    .at-admin .at-admin-nav button { flex-direction: column; gap: .25rem; font-size: .875rem; }
+    .at-admin .at-admin-nav button[data-admin-view]::before { flex: none; width: 1.2rem; }
+}
+
+.at-admin-sidebar #at-admin-shortcuts { font-size: .875rem; }
+.at-admin-sidebar #at-admin-shortcuts .opcion_admin {
+    font-size: .875rem;
+    font-weight: 500;
+    min-height: 36px;
+    align-content: center;
+}
+.at-admin-sidebar #at-admin-shortcuts .nombre { font-size: .875rem; letter-spacing: normal; }
+.at-admin-sidebar #at-admin-shortcuts .title { border-color: rgb(255 255 255 / .4); }
+.at-admin-sidebar #at-admin-shortcuts .icon > div { filter: brightness(0) invert(1); }
+.at-admin-content #at-admin-menu-toggle::before { content: "☰"; margin-inline-end: .4em; }

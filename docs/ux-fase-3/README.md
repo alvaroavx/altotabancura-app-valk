@@ -2,6 +2,8 @@
 
 La administración se organiza en tres secciones: **Alumnos**, **Docentes** y **Catálogos**. Cada una muestra los paneles existentes de Valk, sin acciones ni consultas nuevas. Se navega con botones de sección (`aria-current`) y el título de la página cambia con la sección. Los atajos de la barra lateral y la búsqueda siguen funcionando, y cambian de sección cuando abren un panel de otra área.
 
+La barra azul reúne la navegación y los atajos de Personas, Vacunación y Estructura académica. Los filtros de alumnos están en el área de trabajo. Cada catálogo utiliza una fila completa. El botón del encabezado permite ocultar el menú para ampliar las tablas. Hasta 57 rem de ancho el menú inicia cerrado y vuelve a cerrarse al elegir una sección. Escape lo cierra y devuelve el foco al botón.
+
 Los formularios agrupan cada campo con su etiqueta visible en una grilla que pasa a una columna en móvil. Las acciones quedan separadas por jerarquía:
 
 - **Guardar** es la acción principal.
@@ -10,7 +12,7 @@ Los formularios agrupan cada campo con su etiqueta visible en una grilla que pas
 
 Toda eliminación iniciada desde la interfaz abre un diálogo de confirmación. El foco queda en Cancelar, Escape cierra sin enviar nada y, al cancelar, el foco vuelve al botón de origen. En escritorio se mantienen las tablas. En móvil cada fila se muestra como ficha con la etiqueta de cada dato. Mientras hay solicitudes en curso, la zona de estado informa carga, éxito o error (`role="status"`, `aria-busy`).
 
-## Capturas
+## Capturas de la fase 3 original
 
 | Sección | Móvil · 360 px | Escritorio · 1280 px |
 |---|---|---|

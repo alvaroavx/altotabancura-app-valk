@@ -143,3 +143,26 @@ test('Administrador renderiza las tres secciones con datos ficticios en móvil y
   for (const filter of await tableFilters.all()) await filter.fill('VALK QA');
   await capture('admin-catalogos');
 });
+
+test('El menú administrativo cede su espacio al contenido en escritorio y móvil', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 850 });
+  await login(page, accounts.admin);
+  const menu = page.locator('.at-admin-sidebar');
+  const toggle = page.locator('#at-admin-menu-toggle');
+  const content = page.locator('.at-admin-content');
+  await expect(menu).toBeVisible();
+  const initial = await content.boundingBox();
+  await toggle.click();
+  await expect(menu).toBeHidden();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  expect((await content.boundingBox()).width).toBeGreaterThan(initial.width);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(menu).toBeHidden();
+  await toggle.click();
+  await expect(menu).toBeVisible();
+  await section(page, 'Catálogos').click();
+  await expect(menu).toBeHidden();
+  await expect(heading(page)).toHaveText('Catálogos');
+  await expect(page.locator('#universidadtable')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+});

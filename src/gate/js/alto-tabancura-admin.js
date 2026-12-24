@@ -49,6 +49,29 @@
         let batchMessage = "";
         const formOrigins = new Map();
 
+        const menu = root.querySelector("#at-admin-menu");
+        const toggle = root.querySelector("#at-admin-menu-toggle");
+        const shortcuts = root.querySelector("#at-admin-shortcuts");
+        const sidebar = root.querySelector("#sidebar");
+        const mobile = window.matchMedia("(max-width: 57rem)");
+
+        function setMenuOpen(open) {
+            if (!open && menu.contains(document.activeElement)) toggle.focus();
+            root.dataset.menuOpen = String(open);
+            menu.hidden = !open;
+            menu.inert = !open;
+            toggle.setAttribute("aria-expanded", String(open));
+            toggle.textContent = open ? "Ocultar menú" : "Mostrar menú";
+        }
+        const syncMenu = () => setMenuOpen(!mobile.matches);
+        syncMenu();
+        mobile.addEventListener("change", syncMenu);
+        toggle.addEventListener("click", () => {
+            const open = root.dataset.menuOpen !== "true";
+            setMenuOpen(open);
+            if (open) menu.querySelector('[aria-current="page"]').focus();
+        });
+
         function openSection(section, load) {
             root.dataset.adminView = section;
             title.textContent = viewNames[section];
@@ -129,7 +152,11 @@
 
         function render() {
             decorate(results);
-            decorate(root.querySelector("#sidebar"));
+            // LoadSidebar reemplaza #sidebar. Conserva allí los filtros para los callbacks heredados.
+            const admin = sidebar.querySelector("#admin");
+            if (admin) shortcuts.replaceChildren(admin);
+            decorate(shortcuts);
+            decorate(sidebar);
             const active = results.querySelector(".admincol.active");
             const opened = new Set(Array.from(results.querySelectorAll(
                 "#resultstable, #usuarioform:has(form), #docenteform:has(form), .admincol [id$='form'].open"
@@ -148,9 +175,22 @@
 
         root.querySelector(".at-admin-nav").addEventListener("click", event => {
             const button = event.target.closest("button[data-admin-view]");
-            if (button) openSection(button.dataset.adminView, true);
+            if (button) {
+                openSection(button.dataset.adminView, true);
+                if (mobile.matches) {
+                    setMenuOpen(false);
+                    title.focus();
+                }
+            }
         });
         root.addEventListener("keydown", event => {
+            if (event.key === "Escape" && !dialog.open && root.dataset.menuOpen === "true" &&
+                (menu.contains(event.target) || event.target === toggle)) {
+                event.preventDefault();
+                setMenuOpen(false);
+                toggle.focus();
+                return;
+            }
             const control = event.target.closest("[data-at-control]");
             if (control === event.target && (event.key === "Enter" || event.key === " ") && !event.repeat) {
                 event.preventDefault();
@@ -161,6 +201,9 @@
             const control = event.target.closest("[onclick]");
             if (!control) return;
             const handler = control.getAttribute("onclick");
+            if (mobile.matches && shortcuts.contains(control) && !handler.startsWith("$.ToggleSeccion")) {
+                setMenuOpen(false);
+            }
             if (removal.test(handler) && confirmed !== control) {
                 event.preventDefault();
                 event.stopImmediatePropagation();
@@ -209,6 +252,7 @@
             observer.observe(container, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
         }
         disconnect = () => {
+            mobile.removeEventListener("change", syncMenu);
             observer.disconnect();
             cancelAnimationFrame(frame);
             events.off(".atAdmin");
