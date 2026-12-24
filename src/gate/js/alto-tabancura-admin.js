@@ -79,6 +79,9 @@
         function openSection(section, load) {
             root.dataset.adminView = section;
             title.textContent = viewNames[section];
+            root.querySelectorAll("[data-create-view]").forEach(button => {
+                button.hidden = button.dataset.createView !== section;
+            });
             root.querySelectorAll(".at-admin-nav button").forEach(button => {
                 if (button.dataset.adminView === section) button.setAttribute("aria-current", "page");
                 else button.removeAttribute("aria-current");
@@ -154,7 +157,24 @@
             });
         }
 
+        const createDialog = document.createElement("dialog");
+        createDialog.id = "at-admin-create";
+        createDialog.innerHTML = '<button type="button" class="adminbtn" aria-label="Cerrar">×</button>';
+        root.append(createDialog);
+        createDialog.firstElementChild.onclick = () => createDialog.close();
+        const loading = document.createElement("p");
+        loading.setAttribute("role", "status");
+        createDialog.append(loading);
+        createDialog.addEventListener("close", () => {
+            const panel = createDialog.querySelector("[id]");
+            if (!panel) return;
+            $(panel).empty().removeClass("open");
+            createDialog.replaceWith(panel);
+            root.append(createDialog);
+        });
+
         function render() {
+            if (createDialog.open && !loading.textContent && !createDialog.querySelector(".open")) createDialog.close();
             decorate(results);
             decorate(sidebar);
             const active = results.querySelector(".admincol.active");
@@ -204,6 +224,23 @@
                 return;
             }
             const action = /^\$\.(Load\w+|Close\w+)\(/.exec(handler)?.[1];
+            if (forms[action] && control.matches("[data-create-view], [title='Nuevo Alumno']")) {
+                event.preventDefault();
+                event.stopImmediatePropagation();
+                const panel = root.querySelector(forms[action]);
+                if (!panel) {
+                    status.textContent = "Espera a que termine de cargar la sección.";
+                    return;
+                }
+                $(panel).empty().removeClass("open");
+                panel.after(createDialog);
+                createDialog.append(panel);
+                loading.textContent = "Cargando…";
+                createDialog.setAttribute("aria-label", control.title || control.textContent.trim());
+                createDialog.showModal();
+                $[action]();
+                return;
+            }
             if (forms[action] && !root.querySelector(forms[action])?.classList.contains("open")) {
                 formOrigins.set(forms[action], control);
             }
@@ -266,6 +303,7 @@
             if (!action) return;
             requests.delete(xhr);
             if (xhr.status >= 400 || xhr.status === 0) {
+                if (createDialog.open && forms[action]) loading.textContent = "No se pudo cargar el formulario.";
                 batchMessage = "No se pudo completar la operación. Intenta nuevamente.";
                 status.dataset.error = "true";
             } else if (writes.test(action) && !status.dataset.error) {
@@ -275,6 +313,9 @@
                 const form = root.querySelector(forms[action]);
                 requestAnimationFrame(() => {
                     if (!form?.isConnected) return;
+                    if (createDialog.contains(form)) {
+                        loading.textContent = form.querySelector("input,select") ? "" : "No se pudo cargar el formulario.";
+                    }
                     decorate(form);
                     const field = form.querySelector('input:not([type="hidden"]), select');
                     if (field?.getClientRects().length) field.focus();
