@@ -1,7 +1,14 @@
 (function ($) {
     "use strict";
 
-    const viewNames = { alumnos: "Alumnos", docentes: "Docentes", catalogos: "Catálogos" };
+    const viewNames = {
+        alumnos: "Alumnos", docentes: "Docentes", universidades: "Universidades",
+        sedes: "Sedes", carreras: "Carreras", vacunas: "Vacunas"
+    };
+    const panelViews = {
+        resultstable: "alumnos", usuarioform: "alumnos", docenteform: "docentes",
+        universidadform: "universidades", sedeform: "sedes", carreraform: "carreras", vacunaform: "vacunas"
+    };
     const fieldNames = {
         alumno: "Nombre, apellido o RUT", nombres: "Nombres", apellidos: "Apellidos",
         rut: "RUT", fechanacimiento: "Fecha de nacimiento", username: "Usuario",
@@ -51,9 +58,7 @@
 
         const menu = root.querySelector("#at-admin-menu");
         const toggle = root.querySelector("#at-admin-menu-toggle");
-        const shortcuts = root.querySelector("#at-admin-shortcuts");
         const sidebar = root.querySelector("#sidebar");
-        const mobile = window.matchMedia("(max-width: 57rem)");
 
         function setMenuOpen(open) {
             if (!open && menu.contains(document.activeElement)) toggle.focus();
@@ -64,9 +69,7 @@
             toggle.title = open ? "Ocultar menú" : "Mostrar menú";
             toggle.setAttribute("aria-label", toggle.title);
         }
-        const syncMenu = () => setMenuOpen(!mobile.matches);
-        syncMenu();
-        mobile.addEventListener("change", syncMenu);
+        setMenuOpen(true);
         toggle.addEventListener("click", () => {
             const open = root.dataset.menuOpen !== "true";
             setMenuOpen(open);
@@ -153,10 +156,6 @@
 
         function render() {
             decorate(results);
-            // LoadSidebar reemplaza #sidebar. Conserva allí los filtros para los callbacks heredados.
-            const admin = sidebar.querySelector("#admin");
-            if (admin) shortcuts.replaceChildren(admin);
-            decorate(shortcuts);
             decorate(sidebar);
             const active = results.querySelector(".admincol.active");
             const opened = new Set(Array.from(results.querySelectorAll(
@@ -164,11 +163,9 @@
             ), panel => panel.id));
             const newPanel = Array.from(opened).find(id => !previousPanels.has(id));
             if (active && active !== activeColumn) {
-                openSection(active.id === "docentesrow" ? "docentes" : "catalogos", false);
+                openSection(active.id.replace(/row$/, ""), false);
             } else if (newPanel) {
-                const view = newPanel === "docenteform" ? "docentes" :
-                    newPanel === "resultstable" || newPanel === "usuarioform" ? "alumnos" : "catalogos";
-                openSection(view, false);
+                openSection(panelViews[newPanel], false);
             }
             previousPanels = opened;
             activeColumn = active;
@@ -176,13 +173,7 @@
 
         root.querySelector(".at-admin-nav").addEventListener("click", event => {
             const button = event.target.closest("button[data-admin-view]");
-            if (button) {
-                openSection(button.dataset.adminView, true);
-                if (mobile.matches) {
-                    setMenuOpen(false);
-                    title.focus();
-                }
-            }
+            if (button) openSection(button.dataset.adminView, true);
         });
         root.addEventListener("keydown", event => {
             if (event.key === "Escape" && !dialog.open && root.dataset.menuOpen === "true" &&
@@ -202,9 +193,6 @@
             const control = event.target.closest("[onclick]");
             if (!control) return;
             const handler = control.getAttribute("onclick");
-            if (mobile.matches && shortcuts.contains(control) && !handler.startsWith("$.ToggleSeccion")) {
-                setMenuOpen(false);
-            }
             if (removal.test(handler) && confirmed !== control) {
                 event.preventDefault();
                 event.stopImmediatePropagation();
@@ -253,7 +241,6 @@
             observer.observe(container, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
         }
         disconnect = () => {
-            mobile.removeEventListener("change", syncMenu);
             observer.disconnect();
             cancelAnimationFrame(frame);
             events.off(".atAdmin");

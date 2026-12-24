@@ -1,8 +1,10 @@
 # Valk · Fase 3 Administrador
 
-La administración se organiza en tres secciones: **Alumnos**, **Docentes** y **Catálogos**. Cada una muestra los paneles existentes de Valk, sin acciones ni consultas nuevas. Se navega con botones de sección (`aria-current`) y el título de la página cambia con la sección. Los atajos de la barra lateral y la búsqueda siguen funcionando, y cambian de sección cuando abren un panel de otra área.
+La administración tiene un menú de un nivel con seis secciones: **Alumnos** y **Docentes** (Personas), y **Universidades**, **Sedes**, **Carreras** y **Vacunas** (Catálogos). Cada una muestra un solo panel existente de Valk, sin acciones ni consultas nuevas. Se navega con botones de sección (`aria-current`) y el título de la página cambia con la sección. Desde cada panel se agrega con «Nuevo» o «Nueva» y se modifica con «Editar» en la fila.
 
-La barra azul reúne la navegación y los atajos de Personas, Vacunación y Estructura académica. Los filtros de alumnos están en el área de trabajo. Cada catálogo utiliza una fila completa. El botón del encabezado permite ocultar el menú para ampliar las tablas. Hasta 57 rem de ancho el menú inicia cerrado y vuelve a cerrarse al elegir una sección. Escape lo cierra y devuelve el foco al botón.
+El menú inicia visible y el botón del encabezado lo oculta para ampliar las tablas. Hasta 57 rem es una fila de pestañas con icono y texto. Hasta 43 rem muestra solo iconos, y el texto queda como nombre accesible. Escape lo cierra y devuelve el foco al botón.
+
+Los atajos administrativos se retiraron en diciembre de 2026 porque repetían estas acciones ([D-16](../decisiones/README.md)). `#contenido_admin` se conserva vacío porque `$.CleanFilters` lo usa para reconocer al administrador. `$.SidebarFocus`, `$.SidebarNew`, `$.AddAlumno`, `$.EditAlumno` y `$.AddDocente` siguen en `jxAdmin.js`, sin uso desde la interfaz.
 
 Los formularios agrupan cada campo con su etiqueta visible en una grilla que pasa a una columna en móvil. Las acciones quedan separadas por jerarquía:
 
@@ -31,7 +33,7 @@ Se reescribió `alto-tabancura-admin.css` para dar al panel un aspecto administr
 - **Color:** menú azul marino, datos en gris oscuro, azul lleno para la acción principal y rojo solo para eliminar registros.
 - **Encabezado:** comparte el azul marino del menú lateral, sin línea divisoria. El botón que abre y cierra el menú muestra solo el icono, a la izquierda del logo, y conserva su nombre accesible.
 - **Tablas:** sin franjas ni pie duplicado, acciones en una línea y cifras a la derecha. Entre 43 y 72 rem la tabla de alumnos se compacta y, si no cabe, se desplaza dentro de su marco.
-- **Filtros:** las listas largas tienen 240 px de alto y desplazamiento propio. Sedes, Carreras y Fecha vuelven a desplegarse: `.hidden` con `!important` anulaba a `ToggleFiltro`.
+- **Filtros:** desde 43 rem usan todo el ancho, con búsqueda, filtros adicionales y botones en una fila y las cuatro listas en columnas. En móvil siguen apilados. Las listas largas tienen 240 px de alto y desplazamiento propio. Sedes, Carreras y Fecha vuelven a desplegarse: `.hidden` con `!important` anulaba a `ToggleFiltro`.
 - **Alcance de selectores:** la vista docente también usa el id `docentes`. Las reglas del panel deben empezar con `#docentes.at-admin`, nunca con `#docentes`.
 
 Las capturas de la tabla anterior son anteriores a este ajuste.
@@ -43,7 +45,7 @@ Las capturas de la tabla anterior son anteriores a este ajuste.
 - Los controles heredados con forma de `div` reciben `role="button"`, `tabindex` y nombre accesible. Enter y Espacio los activan.
 - La confirmación intercepta los `onclick` de `DeleteUsuario`, `DeleteDocente`, `DeleteUniversidad`, `DeleteSede`, `DeleteCarrera`, `DeleteVacuna` y `RemoveVaccine`. Al confirmar, se ejecuta el mismo manejador original. La aplicación no tenía confirmaciones nativas, así que no hay doble diálogo.
 - No se agregan dependencias. Se usan CSS Grid y Flexbox con `<dialog>` nativo.
-- "Nuevo Docente" se movió de la barra general a la sección Docentes. El atajo de la barra lateral sigue disponible.
+- "Nuevo Docente" se movió de la barra general a la sección Docentes.
 
 ## Archivos de esta fase
 

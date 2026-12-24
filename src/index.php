@@ -10,7 +10,7 @@ include_once(constant('File_Meta'));
 require_once(constant('File_Styles'));
 echo '<link rel="stylesheet" href="gate/css/alto-tabancura.css?v=11">'
     .'<link rel="stylesheet" href="gate/css/alto-tabancura-docente.css?v=8">'
-    .'<link rel="stylesheet" href="gate/css/alto-tabancura-admin.css?v=8">';
+    .'<link rel="stylesheet" href="gate/css/alto-tabancura-admin.css?v=10">';
 require_once(constant('File_Snitch'));
 echo '</head>'
     .'<body onload="$.LoadCore();">';
@@ -30,6 +30,6 @@ echo '<header></header>'
 require_once(constant('File_Scripts'));
 echo '<script src="gate/js/alto-tabancura.js?v=4"></script>'
     .'<script src="gate/js/alto-tabancura-docente.js?v=2"></script>'
-    .'<script src="gate/js/alto-tabancura-admin.js?v=3"></script>';
+    .'<script src="gate/js/alto-tabancura-admin.js?v=4"></script>';
 echo '</body>'
     .'</html>';

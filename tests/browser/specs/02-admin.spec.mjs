@@ -2,37 +2,41 @@ import { test, expect, accounts, login, prepareAccounts, ajaxIdle, search } from
 
 test.beforeAll(() => prepareAccounts());
 
-test('B-02 los atajos de administración no recargan el panel', async ({ page, watch }) => {
+const section = (page, name) => page.getByRole('navigation', { name: 'Secciones de administración' }).getByRole('button', { name, exact: true });
+
+test('B-02 cada sección muestra solo su panel sin recargar la administración', async ({ page, watch }) => {
   await login(page, accounts.admin);
   const before = watch.count('LoadAdmin');
-  for (const seccion of ['universidad', 'sede', 'carrera', 'vacuna']) {
-    await page.evaluate(s => $.SidebarFocus(s), seccion);
+  for (const [name, id] of [['Docentes', 'docentesrow'], ['Universidades', 'universidadesrow'], ['Sedes', 'sedesrow'], ['Carreras', 'carrerasrow'], ['Vacunas', 'vacunasrow']]) {
+    await section(page, name).click();
+    await expect(page.locator('#at-admin-title')).toHaveText(name);
+    await expect(page.locator('.admincol:visible')).toHaveCount(1);
+    await expect(page.locator('#' + id)).toBeVisible();
   }
   await ajaxIdle(page);
   expect(watch.count('LoadAdmin')).toBe(before);
-  await expect(page.locator('#vacunasrow')).toHaveClass(/active/);
 });
 
-test('B-02 "Modificar un Docente" resalta la tabla y no abre el alta', async ({ page, watch }) => {
+test('B-02 Docentes muestra la tabla y solo "Nuevo Docente" abre el alta', async ({ page, watch }) => {
   await login(page, accounts.admin);
-  await page.locator('#adminbutton').click();
-  await page.getByText('Modificar un Docente', { exact: true }).click();
+  await section(page, 'Docentes').click();
   await ajaxIdle(page);
-  await expect(page.locator('#docentesrow')).toHaveClass(/active/);
-  await expect(page.locator('#docenteform')).not.toHaveClass(/open/);
+  await expect(page.locator('#docentetable')).toBeVisible();
   expect(watch.count('LoadDocenteForm')).toBe(0);
-  await page.getByText('Agregar un Docente', { exact: true }).click();
+  await page.getByRole('button', { name: 'Nuevo Docente', exact: true }).click();
   await expect(page.locator('#docenteform')).toHaveClass(/open/);
 });
 
-test('B-02 "Modificar un Docente" desde resultados carga el panel sin abrir el alta', async ({ page, watch }) => {
+test('B-02 una sección elegida desde resultados carga el panel sin abrir el alta', async ({ page, watch }) => {
   await login(page, accounts.admin);
   await search(page, '99999991');
-  await page.locator('#adminbutton').click();
-  await page.getByText('Modificar un Docente', { exact: true }).click();
-  await expect(page.locator('#docentesrow')).toHaveClass(/active/);
+  await section(page, 'Vacunas').click();
+  await expect(page.locator('#vacunastable')).toBeVisible();
   await ajaxIdle(page);
-  expect(watch.count('LoadDocenteForm')).toBe(0);
+  await expect(page.locator('#at-admin-title')).toHaveText('Vacunas');
+  expect(watch.count('LoadVacunaForm')).toBe(0);
+  await section(page, 'Alumnos').click();
+  await expect(page.locator('#alumno')).toHaveValue('99999991');
 });
 
 test('B-03 "Eliminar filtros" del administrador vuelve a buscar', async ({ page, watch }) => {

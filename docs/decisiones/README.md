@@ -15,7 +15,8 @@
 | D-12 | Usar altotabancura-app-valk como nombre del repositorio y de su carpeta local | 2026-11-30 | vigente |
 | D-13 | Usar la identidad institucional y CSS encapsulado para modernizar Valk por perfil | 2026-12-08 | vigente |
 | D-14 | Aplicar filtros docentes al buscar y mantener la selección en la página actual | 2026-12-08 | vigente |
-| D-15 | Organizar la administración en Alumnos, Docentes y Catálogos | 2026-12-08 | vigente |
+| D-15 | Organizar la administración en Alumnos, Docentes y Catálogos | 2026-12-08 | reemplazada en su navegación por D-16 |
+| D-16 | Usar un menú administrativo de un nivel, sin atajos repetidos | 2026-12-24 | vigente |
 
 ## D-01: Adoptar PHP 8.5 como runtime soportado
 
@@ -323,3 +324,11 @@ Para el cierre visual quedaron pendientes el uso del espacio y la escala tipogr�
 La Fase 3 separa la navegación administrativa en tres áreas usando los contratos de Valk existentes. Los formularios mantienen sus operaciones y el mismo momento de persistencia. Las eliminaciones iniciadas desde la interfaz requieren confirmación. Las correcciones funcionales quedan fuera de este rediseño.
 
 Para el cierre docente queda compactar la barra móvil, especialmente con cero selecciones, y hacer visible la descarga individual usando exclusivamente el recorrido y permisos existentes. Falta una emisión real en formato tabla con al menos seis alumnos ficticios. La simulación del umbral solo acredita la presentación. El cierre visual de alumno, la prueba con lector de pantalla y la entrega WOFF2 en IIS siguen pendientes. La Fase 4 queda sujeta a la revisión de Administración.
+
+## D-16 · Usar un menú administrativo de un nivel, sin atajos repetidos
+
+**Fecha** 2026-12-24 · **Decidió** Álvaro Vargas · **Estado** vigente.
+
+«Atajos administrativos» escondía trece opciones que repetían los botones «Nuevo», los «Editar» de cada fila y las secciones existentes. Se reemplaza por seis entradas directas: Alumnos, Docentes, Universidades, Sedes, Carreras y Vacunas. Cada una muestra solo su panel. En móvil el menú se ve como una fila de iconos.
+
+No se retira ninguna operación ni cambian SQL, permisos o acciones Valk. Agregar un registro sigue tomando dos clics. El resto de D-15 (confirmación al eliminar y alcance de la fase) se mantiene.

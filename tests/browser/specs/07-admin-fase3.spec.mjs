@@ -16,9 +16,9 @@ test('Administrador navega con teclado y edita fichas sin cambiar su selección 
   await expect(heading(page)).toHaveText('Docentes');
   await expect(page.locator('#docentetable')).toBeVisible();
   await page.keyboard.press('Tab');
-  await expect(section(page, 'Catálogos')).toBeFocused();
+  await expect(section(page, 'Universidades')).toBeFocused();
   await page.keyboard.press('Space');
-  await expect(heading(page)).toHaveText('Catálogos');
+  await expect(heading(page)).toHaveText('Universidades');
   await expect(page.locator('#universidadtable')).toBeVisible();
   await alumnos.click();
   await search(page, '99999991');
@@ -40,7 +40,7 @@ test('Catálogo crea, edita y elimina una universidad ficticia con confirmación
   const name = 'QA Fase3 ' + Date.now();
   let currentName = name;
   await login(page, accounts.admin);
-  await section(page, 'Catálogos').click();
+  await section(page, 'Universidades').click();
   const panel = page.locator('#universidadesrow');
   const filter = panel.locator('#universidadtable_filter input');
   const row = () => panel.locator('#universidadtable tbody tr').filter({ hasText: currentName });
@@ -106,7 +106,7 @@ test('Administrador agrega una dosis al fixture por el flujo existente y la reti
   expect(watch.count('DetachVaccine')).toBe(1);
 });
 
-test('Administrador renderiza las tres secciones con datos ficticios en móvil y escritorio', async ({ page }) => {
+test('Administrador renderiza todas las secciones con datos ficticios en móvil y escritorio', async ({ page }) => {
   const evidence = process.env.VALK_ADMIN_EVIDENCE;
   await login(page, accounts.admin);
   const capture = async name => {
@@ -134,14 +134,11 @@ test('Administrador renderiza las tres secciones con datos ficticios en móvil y
   await ajaxIdle(page);
   await capture('admin-docentes');
   await page.locator('#docenteform').getByRole('button', { name: 'Cancelar', exact: true }).click();
-  await section(page, 'Catálogos').click();
-  for (const id of ['universidadtable', 'carrerastable', 'sedetable', 'vacunastable']) {
-    const filter = page.locator('#' + id + '_filter input');
-    if (await filter.count()) await filter.fill('VALK QA');
+  for (const [name, id] of [['Universidades', 'universidadtable'], ['Sedes', 'sedetable'], ['Carreras', 'carrerastable'], ['Vacunas', 'vacunastable']]) {
+    await section(page, name).click();
+    await page.locator('#' + id + '_filter input').fill('VALK QA');
+    await capture('admin-' + name.toLowerCase());
   }
-  const tableFilters = page.locator('#admingrid .dataTables_filter input:visible');
-  for (const filter of await tableFilters.all()) await filter.fill('VALK QA');
-  await capture('admin-catalogos');
 });
 
 test('El menú administrativo cede su espacio al contenido en escritorio y móvil', async ({ page }) => {
@@ -166,9 +163,13 @@ test('El menú administrativo cede su espacio al contenido en escritorio y móvi
   await expect(menu).toBeHidden();
   await toggle.click();
   await expect(menu).toBeVisible();
-  await section(page, 'Catálogos').click();
-  await expect(menu).toBeHidden();
-  await expect(heading(page)).toHaveText('Catálogos');
+  for (const button of await menu.getByRole('button').all()) {
+    const box = await button.boundingBox();
+    expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
+  }
+  await section(page, 'Universidades').click();
+  await expect(menu).toBeVisible();
+  await expect(heading(page)).toHaveText('Universidades');
   await expect(page.locator('#universidadtable')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
 });
