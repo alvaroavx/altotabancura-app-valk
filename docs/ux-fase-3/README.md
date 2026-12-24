@@ -22,6 +22,19 @@ Toda eliminación iniciada desde la interfaz abre un diálogo de confirmación. 
 
 Las capturas se generan con `VALK_ADMIN_EVIDENCE=<carpeta> npx playwright test specs/07-admin-fase3.spec.mjs -g renderiza` y usan solo fixtures ficticios.
 
+## Ajuste visual de diciembre de 2026
+
+Se reescribió `alto-tabancura-admin.css` para dar al panel un aspecto administrativo y compacto. Solo cambia la presentación.
+
+- **Densidad:** controles de 36 px y filas de 40 px en escritorio. En táctil o hasta 43 rem, controles de 44 px y campos con texto de 16 px.
+- **Texto:** 14 px en peso 400 para datos y campos, 500 en etiquetas y botones, 600 solo en títulos y encabezados.
+- **Color:** menú azul marino, datos en gris oscuro, azul lleno para la acción principal y rojo solo para eliminar registros.
+- **Tablas:** sin franjas ni pie duplicado, acciones en una línea y cifras a la derecha. Entre 43 y 72 rem la tabla de alumnos se compacta y, si no cabe, se desplaza dentro de su marco.
+- **Filtros:** las listas largas tienen 240 px de alto y desplazamiento propio. Sedes, Carreras y Fecha vuelven a desplegarse: `.hidden` con `!important` anulaba a `ToggleFiltro`.
+- **Alcance de selectores:** la vista docente también usa el id `docentes`. Las reglas del panel deben empezar con `#docentes.at-admin`, nunca con `#docentes`.
+
+Las capturas de la tabla anterior son anteriores a este ajuste.
+
 ## Contratos y alcance
 
 - No cambian SQL, persistencia, autenticación, permisos, reglas de negocio ni la generación o descarga de certificados.
@@ -67,10 +80,6 @@ Laboratorio en `http://127.0.0.1:18081/` con el árbol de trabajo de las fases 1
 
 De esta fase:
 
-- "Nuevo Alumno" conserva el estilo anterior (azul claro con icono).
-- "Eliminar filtros" de la barra lateral se ve como acción destructiva (rojo lleno), aunque no borra datos.
-- En móvil, los encabezados de tabla se repiten arriba de las fichas aunque cada ficha ya rotula sus datos.
-- El RUT puede partirse en el guion en columnas angostas.
 - Falta la revisión con lector de pantalla.
 
 Registrados en la revisión de la Fase 2 (D-15):

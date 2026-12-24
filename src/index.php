@@ -10,7 +10,7 @@ include_once(constant('File_Meta'));
 require_once(constant('File_Styles'));
 echo '<link rel="stylesheet" href="gate/css/alto-tabancura.css?v=11">'
     .'<link rel="stylesheet" href="gate/css/alto-tabancura-docente.css?v=8">'
-    .'<link rel="stylesheet" href="gate/css/alto-tabancura-admin.css?v=6">';
+    .'<link rel="stylesheet" href="gate/css/alto-tabancura-admin.css?v=7">';
 require_once(constant('File_Snitch'));
 echo '</head>'
     .'<body onload="$.LoadCore();">';
