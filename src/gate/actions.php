@@ -40,6 +40,7 @@ return [
     'VistaAlumno' => $defineAction('VistaAlumno', 'authenticated', [], false, ['alumno']),
     'VistaDocente' => $defineAction('VistaDocente', 'authenticated', [], false, ['docente']),
     'LoadTopbar' => $defineAction('LoadTopbar', 'authenticated', [], false, ['docente', 'admin']),
+    'SedeGuiaDocente' => $defineAction('SedeGuiaDocente', 'authenticated', [], false, ['docente']),
     'LoadSidebar' => $defineAction('LoadSidebar', 'authenticated', [], false, ['docente', 'admin']),
     'LoadFilterData' => $defineAction('LoadFilterData', 'authenticated', [], false, ['docente', 'admin']),
     'LoadResultados' => $defineAction('LoadResultados', 'authenticated', ['busqueda', 'filtros'], false, ['docente', 'admin']),

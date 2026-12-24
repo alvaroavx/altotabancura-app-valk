@@ -115,8 +115,53 @@
             $.AltoTabancuraDescargarSeleccion(this, true);
         });
 
+        const guide = view.find("#at-teacher-guide")[0];
+        const guideStatus = guide.querySelector("[data-guide-status]");
+        const guideSearch = guide.querySelector("[data-guide-search]");
+        const contact = guide.querySelector("[data-guide-contact]");
+        let suggestion;
+        let loadingSuggestion = false;
+        function loadSuggestion() {
+            if (loadingSuggestion) return;
+            loadingSuggestion = true;
+            guideSearch.hidden = contact.hidden = true;
+            suggestion = null;
+            guideStatus.textContent = "Consultando los alumnos de tu universidad…";
+            request("SedeGuiaDocente").done(function (data) {
+                if (data.sede === null) {
+                    guideStatus.textContent = "Tu universidad aún no tiene alumnos disponibles. Si esperabas verlos, escribe a vacu.altotabancura@gmail.com.";
+                    contact.hidden = false;
+                    return;
+                }
+                const select = view.find("select[name=sede]")[0];
+                const option = Array.from(select.options).find(o => o.value === String(data.sede));
+                if (!option) { showRetry(); return; }
+                suggestion = option.value;
+                guideStatus.textContent = "Puedes empezar por una sede que tiene alumnos registrados.";
+                guideSearch.textContent = "Buscar alumnos de " + option.text;
+                guideSearch.hidden = false;
+            }).fail(showRetry).always(function () { loadingSuggestion = false; });
+        }
+        function showRetry() {
+            guideStatus.textContent = "No se pudo consultar la sede.";
+            guideSearch.textContent = "Volver a intentar";
+            guideSearch.hidden = false;
+        }
+        guide.addEventListener("at:dialog-open", loadSuggestion);
+        guideSearch.addEventListener("click", function () {
+            if (!suggestion) { loadSuggestion(); return; }
+            if (busy) { guideStatus.textContent = "Espera a que termine la búsqueda en curso."; return; }
+            const form = view.find(".at-teacher-filter")[0];
+            form.reset();
+            form.elements.sede.value = suggestion;
+            form.querySelector("details").open = true;
+            guide.close();
+            form.requestSubmit();
+        });
+
         request("LoadSidebar").done(function (html) {
             view.find("#sidebar").html(html);
+            view.find("[data-at-dialog-open]").prop("disabled", false);
         }).fail(function () {
             status.text("No se pudieron cargar los filtros. Vuelve a abrir el portal docente.");
         });

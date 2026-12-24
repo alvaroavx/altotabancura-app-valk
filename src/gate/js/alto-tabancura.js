@@ -79,3 +79,35 @@
         }, "No fue posible preparar la descarga. Intenta nuevamente.");
     };
 })(jQuery);
+
+// Un disparador data-at-dialog-open identifica el <dialog> por su id.
+// El consumidor puede preparar su contenido al recibir at:dialog-open.
+document.addEventListener('click', function (event) {
+    const trigger = event.target.closest('[data-at-dialog-open]');
+    if (trigger) {
+        const dialog = document.getElementById(trigger.dataset.atDialogOpen);
+        if (dialog instanceof HTMLDialogElement && !dialog.open) {
+            dialog.showModal();
+            dialog.dispatchEvent(new Event('at:dialog-open'));
+        }
+        return;
+    }
+    const dialog = event.target.closest('dialog.at-dialog');
+    if (!dialog) return;
+    if (event.target.closest('[data-at-dialog-close]')) {
+        dialog.close();
+    } else if (event.target === dialog) {
+        const r = dialog.getBoundingClientRect();
+        if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) dialog.close();
+    }
+});
+
+(function () {
+    const button = document.getElementById('at-back-to-top');
+    function updateVisibility() {
+        button.hidden = window.scrollY <= 0;
+    }
+    window.addEventListener('scroll', updateVisibility, { passive: true });
+    window.addEventListener('pageshow', updateVisibility);
+    updateVisibility();
+})();

@@ -99,19 +99,50 @@ function VistaAlumno($data) {
         echo '</tbody></table>';
     }
     echo '</div></section></div>'
-        .'<p class="at-support">¿Necesitas ayuda? <a href="mailto:vacu.altotabancura@gmail.com">vacu.altotabancura@gmail.com</a></p>'
+        .PieAyudaPortal()
         .'</main>'
         .'<script>document.getElementById("at-certificate-title").focus({preventScroll: true});</script>';
+}
+
+function PieAyudaPortal() {
+    return '<p class="at-support">¿Necesitas ayuda? <a href="mailto:vacu.altotabancura@gmail.com">vacu.altotabancura@gmail.com</a></p>';
 }
 
 function VistaDocente($data) {
     FiltrarSesion();
     echo '<main id="docentes" class="at-teacher" aria-labelledby="at-teacher-title">'
-        .'<h1 id="at-teacher-title">Alumnos</h1>'
+        .'<h1 id="at-teacher-title">Te damos la bienvenida al portal docente</h1>'
+        .'<div class="at-teacher-welcome"><p class="at-teacher-intro">Aquí puedes consultar los registros de vacunación de los alumnos de tu universidad y descargar sus certificados.</p>'
+        .'<button type="button" class="at-teacher-secondary" data-at-dialog-open="at-teacher-guide" aria-haspopup="dialog" disabled>¿Cómo busco y descargo certificados?</button></div>'
+        .'<dialog id="at-teacher-guide" class="at-dialog" aria-labelledby="at-teacher-guide-title">'
+            .'<button type="button" class="at-dialog-close" data-at-dialog-close aria-label="Cerrar ayuda" autofocus>×</button>'
+            .'<h2 id="at-teacher-guide-title">¿Cómo busco y descargo certificados?</h2>'
+            .'<ol><li>Busca por nombre, apellido o RUT, o aplica un filtro de sede, carrera o fecha.</li>'
+            .'<li>Selecciona un alumno para descargar su certificado o varios para obtener un PDF consolidado.</li>'
+            .'<li>Con seis o más alumnos seleccionados puedes elegir <strong>Formato tabla</strong>.</li></ol>'
+            .'<p role="status" data-guide-status></p><div class="at-dialog-actions">'
+            .'<button type="button" class="at-teacher-primary" data-guide-search hidden></button>'
+            .'<a class="at-teacher-primary" href="mailto:vacu.altotabancura@gmail.com" data-guide-contact hidden>Contactar a Alto Tabancura</a></div>'
+        .'</dialog>'
         .'<div id="sidebar"></div>'
         .'<p id="at-teacher-status" role="status" tabindex="-1"></p>'
-        .'<div id="resultsrow"><div class="inicio"><span>Seleccione un filtro para comenzar</span></div></div>'
+        .'<div id="resultsrow"><div class="inicio"><span>Los resultados aparecerán aquí cuando pulses Buscar.</span></div></div>'
+        .PieAyudaPortal()
         .'</main><script>$.AltoTabancuraDocente();</script>';
+}
+
+/** Sugerencia para la guía: solo una sede con alumnos visibles al docente actual. */
+function SedeGuiaDocente($data) {
+    $universidad = (int) Sesion('universidad');
+    if ($universidad < 1) {
+        throw new RuntimeException('No se pudo identificar la universidad.');
+    }
+    $filas = (new Usuario())->GetPaginado('', $universidad, 0, 0, '', '', 1, 2, 1);
+    if (!is_array($filas)) {
+        throw new RuntimeException('No se pudo consultar la sede.');
+    }
+    header('Content-Type: application/json; charset=UTF-8');
+    echo json_encode(['sede' => $filas ? (int) $filas[0]['IdSede'] : null]);
 }
 
 function LoadTopbar($data) {

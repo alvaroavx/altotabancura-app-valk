@@ -2,7 +2,7 @@
     width: min(calc(100% - 2rem), 76rem);
     height: auto;
     margin: 0 auto;
-    padding-block: clamp(1.25rem, 4vw, 3rem);
+    padding-block: clamp(1rem, 2vw, 1.5rem) clamp(1.25rem, 4vw, 3rem);
 }
 .at-admin h1,.at-admin h2 {
     font-family: "Alto Tabancura Inter", system-ui, sans-serif;

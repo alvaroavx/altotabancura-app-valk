@@ -20,10 +20,10 @@ body:has(.at-teacher) #midblock { height: auto; overflow: visible; }
     width: min(calc(100% - 2rem), 70rem);
     height: auto;
     margin: 0 auto;
-    padding-block: clamp(1.25rem, 4vw, 3rem);
+    padding-block: clamp(1rem, 2vw, 1.5rem) clamp(1.25rem, 4vw, 3rem);
 }
 .at-teacher h1 {
-    font: 700 clamp(1.75rem, 4vw, 2.65rem)/1.15 "Alto Tabancura Inter", system-ui, sans-serif;
+    font: 700 clamp(1.75rem, 3vw, 2rem)/1.15 "Alto Tabancura Inter", system-ui, sans-serif;
     margin: 0 0 .9rem;
     letter-spacing: -.03em;
 }
@@ -86,7 +86,7 @@ body:has(.at-teacher) #midblock { height: auto; overflow: visible; }
     border: 1px solid var(--at-control);
     border-radius: 8px;
 }
-.at-teacher button,.at-teacher #certificado_button,.at-teacher #certificado_masivo_button {
+.at-teacher button,.at-teacher a:is(.at-teacher-primary,.at-teacher-secondary),.at-teacher #certificado_button,.at-teacher #certificado_masivo_button {
     min-height: 44px;
     padding: .45rem .85rem;
     border: 1px solid var(--at-control);
@@ -96,10 +96,17 @@ body:has(.at-teacher) #midblock { height: auto; overflow: visible; }
     font: 600 1rem/1.25 "Alto Tabancura Heebo",system-ui,sans-serif;
     cursor: pointer;
 }
-.at-teacher button.at-teacher-primary,.at-teacher #certificado_button {
+.at-teacher :is(button,a).at-teacher-primary,.at-teacher #certificado_button {
+    text-decoration: none;
     border-color: var(--at-action);
     background: var(--at-action);
     color: white;
+}
+.at-teacher :is(button,a).at-teacher-secondary {
+    background: var(--at-wash);
+    color: var(--at-action);
+    border-color: var(--at-line);
+    text-decoration: none;
 }
 .at-teacher button[aria-disabled=true],.at-teacher button:disabled { opacity: .65; cursor: default; }
 .at-teacher :focus-visible { outline: 3px solid var(--at-action); outline-offset: 3px; }
@@ -159,3 +166,16 @@ body:has(.at-teacher) { margin: 0; }
 .at-teacher #paginacion { padding: 0; }
 .at-teacher #paginacion .info { min-width: 0; }
 .at-teacher .at-teacher-filter-grid input,.at-teacher .at-teacher-filter-grid select { width: 100%; }
+
+.at-teacher-welcome { display: grid; gap: .5rem 1.5rem; align-items: center; margin-bottom: 1rem; }
+@media (min-width: 52rem) {
+    .at-teacher-welcome { grid-template-columns: minmax(0, 1fr) auto; }
+}
+.at-teacher #contenido_filtros > label[for="alumno"] { font-size: 1.125rem; font-weight: 600; }
+.at-teacher .at-teacher-intro { margin: 0; max-width: 66ch; text-align: start; }
+.at-teacher [data-at-dialog-open] { justify-self: start; margin: 0; }
+.at-teacher .at-dialog-actions a { align-content: center; }
+@media (max-width: 42rem) {
+    .at-teacher-welcome { font-size: .75rem; }
+    .at-teacher-welcome :is(.at-teacher-intro, [data-at-dialog-open]) { font-size: inherit; }
+}

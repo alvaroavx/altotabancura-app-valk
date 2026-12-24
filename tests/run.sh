@@ -283,7 +283,7 @@ post_action "$teacher_cookie" "$teacher_login" Autentificar \
     usuario docente.prueba@local.test pass "$teacher_password" redsocial 1
 assert_contains "$teacher_login" '$.LoadMidBlock(2)' "docente inicia sesión"
 post_action "$teacher_cookie" "$teacher_dashboard" LoadMidBlock init 2
-assert_contains "$teacher_dashboard" "Seleccione un filtro para comenzar" "docente carga su vista de consulta"
+assert_contains "$teacher_dashboard" 'id="at-teacher-title"' "docente carga su vista de consulta"
 post_action "$teacher_cookie" "$teacher_results" LoadResultadosPaginado \
     busqueda "" iduniversidad "" idsede "" idcarrera "" \
     fechavacunadesde "" fechavacunahasta "" numeropagina 1 tamanopagina 10 orderby 1

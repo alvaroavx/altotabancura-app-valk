@@ -68,7 +68,7 @@ test('B-03 "Eliminar filtros" del docente espera a Buscar', async ({ page, watch
   await login(page, accounts.teacher);
   await search(page, '99999991');
   const before = watch.count('LoadResultadosPaginado');
-  await page.locator('.at-teacher summary').click();
+  await page.locator('#contenido_filtros summary').click();
   await page.getByRole('button', { name: 'Eliminar filtros' }).click();
   await ajaxIdle(page);
   await expect(page.locator('#alumno')).toHaveValue('');

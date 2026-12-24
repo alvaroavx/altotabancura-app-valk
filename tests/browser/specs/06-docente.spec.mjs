@@ -3,7 +3,7 @@ import { test, expect, accounts, login, ajaxIdle, search, valkAction } from './h
 test('docente aplica filtros una vez, selecciona su página y respeta el alcance de su universidad', async ({ page, watch }) => {
   await login(page, accounts.teacher);
   const panel = page.locator('.at-teacher');
-  await panel.locator('summary').click();
+  await panel.locator('#contenido_filtros summary').click();
   await panel.locator('[name=fechavacunadesde]').fill('2000-01-01');
   await panel.locator('#alumno').fill('99999991');
   expect(watch.count('LoadResultadosPaginado')).toBe(0);

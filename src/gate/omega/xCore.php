@@ -119,7 +119,7 @@ function LoadFooter($data){
         case 1:
         default:
         echo ''
-            . '<div id="footer">Implementado por <a href="https://www.avx.cl" target="blank">AVX</a></div>'
+            . '<div id="footer">Implementado por <a href="https://www.avx.cl/?utm_source=alto_tabancura&amp;utm_medium=referral&amp;utm_campaign=portal_vacunacion&amp;utm_content=footer" target="_blank" rel="noopener" referrerpolicy="strict-origin">AVX</a></div>'
             . '';
             break;
     }
