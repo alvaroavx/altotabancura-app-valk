@@ -305,23 +305,6 @@ input.input_login::placeholder{
 #rightcol {}
 #rightcol.pinned {}
 
-/* Pantalle de Cargando */
-.cargando {
-    position: absolute;
-    left: 290px;
-    top: 0px;
-    height: calc(100% - 60px);
-    width: calc(100% - 290px);
-    opacity: 0.3;
-    background: url(../../res/cargando.gif) center center no-repeat #6c757d;
-    background-size: 200px;
-    z-index: 1;
-    display: none;
-}
-.cargando.up {
-    display: block;
-}
-
 /* Iconos */
 .icon {
     width: fit-content;

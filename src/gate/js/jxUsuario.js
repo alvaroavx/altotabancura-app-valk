@@ -98,7 +98,6 @@ $.ToggleFiltro = function(elem) {
  * @constructor
  */
 $.LoadResultados = function(){
-    $(".cargando").addClass("up");
     $.FootPrint("resultados");
     var filtros = [];
     $(".opcion_filtro.selected").each(function(){
@@ -140,7 +139,6 @@ $.LoadResultados = function(){
                 }
             });
             $.LoadTopbar();
-            $(".cargando").removeClass("up");
         },
         complete: function(){}
     });
@@ -165,7 +163,6 @@ $.IrPagina = function(input){
  * @constructor
  */
 $.LoadResultadosPaginado = function(){
-    $(".cargando").addClass("up");
     $.FootPrint("resultados2");
 
     // Una búsqueda distinta empieza en la primera página: la actual puede no existir en ella.
@@ -213,7 +210,6 @@ $.LoadResultadosPaginado = function(){
                 }
             });
             $.LoadTopbar();
-            $(".cargando").removeClass("up");
         },
         complete: function(){
             $.LoadPaginacion();

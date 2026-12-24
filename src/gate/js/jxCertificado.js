@@ -7,7 +7,6 @@
  * @constructor
  */
 $.GenerarMultiplesCertificados = function() {
-    $(".cargando").addClass("up");
     var usuarios = [];
     var counter = 0;
     $.each($("input[name='usuario']:checked"), function(){
@@ -16,7 +15,6 @@ $.GenerarMultiplesCertificados = function() {
     });
     if(usuarios.length === 1) {
         $.GenerarCertificado(usuarios[0]);
-        $(".cargando").removeClass("up");
     }
     else if(usuarios.length > 1) {
         $.ajax({
@@ -42,14 +40,8 @@ $.GenerarMultiplesCertificados = function() {
 
                     (window.URL || window.webkitURL).revokeObjectURL(save.href);
                 }
-            },
-            complete: function () {
-                $(".cargando").removeClass("up");
             }
         });
-    }
-    else {
-        $(".cargando").removeClass("up");
     }
 };
 
@@ -89,7 +81,6 @@ $.GenerarCertificado = function (idUsuario) {
  * @constructor
  */
 $.GenerarCertificadoTabla = function() {
-    $(".cargando").addClass("up");
     var usuarios = [];
     var counter = 0;
     $.each($("input[name='usuario']:checked"), function(){
@@ -119,9 +110,6 @@ $.GenerarCertificadoTabla = function() {
 
                 (window.URL || window.webkitURL).revokeObjectURL(save.href);
             }
-        },
-        complete: function () {
-            $(".cargando").removeClass("up");
         }
     });
 };

@@ -1,6 +1,55 @@
 (function ($) {
     "use strict";
 
+    /** Nombre de la acción Valk de una petición, o "" si no lo es. */
+    $.AltoTabancuraAccion = function (settings) {
+        if (typeof settings.data !== "string") return "";
+        const value = new URLSearchParams(settings.data).get("rawdata");
+        if (!value) return "";
+        try {
+            return /<njong>valk<alvax>([^<]+)/.exec(decodeURIComponent($.base64.decode(value)))?.[1] || "";
+        } catch (error) {
+            return "";
+        }
+    };
+
+    // Mientras haya peticiones en curso la pantalla completa queda bloqueada:
+    // ni el menú ni el teclado pueden iniciar otra.
+    const loading = document.getElementById("at-loading");
+    const pending = new Set();
+    function updateLoading() {
+        const up = pending.size > 0;
+        if (up === loading.classList.contains("up")) return;
+        loading.classList.toggle("up", up);
+        // La capa superior del navegador la deja también sobre los diálogos abiertos.
+        if (up) loading.showPopover?.();
+        else loading.hidePopover?.();
+    }
+    $(document).on("ajaxSend.atLoading", function (event, xhr, settings) {
+        if ($.AltoTabancuraAccion(settings) === "HeartBeat") return;
+        pending.add(xhr);
+        updateLoading();
+    }).on("ajaxComplete.atLoading", function (event, xhr) {
+        pending.delete(xhr);
+        updateLoading();
+    });
+    // Si falla el código que procesa una respuesta, jQuery no avisa que terminó.
+    window.addEventListener("error", function () {
+        pending.forEach(xhr => { if (xhr.readyState === 4) pending.delete(xhr); });
+        updateLoading();
+    });
+    // Un diálogo abierto deja inerte la capa y el teclado no pasa por ella: se detienen aquí.
+    ["pointerdown", "mousedown", "click", "dblclick", "keydown", "keypress", "keyup"].forEach(function (type) {
+        window.addEventListener(type, function (event) {
+            if (!pending.size || !event.isTrusted) return;
+            // Se conservan los atajos del navegador, como recargar.
+            if (event.key && (/^F\d+$/.test(event.key) ||
+                ((event.ctrlKey || event.metaKey || event.altKey) && !/^(Enter| )$/.test(event.key)))) return;
+            event.preventDefault();
+            event.stopImmediatePropagation();
+        }, true);
+    });
+
     // Observe the request sent synchronously by the existing Valk action.
     // Its payload, callbacks and download behavior remain owned by Valk.
     function observeAction(button, status, pending, action, onSuccess, error) {

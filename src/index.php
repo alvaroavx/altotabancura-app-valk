@@ -8,9 +8,9 @@ echo '<!DOCTYPE html>'
     .'<meta name="valk-csrf-token" content="'.htmlspecialchars(CsrfToken(), ENT_QUOTES, 'UTF-8').'">';
 include_once(constant('File_Meta'));
 require_once(constant('File_Styles'));
-echo '<link rel="stylesheet" href="gate/css/alto-tabancura.css?v=11">'
+echo '<link rel="stylesheet" href="gate/css/alto-tabancura.css?v=12">'
     .'<link rel="stylesheet" href="gate/css/alto-tabancura-docente.css?v=8">'
-    .'<link rel="stylesheet" href="gate/css/alto-tabancura-admin.css?v=13">';
+    .'<link rel="stylesheet" href="gate/css/alto-tabancura-admin.css?v=14">';
 require_once(constant('File_Snitch'));
 echo '</head>'
     .'<body onload="$.LoadCore();">';
@@ -21,6 +21,7 @@ echo '<header></header>'
     .'<div id="blockmodal"><div id="blockview"><div id="blockclose"></div><div id="blockcontenedor"></div></div></div>'
     .'<div id="shadowmodal"></div>'
     .'<div id="loadmodal"><div id="loadview"></div></div>'
+    .'<div id="at-loading" popover="manual" aria-hidden="true"><div>Cargando…</div></div>'
     .'<div id="fondo"></div>'
     .'<div id="leftcol"></div>'
     .'<div id="rightcol"></div>'
@@ -28,8 +29,8 @@ echo '<header></header>'
     .'<button type="button" id="at-back-to-top" hidden onclick="window.scrollTo(0, 0)">Volver arriba</button>'
     .'<footer></footer>';
 require_once(constant('File_Scripts'));
-echo '<script src="gate/js/alto-tabancura.js?v=4"></script>'
+echo '<script src="gate/js/alto-tabancura.js?v=5"></script>'
     .'<script src="gate/js/alto-tabancura-docente.js?v=2"></script>'
-    .'<script src="gate/js/alto-tabancura-admin.js?v=6"></script>';
+    .'<script src="gate/js/alto-tabancura-admin.js?v=7"></script>';
 echo '</body>'
     .'</html>';

@@ -27,16 +27,7 @@
         LoadCarreraForm: "#carreraform", LoadVacunaForm: "#vacunaform"
     };
 
-    function actionName(settings) {
-        if (typeof settings.data !== "string") return "";
-        const value = new URLSearchParams(settings.data).get("rawdata");
-        if (!value) return "";
-        try {
-            return /<njong>valk<alvax>([^<]+)/.exec(decodeURIComponent($.base64.decode(value)))?.[1] || "";
-        } catch (error) {
-            return "";
-        }
-    }
+    const actionName = $.AltoTabancuraAccion;
 
     let disconnect;
     $.AltoTabancuraAdmin = function () {

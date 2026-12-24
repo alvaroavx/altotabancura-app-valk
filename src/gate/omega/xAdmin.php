@@ -30,7 +30,6 @@ function VistaAdmin($data) {
             .'</div>'
             .'<p id="at-admin-status" role="status" tabindex="-1"></p>'
             .'<div id="sidebar"></div>'
-            .'<div class="cargando"></div>'
             .'<div id="resultsrow"></div></div>'
         .'</div>'
         .'<dialog id="at-admin-delete" aria-labelledby="at-admin-delete-title" aria-describedby="at-admin-delete-description">'

@@ -21,6 +21,7 @@ test('B-01 docente ingresa y ve el listado de su universidad', async ({ page, wa
   await dialog.getByRole('button', { name: 'Cerrar ayuda' }).click();
   await expect(help).toBeFocused();
   await help.click();
+  await ajaxIdle(page); // durante la consulta de la sede la pantalla está bloqueada
   await page.mouse.click(2, 2);
   await expect(dialog).toBeHidden();
   expect(watch.count('LoadResultadosPaginado')).toBe(0);

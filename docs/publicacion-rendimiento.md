@@ -20,7 +20,7 @@ En la base local ambas tardaron 1,4 s. Los scripts no modifican filas y se puede
 
 El último despliegue registrado en `backup/` es `0b8f0e2` (8 de diciembre). Si producción sigue en esa versión, subir estos archivos publica también **el rediseño de la interfaz** hecho desde entonces. Antes de subir, comparar con lo que hay en el servidor.
 
-- [ ] Integrar la rama `perf/consultas-sql` en `main`, ejecutar `php scripts/build-bundles.php` y repetir `./tests/all.sh --browser`.
+- [ ] La rama `perf/consultas-sql` ya está integrada en `main` (local, 2026-12-24). Ejecutar `php scripts/build-bundles.php` y repetir `./tests/all.sh --browser`.
 - [ ] Copia de los archivos del servidor que se van a reemplazar, en `backup/deploy-<fecha>-<commit>/`.
 - [ ] Subir los archivos, dejando `src/index.php` para el final. Regenerar la lista si `main` avanzó: `git diff --name-only 0b8f0e2 -- src`.
 
@@ -34,6 +34,7 @@ src/gate/class/cVacuna.php
 src/gate/css/alto-tabancura-admin.css
 src/gate/css/alto-tabancura-docente.css
 src/gate/css/alto-tabancura.css
+src/gate/css/sxCore.css
 src/gate/js/alto-tabancura-admin.js
 src/gate/js/alto-tabancura-docente.js
 src/gate/js/alto-tabancura.js
