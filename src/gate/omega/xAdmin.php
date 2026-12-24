@@ -5,6 +5,7 @@ function VistaAdmin($data) {
     FiltrarSesion();
 
     echo '<main id="docentes" class="at-admin" data-menu-open="true" data-admin-view="alumnos" aria-labelledby="at-admin-title">'
+        .'<button type="button" id="at-admin-menu-toggle" aria-controls="at-admin-menu" aria-expanded="true" aria-label="Ocultar menú" title="Ocultar menú"></button>'
         .'<div class="at-admin-workspace">'
         .'<aside id="at-admin-menu" class="at-admin-sidebar" aria-label="Menú administrativo">'
             .'<nav class="at-admin-nav" aria-label="Secciones de administración">'
@@ -15,7 +16,7 @@ function VistaAdmin($data) {
             .'<div id="at-admin-shortcuts"></div>'
         .'</aside>'
         .'<div class="at-admin-content">'
-            .'<div class="at-admin-heading"><button type="button" id="at-admin-menu-toggle" aria-controls="at-admin-menu" aria-expanded="true">Ocultar menú</button><h1 id="at-admin-title" tabindex="-1">Administración</h1></div>'
+            .'<div class="at-admin-heading"><h1 id="at-admin-title" tabindex="-1">Administración</h1></div>'
             .'<p id="at-admin-status" role="status" tabindex="-1"></p>'
             .'<div id="sidebar"></div>'
             .'<div class="cargando"></div>'

@@ -151,10 +151,16 @@ test('El menú administrativo cede su espacio al contenido en escritorio y móvi
   const toggle = page.locator('#at-admin-menu-toggle');
   const content = page.locator('.at-admin-content');
   await expect(menu).toBeVisible();
+  await expect(toggle).toHaveAccessibleName('Ocultar menú');
+  const logo = await page.locator('#brand').boundingBox();
+  const button = await toggle.boundingBox();
+  expect(button.x + button.width).toBeLessThanOrEqual(logo.x);
+  expect(button.y + button.height).toBeLessThanOrEqual(60);
   const initial = await content.boundingBox();
   await toggle.click();
   await expect(menu).toBeHidden();
   await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(toggle).toHaveAccessibleName('Mostrar menú');
   expect((await content.boundingBox()).width).toBeGreaterThan(initial.width);
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(menu).toBeHidden();

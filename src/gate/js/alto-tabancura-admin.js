@@ -61,7 +61,8 @@
             menu.hidden = !open;
             menu.inert = !open;
             toggle.setAttribute("aria-expanded", String(open));
-            toggle.textContent = open ? "Ocultar menú" : "Mostrar menú";
+            toggle.title = open ? "Ocultar menú" : "Mostrar menú";
+            toggle.setAttribute("aria-label", toggle.title);
         }
         const syncMenu = () => setMenuOpen(!mobile.matches);
         syncMenu();

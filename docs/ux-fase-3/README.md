@@ -29,6 +29,7 @@ Se reescribió `alto-tabancura-admin.css` para dar al panel un aspecto administr
 - **Densidad:** controles de 36 px y filas de 40 px en escritorio. En táctil o hasta 43 rem, controles de 44 px y campos con texto de 16 px.
 - **Texto:** 14 px en peso 400 para datos y campos, 500 en etiquetas y botones, 600 solo en títulos y encabezados.
 - **Color:** menú azul marino, datos en gris oscuro, azul lleno para la acción principal y rojo solo para eliminar registros.
+- **Encabezado:** comparte el azul marino del menú lateral, sin línea divisoria. El botón que abre y cierra el menú muestra solo el icono, a la izquierda del logo, y conserva su nombre accesible.
 - **Tablas:** sin franjas ni pie duplicado, acciones en una línea y cifras a la derecha. Entre 43 y 72 rem la tabla de alumnos se compacta y, si no cabe, se desplaza dentro de su marco.
 - **Filtros:** las listas largas tienen 240 px de alto y desplazamiento propio. Sedes, Carreras y Fecha vuelven a desplegarse: `.hidden` con `!important` anulaba a `ToggleFiltro`.
 - **Alcance de selectores:** la vista docente también usa el id `docentes`. Las reglas del panel deben empezar con `#docentes.at-admin`, nunca con `#docentes`.
