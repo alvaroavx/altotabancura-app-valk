@@ -1,6 +1,6 @@
 # Reporte de rendimiento · 24 de diciembre de 2026
 
-Mejora del tiempo de respuesta sin cambiar funcionalidades ni datos. Está probada en el laboratorio y **no está desplegada**.
+Mejora del tiempo de respuesta sin cambiar datos, y corrección de tres errores de la búsqueda. La base local ya tiene las migraciones 002 y 003. **Producción no está actualizada.**
 
 ## Resultado
 
@@ -44,10 +44,12 @@ Las consultas del administrador para universidades, carreras y vacunas conservan
 
 ## Cómo se comprobó
 
+La equivalencia de resultados corresponde a la migración 002; la 003 cambia la búsqueda a propósito.
+
 - **Mismos resultados.** En 24 búsquedas se comparó la lista completa del procedimiento original con la del nuevo: mismos alumnos, valores, repeticiones y total. También el orden, salvo al ordenar por fecha de nacimiento, donde solo se comparó el conjunto. Otras 35 comparaciones cubren catálogos, RUT, ingreso y la búsqueda antigua. Sin diferencias.
 - **Datos intactos.** Conteo y huella idénticos en siete tablas antes de instalar, después de instalar dos veces y después de revertir.
 - **Reversa.** `002_rendimiento_consultas_reversa.sql` recupera el esquema original.
-- **Suite de la aplicación.** Todas las suites del laboratorio aprobadas sobre la versión final, incluidas 34 pruebas en Chrome. Una es nueva y cubre la edición de sedes.
+- **Suite de la aplicación.** Todas las suites del laboratorio aprobadas, incluidas 37 pruebas en Chrome. Cuatro son nuevas: edición de sedes, páginas completas, paginador y búsqueda por varias palabras. Cuatro pruebas anteriores se ajustaron porque buscaban los botones de alta donde estaban antes del commit `30f3930`.
 
 Dos diferencias deliberadas: los empates de orden ahora se resuelven por `IdUsuario`, de modo que las páginas no varían entre cargas, y el carácter `[` se busca como texto en vez de actuar como comodín.
 
@@ -55,24 +57,23 @@ Dos diferencias deliberadas: los empates de orden ahora se resuelven por `IdUsua
 
 ## Cómo publicarlo
 
-1. Respaldar la base y guardar copia de los archivos que se reemplazan.
-2. Ejecutar `002_rendimiento_consultas.sql` como `db_owner`, en horario de poco uso: crear los índices bloquea brevemente esas tablas. En el laboratorio tardó menos de un segundo. Debe terminar con `Rendimiento 002 instalado`.
-3. Subir los archivos PHP y JS de la lista anterior. El SQL y el PHP son independientes: cada parte funciona sin la otra.
-4. Seguir [`valk-1.1/smoke-produccion.md`](valk-1.1/smoke-produccion.md) y medir "Ver alumnos" y la entrada al panel.
+Seguir [`publicacion-rendimiento.md`](publicacion-rendimiento.md): respaldo, orden, verificación y reversa.
 
-Para volver atrás: ejecutar el script de reversa y reponer los archivos.
+## Errores corregidos
 
-## Problemas encontrados que no se tocaron
+Están en `database/migrations/003_correccion_busqueda.sql` y en el paginador de la aplicación. Cambian lo que ve el usuario:
 
-Corregirlos cambia lo que ve el usuario, así que requieren decisión.
+1. **La paginación omitía alumnos.** Con páginas de 10 se veían 9 y el décimo no aparecía en ninguna. Ahora cada página trae todas sus filas.
+2. **Alumnos repetidos y resultados de más.** "juan perez" traía a quienes tenían cualquiera de las dos palabras (2.707 alumnos, algunos dos veces). Ahora exige todas y muestra a cada uno una vez: 20 alumnos. Cada palabra puede estar en el nombre, el apellido o el RUT.
+3. **Miles de botones de página.** El administrador recibía unos 10.500 botones (0,8 MB). Ahora ve la primera página, las cercanas y la última, y un campo "Ir a" para cualquier otra (menos de 1 KB).
 
-1. **La paginación omite alumnos.** Con páginas de 10 se muestran 9 y el décimo no aparece en ninguna página. Pasa con todos los tamaños: se pierde el último de cada página. Es un cambio de una línea y conviene hacerlo primero.
-2. **Alumnos repetidos.** Buscar "juan perez" trae a quienes tienen cualquiera de las dos palabras, y repite a quienes tienen ambas. Además el total los cuenta dos veces.
-3. **Miles de botones de página.** Sin filtros, el administrador recibe unos 10.500 botones, 0,8 MB. Mostrar solo las páginas cercanas aligera la pantalla.
+Además, una búsqueda nueva del administrador parte en la página 1. Antes conservaba la página anterior y podía mostrarse vacía.
+
+Se comprobó contra el procedimiento original: en 6 búsquedas el resultado coincide con la intersección de buscar cada palabra por separado, sin repetidos y con el total correcto.
 
 ## Ideas para más adelante
 
-- Buscar exigiendo todas las palabras, con el RUT exacto primero.
+- Mostrar primero la coincidencia exacta de RUT.
 - Mostrar los alumnos vistos o editados recientemente al entrar.
 - Registrar en el servidor las consultas que superen un segundo, para detectar demoras en producción.
 - Exportar a Excel el resultado filtrado.
@@ -110,7 +111,7 @@ Mediana de 3 corridas del servidor, sin contar el dibujo en pantalla. Las búsqu
 
 ## Detalle por procedimiento
 
-Mediana de 5 corridas. "Antes" y "después" se midieron en momentos distintos, con el equipo compartido; las diferencias de pocos milisegundos no son significativas.
+Medido con la migración 002; con la 003 los tiempos son similares. Mediana de 5 corridas. "Antes" y "después" se midieron en momentos distintos, con el equipo compartido; las diferencias de pocos milisegundos no son significativas.
 
 | Procedimiento y caso | Antes | Después | Mejora | Lecturas antes | Lecturas después |
 |---|---:|---:|---:|---:|---:|

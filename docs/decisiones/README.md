@@ -17,6 +17,7 @@
 | D-14 | Aplicar filtros docentes al buscar y mantener la selección en la página actual | 2026-12-08 | vigente |
 | D-15 | Organizar la administración en Alumnos, Docentes y Catálogos | 2026-12-08 | reemplazada en su navegación por D-16 |
 | D-16 | Usar un menú administrativo de un nivel, sin atajos repetidos | 2026-12-24 | vigente |
+| D-17 | Exigir todas las palabras en la búsqueda de alumnos y mostrar cada alumno una vez | 2026-12-24 | vigente |
 
 ## D-01: Adoptar PHP 8.5 como runtime soportado
 
@@ -332,3 +333,9 @@ Para el cierre docente queda compactar la barra móvil, especialmente con cero s
 «Atajos administrativos» escondía trece opciones que repetían los botones «Nuevo», los «Editar» de cada fila y las secciones existentes. Se reemplaza por seis entradas directas: Alumnos, Docentes, Universidades, Sedes, Carreras y Vacunas. Cada una muestra solo su panel. En móvil el menú se ve como una fila de iconos.
 
 No se retira ninguna operación ni cambian SQL, permisos o acciones Valk. Agregar un registro sigue tomando dos clics. El resto de D-15 (confirmación al eliminar y alcance de la fase) se mantiene.
+
+## D-17 · Búsqueda por todas las palabras
+
+**Fecha** 2026-12-24 · **Decidió** Álvaro Vargas, al pedir corregir los errores informados · **Estado** vigente.
+
+Buscar varias palabras devolvía a quienes tenían cualquiera de ellas y repetía a quienes tenían más de una. Ahora se exigen todas, cada una en nombre, apellido o RUT. También se corrige la página, que traía una fila menos. Ver `database/migrations/003_correccion_busqueda.sql`.
