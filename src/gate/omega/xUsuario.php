@@ -474,16 +474,31 @@ function LoadPaginacion($data) {
     echo "Tamaño pagina: ".$data['tamanopagina'];
     echo "Cantidad de paginas: ".;*/
 
-    echo "<div class='paginas'>";
-    //if()
-    for($i=1; $i<=$CantidadPaginas; $i++){
-        if($PaginaActual == $i)
-            echo "<div class='pagina activa' onclick='$.ActualizaFiltros(\"numeropagina\",".$i.")'>".$i."</div>";
-        else
-            echo "<div class='pagina' onclick='$.ActualizaFiltros(\"numeropagina\",".$i.")'>".$i."</div>";
-    }
+    $Pagina = max(1, (int) $PaginaActual);
+    $Ultima = (int) $CantidadPaginas;
+    // Primera, última y las cercanas a la actual; el resto se alcanza con "Ir a".
+    $Visibles = array_filter(
+        array_unique(array_merge([1], range($Pagina - 2, $Pagina + 2), [$Ultima])),
+        fn($i) => $i >= 1 && $i <= $Ultima
+    );
+    sort($Visibles);
 
-    echo "</div>";
+    echo '<nav class="paginas" aria-label="Páginas de resultados">';
+    $Anterior = 0;
+    foreach ($Visibles as $i) {
+        if ($i > $Anterior + 1) {
+            echo '<span aria-hidden="true">…</span>';
+        }
+        echo '<button type="button" class="pagina'.($i === $Pagina ? ' activa' : '').'"'
+            .($i === $Pagina ? ' aria-current="page"' : '').' aria-label="Página '.$i.'"'
+            .' onclick="$.ActualizaFiltros(\'numeropagina\','.$i.')">'.$i.'</button>';
+        $Anterior = $i;
+    }
+    if (count($Visibles) < $Ultima) {
+        echo '<label>Ir a <input type="number" class="irpagina" min="1" max="'.$Ultima.'" value="'.$Pagina.'"'
+            .' aria-label="Ir a la página, de 1 a '.$Ultima.'" onchange="$.IrPagina(this)"></label>';
+    }
+    echo '</nav>';
 
 }
 

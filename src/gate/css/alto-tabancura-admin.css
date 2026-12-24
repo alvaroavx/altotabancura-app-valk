@@ -428,6 +428,8 @@ body:has(.at-admin) .at-header #signout:hover { background: var(--at-nav-active)
 #docentes.at-admin :is(.pagina,.paginate_button):hover { background: var(--at-soft); }
 #docentes.at-admin :is(.pagina.activa,.paginate_button.current) { background: var(--at-action); color: white !important; font-weight: 500; }
 #docentes.at-admin .paginate_button.disabled { background: transparent; color: var(--at-muted) !important; cursor: default; }
+.at-admin nav.paginas { align-items: center; }
+#docentes.at-admin .irpagina { width: 6.5em; min-width: 0; margin: 0 0 0 4px; }
 
 /* ---------- Diálogo ---------- */
 .at-admin :is(#at-admin-delete,#at-admin-create) {

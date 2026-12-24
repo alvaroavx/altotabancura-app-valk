@@ -152,6 +152,14 @@ $.ActualizaFiltros = function(tipo, valor){
         $("#filtros_data div[data-tipo='numeropagina']").attr("data-valor", 1);
     $.LoadResultadosPaginado();
 };
+
+/**
+ * Va a la página escrita, dentro de las que existen
+ */
+$.IrPagina = function(input){
+    var pagina = Math.min(Math.max(parseInt(input.value, 10) || 1, 1), Number(input.max));
+    $.ActualizaFiltros('numeropagina', pagina);
+};
 /**
  * Version 2.0 de la carga de resultados
  * @constructor
@@ -159,6 +167,14 @@ $.ActualizaFiltros = function(tipo, valor){
 $.LoadResultadosPaginado = function(){
     $(".cargando").addClass("up");
     $.FootPrint("resultados2");
+
+    // Una búsqueda distinta empieza en la primera página: la actual puede no existir en ella.
+    var criterio = [$("#alumno").val().trim(),
+        $("#filtros_data div[data-tipo='fechavacunadesde']").attr("data-valor"),
+        $("#filtros_data div[data-tipo='fechavacunahasta']").attr("data-valor")].join("|");
+    if($.CriterioBusqueda !== undefined && $.CriterioBusqueda !== criterio)
+        $("#filtros_data div[data-tipo='numeropagina']").attr("data-valor", 1);
+    $.CriterioBusqueda = criterio;
 
     $.ajax({
         data: $.RawData("LoadResultadosPaginado",
