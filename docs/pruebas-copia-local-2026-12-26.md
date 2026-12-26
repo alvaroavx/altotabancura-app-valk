@@ -1,6 +1,11 @@
-# Copia local para pruebas · avance
+# Copia local para pruebas · cierre de etapa
 
-## Actualización posterior: laboratorio funcional con límites
+## Estado vigente
+
+Álvaro dio por cerrada la etapa de ampliación e instrumentación y aceptó los límites
+documentados de PCOV y V8. La suite queda disponible para proteger los próximos
+cambios administrativos; la aceptación de esos límites no acredita el funcionamiento
+ni autoriza la publicación en producción.
 
 Se sustituyó el preparador heredado: los fixtures se identifican mediante la tabla
 `ValkTestFixture` y la marca de ejecución, detectan colisiones y no copian historiales.
@@ -38,14 +43,17 @@ fue 131 ms con índices y 216 ms sin ellos, incluyendo el arranque del cliente y
 no demuestra equivalencia general ni detecta regresiones significativas. Cuatro lecturas
 simultáneas en una sesión tardaron conjuntamente 178 ms, sin medición comparativa.
 
-Pendiente: una medición global reproducible por archivo propio, cobertura de ramas y
-atribución JS de bundles, generación de certificados con registros reales, y cobertura
-de CRUD/errores que aún falta.
-La recuperación cuando falta la marca SQL requiere revisión manual. El laboratorio queda en
-**NO-GO** respecto a los criterios completos de aceptación, pese a que las suites
-existentes y la prueba nueva aprobaron.
+Se conservan como límites conocidos la ausencia de una medición global reproducible,
+la cobertura de ramas y la atribución JS de bundles, además de escenarios no cubiertos
+de certificados con registros reales y de CRUD/errores. No se ampliará la suite por
+estos puntos en esta etapa. La recuperación cuando falta la marca SQL requiere revisión
+manual. IIS, SQL Server y configuración de producción no se verificaron en esta etapa;
+la decisión de preparar o ejecutar una publicación requiere una revisión independiente.
 
-Los párrafos siguientes registran el avance anterior y no describen el estado actual.
+## Historial: avance anterior
+
+Los párrafos siguientes conservan el diagnóstico de una ejecución anterior y **no
+describen el estado vigente**.
 
 La base de referencia no debe recibir escrituras de las suites. Se restauró una copia
 del respaldo local anterior a rendimiento en una base con nombre aleatorio y una web

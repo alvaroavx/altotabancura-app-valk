@@ -44,7 +44,23 @@ Las pruebas de navegador fallan ante cualquier excepción JS, `console.error` o 
 
 **Al cambiar JS de `gate/js` o `valk/js`:** ejecutar `php scripts/build-bundles.php` y versionar `src/cache`. `bundles.sh` falla si se olvida.
 
-**Cobertura:** no se mide cobertura de líneas; el contenedor web no tiene `pcov` ni `xdebug`. El inventario de acciones de 2026-12-08 quedó desactualizado: ahora se prueban, por ejemplo, alta, edición y eliminación de una universidad y rechazos de acciones administrativas. Esto no demuestra el CRUD completo de usuarios, docentes, sedes y carreras ni todas sus condiciones de error. Registro, recuperación de contraseña y selects encadenados requieren auditoría adicional. La matriz y sus límites están en [consolidación técnica](../docs/consolidacion-tecnica-2026-12-26.md).
+**Cobertura medida en laboratorio (26 de diciembre de 2026):** la imagen de pruebas
+usa PCOV para peticiones PHP reales. La medición inicial fue de **1868/2802 líneas
+(66,7 %)** y la final de **1901/2802 (67,8 %)** en 72 archivos cargados, excluyendo
+`vendor/` y el escritor XLSX incorporado. Otros 19 archivos inventariados no se
+cargaron y no tienen denominador instrumentado; por tanto, no son porcentajes globales.
+PCOV no mide ramas.
+
+V8 observó inicialmente **132/192 funciones** en dos bundles y, en la medición final,
+**214/280 (76,4 %)** en cinco scripts. Los valores no son comparables porque cambió el
+alcance; la medición final no atribuye los bundles a sus fuentes ni incluye archivos
+no cargados. El informe HTML lista archivos PHP observados y líneas no ejecutadas.
+El cierre de la ampliación y sus límites aceptados están en [copia local](../docs/pruebas-copia-local-2026-12-26.md).
+
+Las pruebas de CRUD y seguridad cubren escenarios relevantes, pero no todas las
+condiciones de error. Registro, recuperación de contraseña y selects encadenados
+mantienen cobertura parcial o pendiente. La validación del hosting productivo es
+independiente de los resultados del laboratorio.
 
 **Límites conocidos:**
 - El umbral del formato tabla se comprueba en navegador y `certificate-authorization.sh` genera y descarga un PDF real con seis alumnos de la universidad docente.
