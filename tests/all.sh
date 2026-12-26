@@ -9,7 +9,7 @@ cd "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 exec 9>tests/.lock
 flock -n 9 || { echo "Otra ejecución de pruebas está en curso (tests/.lock)." >&2; exit 1; }
 
-suites=(bundles.sh run.sh certificate-authorization.sh security-contracts.sh
+suites=(bundles.sh run.sh certificate-authorization.sh security-contracts.sh dispatcher-admin-denials.sh
         certificate-concurrency.sh certificate-download.sh admin-vaccines.sh)
 failed=()
 for suite in "${suites[@]}"; do

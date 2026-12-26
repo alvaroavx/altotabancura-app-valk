@@ -32,6 +32,12 @@ provisional_id="$(scalar "SELECT MAX(IdUsuarioVacuna) FROM dbo.UsuarioVacuna WHE
 (( $(scalar "SELECT COUNT(*) FROM dbo.UsuarioVacuna WHERE IdUsuario=$student_id;") == doses_before + 1 )) || fail "no se creó la dosis provisional"
 pass "UserVaccine con id 0 crea una dosis provisional"
 
+# Caracterización del comportamiento existente: insertar la fila desde la UI
+# persiste inmediatamente una dosis sin información, antes de guardar la ficha.
+placeholder="$(scalar "SELECT COUNT(*) FROM dbo.UsuarioVacuna uv JOIN dbo.Vacuna v ON v.IdVacuna=uv.IdVacuna WHERE uv.IdUsuarioVacuna=$provisional_id AND v.Vacuna=N'SIN INFORMACIÓN' AND uv.Fecha=CONVERT(date,GETDATE());")"
+[[ "$placeholder" == 1 ]] || fail "no se observó la dosis SIN INFORMACIÓN persistida inmediatamente con fecha actual"
+pass "la dosis SIN INFORMACIÓN se persiste inmediatamente antes de guardar la ficha"
+
 status="$(post "$admin" "$tmp_dir/add" AddVaccine IdUsuario "$student_id")"
 assert_status "$status" 200 "AddVaccine dibuja la fila"
 grep -Fq "data-idusuariovacuna=\"$provisional_id\"" "$tmp_dir/add" || fail "AddVaccine no dibuja la dosis provisional"
