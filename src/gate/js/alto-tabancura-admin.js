@@ -51,6 +51,230 @@
         const toggle = root.querySelector("#at-admin-menu-toggle");
         const sidebar = root.querySelector("#sidebar");
 
+        // Filtros adicionales: un botón por filtro y su lista superpuesta. Se combina
+        // uno de cada tipo; elegir otro del mismo tipo reemplaza solo a ese.
+        const filterTypes = {
+            "1": { key: "universidad", label: "Universidad", plural: "universidades" },
+            "2": { key: "sede", label: "Sede", plural: "sedes" },
+            "3": { key: "carrera", label: "Carrera", plural: "carreras" }
+        };
+        const filterValue = key => sidebar.querySelector("#filtros_data [data-tipo='" + key + "']")?.dataset.valor || "";
+        const optionName = option => Array.from(option.childNodes)
+            .filter(node => node.nodeName !== "I").map(node => node.textContent.trim()).filter(Boolean).join(" ");
+        const normalise = value => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("es").trim();
+
+        function searchOptions(input) {
+            const query = normalise(input.value);
+            let found = false;
+            input.parentElement.querySelectorAll(".opcion_filtro").forEach(option => {
+                const matches = normalise(optionName(option)).includes(query);
+                option.classList.toggle("at-admin-filter-search-hidden", !matches);
+                found = found || matches;
+            });
+            input.parentElement.querySelector(".at-admin-filter-empty").hidden = found;
+        }
+
+        function closeFilter(refocus) {
+            const filter = sidebar.querySelector(".at-admin-filter-open");
+            if (!filter) return;
+            const trigger = filter.querySelector(".at-admin-filter-trigger");
+            filter.classList.remove("at-admin-filter-open");
+            trigger.setAttribute("aria-expanded", "false");
+            if (refocus) trigger.focus();
+        }
+
+        function openFilter(filter) {
+            closeFilter(false);
+            filter.classList.add("at-admin-filter-open");
+            filter.querySelector(".at-admin-filter-trigger").setAttribute("aria-expanded", "true");
+            const input = filter.querySelector(".at-admin-filter-search");
+            if (input) {
+                input.value = "";
+                searchOptions(input);
+            }
+            const list = filter.querySelector(".valores");
+            list.scrollTop = 0;
+            (input || list.querySelector("input"))?.focus();
+        }
+
+        // #filtros_data es la fuente de verdad: también la restablece "Eliminar filtros".
+        function showActiveFilter() {
+            const details = sidebar.querySelector(".at-admin-filter-details");
+            if (!details) return;
+            const active = {};
+            details.querySelectorAll(".opcion_filtro").forEach(option => {
+                const type = filterTypes[option.dataset.tipo];
+                const selected = Boolean(type) && filterValue(type.key) === option.dataset.valor;
+                if (option.classList.contains("selected") !== selected) option.classList.toggle("selected", selected);
+                option.setAttribute("aria-pressed", String(selected));
+                if (selected) active[type.key] = type.label + ": " + optionName(option);
+            });
+            const texts = Object.values(filterTypes).filter(type => active[type.key]).map(type => active[type.key]);
+            const chips = Array.from(details.querySelectorAll(".at-admin-filter-chip"));
+            // Solo se redibuja si cambió: el observador de la barra vuelve a llamar aquí.
+            if (JSON.stringify(chips.map(chip => chip.firstElementChild.textContent)) !== JSON.stringify(texts)) {
+                chips.forEach(chip => chip.remove());
+                Object.values(filterTypes).filter(type => active[type.key]).forEach(type => {
+                    const chip = document.createElement("div");
+                    chip.className = "at-admin-filter-chip";
+                    const text = document.createElement("span");
+                    text.textContent = active[type.key];
+                    const remove = document.createElement("button");
+                    remove.type = "button";
+                    remove.textContent = "×";
+                    remove.dataset.filterKey = type.key;
+                    remove.setAttribute("aria-label", "Quitar filtro " + active[type.key]);
+                    chip.append(text, remove);
+                    details.append(chip);
+                });
+            }
+            const dates = details.querySelector(".valores input[type=date]")?.closest(".filtro");
+            dates?.classList.toggle("at-admin-filter-active",
+                Boolean(filterValue("fechavacunadesde") || filterValue("fechavacunahasta")));
+        }
+
+        function applyFilter(key, value) {
+            $.ActualizaFiltros(key, value);
+            showActiveFilter();
+        }
+
+        function prepareFilters() {
+            const details = sidebar.querySelector(".at-admin-filter-details");
+            if (!details) return;
+            if (!details.open) details.open = true;
+            details.querySelectorAll(".filtro").forEach((filter, index) => {
+                if (filter.querySelector(":scope > .at-admin-filter-trigger")) return;
+                const list = filter.querySelector(":scope > .valores");
+                const name = filter.querySelector(":scope > .nombre > span")?.textContent.trim();
+                if (!list || !name) return;
+                if (!list.id) list.id = "at-admin-filter-" + index;
+                list.classList.remove("hidden");
+                const trigger = document.createElement("button");
+                trigger.type = "button";
+                trigger.className = "at-admin-filter-trigger";
+                trigger.textContent = name;
+                trigger.setAttribute("aria-expanded", "false");
+                trigger.setAttribute("aria-controls", list.id);
+                filter.prepend(trigger);
+                const type = filterTypes[list.querySelector(".opcion_filtro")?.dataset.tipo];
+                if (!type) return;
+                const input = document.createElement("input");
+                input.type = "search";
+                input.className = "at-admin-filter-search";
+                input.placeholder = "Buscar " + type.plural;
+                input.setAttribute("aria-label", input.placeholder);
+                input.autocomplete = "off";
+                const empty = document.createElement("p");
+                empty.className = "at-admin-filter-empty";
+                empty.setAttribute("role", "status");
+                empty.textContent = "Sin coincidencias";
+                empty.hidden = true;
+                list.prepend(input, empty);
+            });
+            showActiveFilter();
+        }
+
+        sidebar.addEventListener("input", event => {
+            if (event.target.matches(".at-admin-filter-search")) searchOptions(event.target);
+        });
+        sidebar.addEventListener("change", event => {
+            if (event.target.matches(".at-admin-filter-details input[type=date]")) showActiveFilter();
+        });
+        // En captura: la opción heredada conmutaría la lista por su cuenta.
+        sidebar.addEventListener("click", event => {
+            const trigger = event.target.closest(".at-admin-filter-trigger");
+            if (trigger) {
+                const filter = trigger.parentElement;
+                if (filter.classList.contains("at-admin-filter-open")) closeFilter(true);
+                else openFilter(filter);
+                return;
+            }
+            const option = event.target.closest(".at-admin-filter-details .opcion_filtro");
+            if (option) {
+                event.preventDefault();
+                event.stopPropagation();
+                closeFilter(true);
+                applyFilter(filterTypes[option.dataset.tipo].key, option.dataset.valor);
+                return;
+            }
+            const remove = event.target.closest(".at-admin-filter-chip button");
+            if (remove) {
+                const type = Object.keys(filterTypes).find(id => filterTypes[id].key === remove.dataset.filterKey);
+                sidebar.querySelector(".opcion_filtro[data-tipo='" + type + "']")?.closest(".filtro")
+                    .querySelector(".at-admin-filter-trigger").focus();
+                applyFilter(remove.dataset.filterKey, "");
+            }
+        }, true);
+        sidebar.addEventListener("keydown", event => {
+            const filter = event.target.closest(".at-admin-filter-open");
+            if (!filter) return;
+            if (event.key === "Escape") {
+                event.preventDefault();
+                event.stopPropagation();
+                closeFilter(true);
+                return;
+            }
+            const input = filter.querySelector(".at-admin-filter-search");
+            if (!input || (event.key !== "ArrowDown" && event.key !== "ArrowUp")) return;
+            event.preventDefault();
+            const stops = [input, ...filter.querySelectorAll(".opcion_filtro:not(.at-admin-filter-search-hidden)")];
+            const next = stops.indexOf(event.target) + (event.key === "ArrowDown" ? 1 : -1);
+            stops[Math.min(Math.max(next, 0), stops.length - 1)].focus();
+        });
+        sidebar.addEventListener("focusout", event => {
+            const filter = event.target.closest(".at-admin-filter-open");
+            if (filter && event.relatedTarget && !filter.contains(event.relatedTarget)) closeFilter(false);
+        });
+        events.on("pointerdown.atAdmin", event => {
+            if (!event.target.closest(".at-admin-filter-open")) closeFilter(false);
+        });
+
+        // Orden de alumnos: lo resuelve el servidor sobre todas las páginas. Cada columna
+        // usa su valor de orderby para ascendente y el siguiente para descendente.
+        const sortColumns = { "Nombre": 1, "Rut": 3, "Fecha Nacimiento": 5, "Carrera": 7, "Sede": 9, "Universidad": 11 };
+        let sortFocus;
+
+        function prepareSorting() {
+            const head = results.querySelector("#resultstable")?.tHead;
+            const data = sidebar.querySelector("#filtros_data [data-tipo=orderby]");
+            if (!head || !data) return;
+            const order = Number(data.dataset.valor) || 1;
+            for (const header of head.rows[0].cells) {
+                const name = header.textContent.trim();
+                const column = sortColumns[name];
+                if (!column) continue;
+                let button = header.querySelector("button");
+                if (!button) {
+                    button = document.createElement("button");
+                    button.type = "button";
+                    button.className = "at-admin-sort";
+                    button.textContent = name;
+                    header.replaceChildren(button);
+                    header.dataset.sortColumn = column;
+                }
+                const direction = order === column ? "ascending" : order === column + 1 ? "descending" : "none";
+                if (header.getAttribute("aria-sort") !== direction) {
+                    header.setAttribute("aria-sort", direction);
+                    // Las mismas clases, y por tanto flechas, que usan las demás tablas.
+                    header.classList.remove("sorting_disabled", "sorting", "sorting_asc", "sorting_desc");
+                    header.classList.add({ ascending: "sorting_asc", descending: "sorting_desc", none: "sorting" }[direction]);
+                }
+                if (sortFocus === column) {
+                    sortFocus = undefined;
+                    button.focus({ preventScroll: true });
+                }
+            }
+        }
+
+        results.addEventListener("click", event => {
+            const header = event.target.closest("#resultstable th[data-sort-column]");
+            if (!header) return;
+            const column = Number(header.dataset.sortColumn);
+            sortFocus = column;
+            sidebar.querySelector("#filtros_data [data-tipo=numeropagina]").dataset.valor = "1";
+            $.ActualizaFiltros("orderby", header.getAttribute("aria-sort") === "ascending" ? column + 1 : column);
+        });
+
         function setMenuOpen(open) {
             if (!open && menu.contains(document.activeElement)) toggle.focus();
             root.dataset.menuOpen = String(open);
@@ -167,7 +391,9 @@
         function render() {
             if (createDialog.open && !loading.textContent && !createDialog.querySelector(".open")) createDialog.close();
             decorate(results);
+            prepareSorting();
             decorate(sidebar);
+            prepareFilters();
             const active = results.querySelector(".admincol.active");
             const opened = new Set(Array.from(results.querySelectorAll(
                 "#resultstable, #usuarioform:has(form), #docenteform:has(form), .admincol [id$='form'].open"
