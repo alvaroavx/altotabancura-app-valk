@@ -61,7 +61,9 @@ body:has(.at-admin) .at-header :focus-visible { outline: 2px solid white; outlin
 /* El logo es un JPG azul sobre blanco: se invierte a blanco y "screen" descarta su fondo. */
 body:has(.at-admin) .at-header .at-brand img { filter: grayscale(1) invert(1) brightness(1.3); mix-blend-mode: screen; }
 body:has(.at-admin) .at-header #brand.at-brand { width: 136px; }
-body:has(.at-admin) .at-header #message { color: var(--at-nav-ink); font-size: .8125rem; }
+body:has(.at-admin) .at-header #message { order: -1; margin: 0; color: white; font-size: .875rem; font-weight: 500; white-space: nowrap; }
+body:has(.at-admin) .at-header #userpanel { display: flex; align-items: center; gap: 16px; min-width: 0; margin-inline-start: auto; }
+body:has(.at-admin) .at-header #greets:not(.at-visually-hidden) { min-width: 0; max-width: 260px; margin: 0; padding: 0; overflow: hidden; color: var(--at-nav-ink); font-size: .875rem; text-overflow: ellipsis; white-space: nowrap; }
 body:has(.at-admin) #footer { padding: 12px var(--at-gutter); font-size: .75rem; }
 
 /* ---------- Botones ---------- */
@@ -208,8 +210,8 @@ body:has(.at-admin) .at-header #signout:hover { background: var(--at-nav-active)
 
 /* ---------- Menú lateral ---------- */
 .at-admin-sidebar { align-self: stretch; min-width: 0; padding-block: 16px; background: var(--at-nav); color: var(--at-nav-ink); }
-.at-admin[data-menu-open="false"] .at-admin-workspace { grid-template-columns: minmax(0,1fr); }
-.at-admin[data-menu-open="false"] .at-admin-sidebar { display: none; }
+/* Cerrado quedan solo los iconos, en su mismo sitio; el texto sigue siendo el nombre accesible. */
+.at-admin[data-menu-open="false"] .at-admin-workspace { grid-template-columns: 58px minmax(0,1fr); }
 .at-admin-sidebar :focus-visible { outline-color: white; outline-offset: -2px; }
 .at-admin-nav { display: grid; gap: 2px; }
 .at-admin .at-admin-nav p { padding: 0 21px 6px; color: var(--at-nav-ink); font-size: .75rem; font-weight: 600; }
@@ -225,6 +227,9 @@ body:has(.at-admin) .at-header #signout:hover { background: var(--at-nav-active)
 }
 #docentes.at-admin .at-admin-nav button:hover { background: rgb(255 255 255 / .07); color: white; }
 #docentes.at-admin .at-admin-nav button[aria-current=page] { background: var(--at-nav-active); box-shadow: inset 3px 0 white; color: white; }
+#docentes.at-admin[data-menu-open="false"] .at-admin-nav button { gap: 0; font-size: 0; }
+.at-admin[data-menu-open="false"] .at-admin-nav p { height: 0; padding: 0; overflow: hidden; }
+.at-admin[data-menu-open="false"] .at-admin-nav button + p { margin-block: 8px; padding: 0; }
 .at-admin-nav button[data-admin-view=alumnos] { --nav-icon: url("/res/icon/userstudent.svg"); }
 .at-admin-nav button[data-admin-view=docentes] { --nav-icon: url("/res/icon/graduation.svg"); }
 .at-admin-nav button[data-admin-view=universidades] { --nav-icon: url("/res/icon/university.svg"); }
@@ -456,8 +461,12 @@ body:has(.at-admin) .at-header #signout:hover { background: var(--at-nav-active)
 #docentes.at-admin :is(.pagina,.paginate_button):hover { background: var(--at-soft); }
 #docentes.at-admin :is(.pagina.activa,.paginate_button.current) { background: var(--at-action); color: white !important; font-weight: 500; }
 #docentes.at-admin .paginate_button.disabled { background: transparent; color: var(--at-muted) !important; cursor: default; }
-.at-admin nav.paginas { align-items: center; }
-#docentes.at-admin .irpagina { width: 6.5em; min-width: 0; margin: 0 0 0 4px; }
+/* Números e "Ir a" en una sola fila. */
+.at-admin nav.paginas { flex-wrap: nowrap; align-items: center; }
+.at-admin :is(nav.paginas > label,.at-admin-page-jump) { display: inline-flex; flex: none; align-items: center; gap: 8px; color: var(--at-muted); white-space: nowrap; }
+.at-admin nav.paginas > label { margin-inline-start: 12px; }
+#docentes.at-admin .irpagina { width: 5.5em; min-width: 0; min-height: 0; height: var(--at-page-size,32px); margin: 0; padding-block: 0; }
+#docentes.at-admin .dataTables_wrapper:has(.at-admin-page-jump) .dataTables_paginate { white-space: nowrap; }
 
 /* ---------- Diálogo ---------- */
 .at-admin :is(#at-admin-delete,#at-admin-create) {
@@ -475,6 +484,11 @@ body:has(.at-admin) .at-header #signout:hover { background: var(--at-nav-active)
 .at-admin-dialog-actions { display: flex; flex-wrap: wrap; justify-content: end; gap: 8px; }
 #docentes.at-admin .at-admin-dialog-actions .at-admin-danger { background: var(--at-danger); color: white; }
 #docentes.at-admin .at-admin-dialog-actions .at-admin-danger:hover { background: #821a2d; }
+
+/* Sin espacio junto a "Cerrar sesión", el saludo queda solo para lectores de pantalla. */
+@media (max-width: 37rem) {
+    body:has(.at-admin) .at-header #greets { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
+}
 
 /* ---------- Volver arriba ---------- */
 body:has(.at-admin) #docentes.at-admin::after { content: none; }
@@ -499,12 +513,13 @@ body:has(.at-admin):has(#at-back-to-top:not([hidden])) .at-admin-content { paddi
 @media (max-width: 57rem) {
     body:has(.at-admin) { --at-gutter: 12px; }
     .at-admin-workspace { grid-template-columns: minmax(0,1fr); grid-template-rows: auto 1fr; }
-    .at-admin[data-menu-open="false"] .at-admin-workspace { grid-template-rows: 1fr; }
+    .at-admin[data-menu-open="false"] .at-admin-workspace { grid-template-columns: minmax(0,1fr); }
     /* El menú pasa a una fila de seis pestañas. */
     .at-admin-sidebar { padding-block: 0; }
     .at-admin-nav { grid-template-columns: repeat(6,minmax(0,1fr)); gap: 0; }
     .at-admin .at-admin-nav p { display: none; }
     #docentes.at-admin .at-admin-nav button { flex-direction: column; justify-content: center; gap: 4px; min-height: 56px; padding: 0 4px; font-size: .75rem; line-height: 1rem; }
+    #docentes.at-admin[data-menu-open="false"] .at-admin-nav button { min-height: 48px; }
     #docentes.at-admin .at-admin-nav button[aria-current=page] { box-shadow: inset 0 -3px white; }
     .at-admin-nav button::before { width: 20px; height: 20px; }
 }
@@ -518,6 +533,9 @@ body:has(.at-admin):has(#at-back-to-top:not([hidden])) .at-admin-content { paddi
 @media (max-width: 43rem) {
     /* En móvil, solo iconos: el texto queda en el DOM como nombre accesible. */
     #docentes.at-admin .at-admin-nav button { gap: 0; min-height: 48px; font-size: 0; }
+    .at-admin[data-menu-open="false"] .at-admin-workspace { grid-template-rows: 1fr; }
+    .at-admin[data-menu-open="false"] .at-admin-sidebar { display: none; }
+    body:has(.at-admin) .at-header #message { display: none; }
     body:has(.at-admin) .at-header .at-header-inner { flex-wrap: nowrap; gap: 8px; }
     body:has(.at-admin) .at-header #brand.at-brand { flex: 0 1 136px; min-width: 0; }
     body:has(.at-admin) .at-header #signout { white-space: nowrap; }
@@ -526,6 +544,15 @@ body:has(.at-admin):has(#at-back-to-top:not([hidden])) .at-admin-content { paddi
     #docentes.at-admin .at-admin-filter-details .filtro { position: static; }
     #docentes.at-admin .at-admin-filter-details .at-admin-filter-open > .valores,
     #docentes.at-admin .at-admin-filter-details .at-admin-filter-open > .valores:has(input[type=date]) { left: 12px; right: 12px; width: auto; }
+    /* Para que el paginador quepa en una fila: la página actual, sus vecinas y la última. */
+    .at-admin nav.paginas { gap: 2px; }
+    #docentes.at-admin nav.paginas:has(> label) > .pagina:not(.activa,.activa + .pagina,:has(+ .activa),:last-of-type),
+    #docentes.at-admin nav.paginas:has(> label) > span:has(~ .activa) { display: none; }
+    #docentes.at-admin .dataTables_wrapper:has(.at-admin-page-jump) .dataTables_paginate span > :not(.current) { display: none; }
+    #docentes.at-admin .dataTables_wrapper:has(.at-admin-page-jump) .dataTables_info { width: 100%; }
+    .at-admin nav.paginas > label { margin-inline-start: 6px; }
+    .at-admin :is(nav.paginas > label,.at-admin-page-jump) { gap: 4px; }
+    #docentes.at-admin .irpagina { width: 4.5em; padding-inline: 6px; }
     #docentes.at-admin .dataTables_filter { width: 100%; }
     #docentes.at-admin .dataTables_filter label { flex-wrap: wrap; gap: 4px; }
     #docentes.at-admin .dataTables_filter input { width: 100%; }

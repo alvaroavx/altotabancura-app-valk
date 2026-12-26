@@ -275,11 +275,63 @@
             $.ActualizaFiltros("orderby", header.getAttribute("aria-sort") === "ascending" ? column + 1 : column);
         });
 
+        // "Ir a" en las tablas que pagina DataTables, igual que en alumnos: solo si hay
+        // más páginas que los números visibles.
+        function preparePageJumps() {
+            results.querySelectorAll(".dataTables_wrapper").forEach(wrapper => {
+                const table = wrapper.querySelector("table");
+                const pager = wrapper.querySelector(".dataTables_paginate");
+                if (!pager || !$.fn.dataTable.isDataTable(table)) return;
+                const info = $(table).DataTable().page.info();
+                const visible = pager.querySelectorAll("span > .paginate_button").length;
+                let label = wrapper.querySelector(".at-admin-page-jump");
+                if (info.pages <= visible) {
+                    label?.remove();
+                    return;
+                }
+                if (!label) {
+                    label = document.createElement("label");
+                    label.className = "at-admin-page-jump";
+                    const input = document.createElement("input");
+                    input.type = "number";
+                    input.className = "irpagina";
+                    input.min = "1";
+                    label.append("Ir a ", input);
+                    pager.after(label);
+                    input.addEventListener("change", () => {
+                        const page = Math.min(Math.max(parseInt(input.value, 10) || 1, 1), Number(input.max));
+                        input.value = page;
+                        $(table).DataTable().page(page - 1).draw("page");
+                    });
+                }
+                const input = label.querySelector("input");
+                const current = info.page + 1 + "/" + info.pages;
+                if (label.dataset.current === current) return;
+                label.dataset.current = current;
+                input.max = info.pages;
+                input.value = info.page + 1;
+                input.setAttribute("aria-label", "Ir a la página, de 1 a " + info.pages);
+            });
+        }
+
+        // El encabezado se carga aparte y trae el usuario en un texto solo para lectores de pantalla.
+        function greet() {
+            const greeting = document.querySelector("#header #greets.at-visually-hidden");
+            if (!greeting) return;
+            const account = greeting.textContent.replace(/^[^,]*,\s*/, "").trim();
+            if (!account) return;
+            greeting.textContent = "Hola, " + account.split("@")[0];
+            greeting.title = account;
+            greeting.classList.remove("at-visually-hidden");
+        }
+        greet();
+        events.on("ajaxComplete.atAdmin", greet);
+
+        // Cerrado, el menú queda como una barra de iconos; en móvil, donde ya son solo iconos, se oculta.
         function setMenuOpen(open) {
-            if (!open && menu.contains(document.activeElement)) toggle.focus();
+            const focused = menu.contains(document.activeElement);
             root.dataset.menuOpen = String(open);
-            menu.hidden = !open;
-            menu.inert = !open;
+            if (focused && !menu.getClientRects().length) toggle.focus();
             toggle.setAttribute("aria-expanded", String(open));
             toggle.title = open ? "Ocultar menú" : "Mostrar menú";
             toggle.setAttribute("aria-label", toggle.title);
@@ -392,6 +444,7 @@
             if (createDialog.open && !loading.textContent && !createDialog.querySelector(".open")) createDialog.close();
             decorate(results);
             prepareSorting();
+            preparePageJumps();
             decorate(sidebar);
             prepareFilters();
             const active = results.querySelector(".admincol.active");

@@ -154,8 +154,30 @@ test('El menú administrativo cede su espacio al contenido en escritorio y móvi
   expect(button.x + button.width).toBeLessThanOrEqual(logo.x);
   expect(button.y + button.height).toBeLessThanOrEqual(60);
   const initial = await content.boundingBox();
+  // El portal se nombra a la izquierda del logo y el saludo ocupa su lugar a la derecha.
+  const portal = await page.locator('#message').boundingBox();
+  expect(portal.x).toBeGreaterThanOrEqual(button.x + button.width);
+  expect(portal.x + portal.width).toBeLessThanOrEqual(logo.x);
+  const greeting = page.locator('#greets');
+  await expect(greeting).toHaveText(new RegExp(`^Hola, ${accounts.admin.user.split('@')[0]}$`, 'i'));
+  expect((await greeting.boundingBox()).x).toBeGreaterThan(logo.x + logo.width);
   await toggle.click();
-  await expect(menu).toBeHidden();
+  // Cerrado quedan solo los iconos, con su nombre accesible y en uso.
+  await expect(menu).toBeVisible();
+  expect((await menu.boundingBox()).width).toBe(58);
+  await section(page, 'Docentes').click();
+  await expect(heading(page)).toHaveText('Docentes');
+  expect((await menu.boundingBox()).width).toBe(58);
+  if (process.env.VALK_SHOTS) {
+    await page.addStyleTag({ content: '#resultsrow tbody td:not(:last-child){color:transparent!important}' });
+    await page.screenshot({ path: `${process.env.VALK_SHOTS}/menu-cerrado.png` });
+    await toggle.click();
+    await page.screenshot({ path: `${process.env.VALK_SHOTS}/menu-abierto.png` });
+    await toggle.click();
+    await page.setViewportSize({ width: 768, height: 850 });
+    await page.screenshot({ path: `${process.env.VALK_SHOTS}/menu-tableta.png` });
+    await page.setViewportSize({ width: 1280, height: 850 });
+  }
   await expect(toggle).toHaveAttribute('aria-expanded', 'false');
   await expect(toggle).toHaveAccessibleName('Mostrar menú');
   expect((await content.boundingBox()).width).toBeGreaterThan(initial.width);
@@ -163,6 +185,7 @@ test('El menú administrativo cede su espacio al contenido en escritorio y móvi
   await expect(menu).toBeHidden();
   await toggle.click();
   await expect(menu).toBeVisible();
+  if (process.env.VALK_SHOTS) await page.screenshot({ path: `${process.env.VALK_SHOTS}/menu-movil.png` });
   for (const button of await menu.getByRole('button').all()) {
     const box = await button.boundingBox();
     expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
