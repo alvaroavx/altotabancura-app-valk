@@ -7,8 +7,11 @@ set -a; source .env; set +a
 [[ -z "$database_override" ]] || APP_DB_NAME="$database_override"
 [[ -z "$base_url_override" ]] || APP_BASE_URL="$base_url_override"
 
+source tests/lib/require-disposable.sh
+valk_require_disposable
+
 base_url="${APP_BASE_URL%/}"
-admin_username="${TEST_ADMIN_USERNAME:-alvaro@avx.cl}"
+admin_username="${TEST_ADMIN_USERNAME:-admin.prueba@local.test}"
 admin_password="${TEST_ADMIN_PASSWORD:-AltoLocal2026!}"
 student_password="${TEST_STUDENT_PASSWORD:-9999}"
 tmp_dir="$(mktemp -d)"
