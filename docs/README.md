@@ -38,6 +38,7 @@ Las rutas de código citadas en estos documentos se interpretan desde `src/`, qu
 | Reconstruir SQL Server desde cero | [`../database/README.md`](../database/README.md) |
 | Revisar fidelidad, autenticación y rendimiento SQL | [`database/informe-reconstruccion.md`](database/informe-reconstruccion.md) |
 | Ver cuánto mejoró el rendimiento | [`reporte-rendimiento-2026-12-24.md`](reporte-rendimiento-2026-12-24.md) |
+| Revisar la auditoría de pruebas y límites actuales | [`consolidacion-tecnica-2026-12-26.md`](consolidacion-tecnica-2026-12-26.md) |
 | Publicar la mejora de rendimiento en producción | [`publicacion-rendimiento.md`](publicacion-rendimiento.md) |
 | Mejorar el tiempo de la búsqueda de alumnos | [`rendimiento-busquedas.md`](rendimiento-busquedas.md) |
 | Consultar la evolución incremental Valk 1.1 | [`valk-1.1/README.md`](valk-1.1/README.md) |

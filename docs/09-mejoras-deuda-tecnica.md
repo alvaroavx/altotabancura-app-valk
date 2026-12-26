@@ -243,9 +243,10 @@ Orden sugerido por relación valor/esfuerzo:
 ### MEJ-14 · Establecer un proceso de despliegue
 **Impacto: medio · Esfuerzo: medio**
 
-No hay entorno de pruebas declarado, ni script de despliegue, ni forma de revertir.
-El cambio de entorno se hace **editando `manifest.php` a mano**, con riesgo de publicar
-con `Entorno_Developer = 1`.
+Existe un laboratorio Docker y procedimientos documentados de publicación y reversa;
+no equivalen a una canalización de despliegue automatizada ni prueban el estado productivo.
+La configuración externa está implementada en el código; debe verificarse la configuración
+efectiva del hosting antes de una publicación.
 
 Propuesta: configuración por variables de entorno; script de despliegue idempotente
 (copiar → crear directorios → limpiar caché → verificar salud); un entorno de pruebas
@@ -494,10 +495,6 @@ servicio, pero ensucian la auditoría. Definir una retención (por ejemplo, arch
 `Failed`, `Pending`) para el health check.
 
 ### MEJ-27 · Coherencia del laboratorio local
-**Impacto: bajo · Esfuerzo: muy bajo**
-
-El `.env` declara `APP_HTTP_PORT=18080` y `APP_BASE_URL=http://127.0.0.1:18080/`, pero el
-contenedor publica en `18081`. Además, `8080` lo ocupa otro proyecto. Las suites fallan
-salvo que se pase `APP_BASE_URL=http://127.0.0.1:18081/`. Alinear `.env` y
-`docs/entorno-local.md`, y hacer que los scripts de prueba detecten el puerto con
-`docker compose port web 80`.
+**Estado: corregido parcialmente en el laboratorio local.** `.env` usa el puerto 18081 y
+`scripts/smoke-test.sh` detecta el puerto publicado. Las suites restantes usan
+`APP_BASE_URL` desde `.env` o una variable explícita; no detectan el puerto publicado.

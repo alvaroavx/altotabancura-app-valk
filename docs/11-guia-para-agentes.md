@@ -17,21 +17,21 @@ cliente:       Clínica Alto Tabancura (Vitacura, Santiago de Chile)
 lenguaje:      PHP 8.5 (runtime objetivo y de producción)
 framework:     "Valk" — propietario, no documentado, sin comunidad
 base_datos:    SQL Server — TODA la lógica de negocio está en procedimientos almacenados
-               El legado no está versionado; Valk 1.1 agrega un paquete SQL aditivo
+               Baseline reconstruido en database/baseline; migraciones separadas
 frontend:      jQuery; el servidor devuelve fragmentos de HTML, no JSON
 endpoint:      uno solo — POST /g — despacha a funciones PHP globales por nombre
 datos:         SENSIBLES (salud: RUT, nombre, fecha de nacimiento, vacunas y lotes)
 estado:        vulnerabilidades críticas sin corregir → leer docs/08-seguridad.md
-tests:         ninguno
-build:         ninguno (copiar archivos al servidor)
+tests:         tests/all.sh y pruebas adicionales; consultar tests/README.md
+build:         scripts/build-bundles.php genera recursos JS cacheados
 ```
 
 ## 2. Reglas de trabajo en este repositorio
 
 ### 2.1 Antes de cambiar código
 
-1. **Lee [`08-seguridad.md`](08-seguridad.md).** Muchas funciones son accesibles sin
-   autenticación; cualquier función nueva que crees hereda ese problema.
+1. **Lee [`08-seguridad.md`](08-seguridad.md).** El registro `src/gate/actions.php`
+   y `gatekeeper.php` controlan las acciones; verifica además autorización de recursos.
 2. **Comprueba si la lógica está en la base de datos.** Si el comportamiento depende de
    un `spXxx_...`, el código PHP **no** te dirá qué hace. No supongas: márcalo como
    desconocido y pregunta.
@@ -58,9 +58,8 @@ build:         ninguno (copiar archivos al servidor)
 ### 2.3 Después de cambiar código
 
 - **Si tocaste JS o CSS: regenera los bundles de `cache/`** o el cambio no se verá en producción. `jx`/`ja` llevan `?v=<fecha del archivo>`; `jv` usa `MinorVersion` en `valk/mu/v1.0/Scripts.php` y su línea en `cache/jv1.0.php`, que hay que subir juntas. En el laboratorio Apache no puede escribir en `cache/` (montaje del usuario 1000), así que hay que generarlos fuera del servidor.
-- **No hay tests**: verifica manualmente el flujo afectado
-  ([`05-flujos-funcionales.md`](05-flujos-funcionales.md) tiene los recorridos).
-- **No hay entorno de pruebas declarado**: confirma dónde probar antes de desplegar.
+- Consulta [`tests/README.md`](../tests/README.md) y las limitaciones de datos y limpieza
+  antes de ejecutar pruebas. El laboratorio Docker está en [`entorno-local.md`](entorno-local.md).
 
 ## 3. Mapa "dónde está esto"
 
@@ -72,7 +71,7 @@ build:         ninguno (copiar archivos al servidor)
 | El menú lateral y los filtros | `gate/omega/xDashboard.php` |
 | El panel de administración | `gate/omega/xAdmin.php` |
 | Las consultas a la base de datos | `gate/class/c*.php` (todas pasan por `Wiss::Query`) |
-| Las credenciales de la base de datos | `valk/mu/v1.0/Steins.php` ⚠️ hardcodeadas |
+| Configuración de la base de datos | `valk/mu/v1.0/Steins.php` y configuración privada externa; verificar el entorno efectivo |
 | El enrutamiento de URLs | `valk/alphonse.php` |
 | El dispatcher del endpoint `/g` | `valk/gatekeeper.php` |
 | La configuración del entorno | `manifest.php` + `gate/var.php` |
@@ -104,8 +103,10 @@ grep -rn "htmlspecialchars\|htmlentities" --include=*.php gate/ valk/
 
 ## 5. Preguntas que solo puede responder el equipo
 
-Estas quedaron sin resolver en el análisis estático. Plantéalas antes de tomar decisiones
-que dependan de ellas:
+Registro histórico del análisis inicial: algunas preguntas ya tienen respuesta para
+el laboratorio, pero no para producción. El baseline SQL reconstruido, la suite y
+Docker existen; sus límites actuales están en [consolidación](consolidacion-tecnica-2026-12-26.md).
+Confirma el estado efectivo antes de tomar decisiones que dependan de él.
 
 | # | Pregunta | Por qué importa |
 |---|---|---|

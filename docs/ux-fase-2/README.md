@@ -15,7 +15,7 @@ En escritorio se mantiene la tabla. En móvil, cada registro se presenta como fi
 
 Se conservan las acciones de Valk y sus campos AJAX. La autorización se mantiene en el servidor. El formulario docente muestra solamente las sedes y carreras de la universidad asignada. Los controles son independientes hasta aplicar la combinación con Buscar. Los filtros, listados y navegación no introducen nuevas consultas SQL. El flujo administrativo conserva sus vistas y listeners.
 
-El cierre visual de alumno conserva tres pendientes. Aprovechar mejor el escritorio en «Mi certificado», revisar la escala tipográfica y validar la presentación del foco inicial. En una eventual publicación se debe comprobar WOFF2 en IIS con la ruta de Valk y la alternativa de tipografía de sistema de la Fase 1. La revisión con lector de pantalla sigue pendiente.
+El 26 de diciembre de 2026 se revisaron capturas actuales del alumno en escritorio y móvil, compartidas por Álvaro, quien considera que la vista se ve bien. Se conserva el diseño actual; no se acordaron cambios para aprovechar más el ancho de escritorio ni para ajustar la escala tipográfica. La captura muestra el contenido y su distribución, pero no permite comprobar el foco inicial. En una eventual publicación se debe comprobar WOFF2 en IIS con la ruta de Valk y la alternativa de tipografía de sistema de la Fase 1. La revisión con lector de pantalla sigue pendiente.
 
 ## Archivos de esta fase
 

@@ -1,13 +1,13 @@
 # Pruebas del laboratorio
 
-Todas corren contra el laboratorio Docker local (ver [`docs/entorno-local.md`](../docs/entorno-local.md)), nunca contra producción. Comparten una base de datos, así que se ejecutan en serie. `scripts/prepare-test-accounts.sh` restablece los fixtures (alumnos `99999991` a `99999996`, docentes `docente.prueba@local.test` y `docente.b.prueba@local.test`).
+Todas corren contra el laboratorio Docker local (ver [`docs/entorno-local.md`](../docs/entorno-local.md)), nunca contra producción. Comparten una base de datos, así que se ejecutan en serie. El preparador copia historiales desde usuarios existentes de la base restaurada; las identidades de prueba son ficticias, pero sus dosis pueden contener datos reales. Su uso local fue autorizado el 26 de diciembre de 2026. No incluir datos clínicos, credenciales ni salidas sin depurar en informes o Git. Ver [consolidación técnica](../docs/consolidacion-tecnica-2026-12-26.md).
 
 ```bash
 APP_BASE_URL=http://127.0.0.1:18081/ ./tests/all.sh            # suites HTTP y bundles
 APP_BASE_URL=http://127.0.0.1:18081/ ./tests/all.sh --browser  # además, navegador
 ```
 
-El puerto `18080` de `.env` puede estar ocupado por otro proyecto. En ese caso, levantar el laboratorio con `APP_HTTP_PORT=18081 APP_BASE_URL=http://127.0.0.1:18081/ docker compose up -d` y usar el mismo `APP_BASE_URL` en las pruebas.
+La URL debe coincidir con `APP_BASE_URL` en `.env` y con el puerto publicado por Docker. Si el puerto está ocupado, ajuste `APP_HTTP_PORT` y `APP_BASE_URL` en `.env` y recree el servicio web. `scripts/smoke-test.sh` detecta el puerto publicado automáticamente.
 
 | Suite | Qué cubre |
 |---|---|
@@ -15,6 +15,7 @@ El puerto `18080` de `.env` puede estar ocupado por otro proyecto. En ese caso, 
 | `run.sh` | Flujos funcionales por perfil: login, vista del alumno, emisión y contenido del PDF, listado del docente |
 | `certificate-authorization.sh` | Autorización horizontal de emisión y descarga (AC-01 a AC-23) |
 | `security-contracts.sh` | Dispatcher, CSRF, sesión, rutas internas y errores |
+| `dispatcher-admin-denials.sh` | Rechazo de acciones administrativas para anónimo, alumno y docente |
 | `certificate-concurrency.sh` | Emisiones concurrentes |
 | `certificate-download.sh` | Descarga sin copia en disco: misma sesión, otra pestaña, otro alumno, sin sesión, tope de 20 documentos, logout y nueva sesión |
 | `admin-vaccines.sh` | Dosis de un alumno (alta provisional, edición, etiqueta `Nª dosis`), vacuna sin lote y tamaños de página inválidos |
@@ -25,7 +26,7 @@ Las pruebas de navegador fallan ante cualquier excepción JS, `console.error` o 
 
 **Al cambiar JS de `gate/js` o `valk/js`:** ejecutar `php scripts/build-bundles.php` y versionar `src/cache`. `bundles.sh` falla si se olvida.
 
-**Cobertura (2026-12-08):** no se mide cobertura de líneas; el laboratorio no tiene `pcov` ni `xdebug`. De las 61 acciones de `src/gate/actions.php`, las pruebas nombran 25 (alrededor de 40 %); las de navegador ejercitan otras de forma indirecta (cabecera, barra lateral, paneles). Sin pruebas: alta, edición y eliminación de sedes, carreras, universidades y usuarios (`CreateModify*`, `Remove*`), registro y recuperación de contraseña (`Registrar`, `RecoverPass*`) y los selects encadenados (`LoadSelect*`).
+**Cobertura:** no se mide cobertura de líneas; el contenedor web no tiene `pcov` ni `xdebug`. El inventario de acciones de 2026-12-08 quedó desactualizado: ahora se prueban, por ejemplo, alta, edición y eliminación de una universidad y rechazos de acciones administrativas. Esto no demuestra el CRUD completo de usuarios, docentes, sedes y carreras ni todas sus condiciones de error. Registro, recuperación de contraseña y selects encadenados requieren auditoría adicional. La matriz y sus límites están en [consolidación técnica](../docs/consolidacion-tecnica-2026-12-26.md).
 
 **Límites conocidos:**
 - Los fixtures tienen 5 alumnos, así que el formato tabla (más de 5) solo se prueba como umbral en el navegador; la emisión en tabla la cubre `certificate-authorization.sh`.

@@ -17,9 +17,9 @@ Las capturas muestran el laboratorio local y una ficha ficticia. Los originales 
 
 El `web.config` vigente reescribe las rutas hacia `index.php`. Valk permite exactamente `res/alto-tabancura/inter.woff2` y `res/alto-tabancura/heebo.woff2` con MIME `font/woff2`. Esta entrega evita depender de un mapa MIME estático en IIS. Las fuentes se solicitan desde el mismo origen y el CSS usa `system-ui, sans-serif` como alternativa. El despliegue futuro debe comprobar HTTP 200, MIME y carga efectiva en IIS/SmarterASP durante la ventana autorizada.
 
-## Siguiente revisión
+## Estado de la revisión
 
-El [prototipo docente](../ux-fase-0/index.html?vista=docente) reduce la altura de las fichas móviles. Las acciones contextuales aparecen al seleccionar alumnos y permanecen en el flujo junto al listado. La implementación docente requiere aprobación posterior.
+La vista docente se implementó posteriormente; su alcance y validaciones están en [Fase 2](../ux-fase-2/README.md). El 26 de diciembre de 2026 Álvaro compartió capturas actuales de alumno en escritorio y móvil y señaló que la vista se ve bien. Se conserva el diseño actual. Las capturas no comprueban el foco inicial ni sustituyen las pruebas de accesibilidad.
 
 La prueba con lector de pantalla queda como criterio de aceptación. El árbol de accesibilidad de Chrome permite verificar roles y nombres programáticos, pero la experiencia de lectura se debe comprobar con un lector activo.
 

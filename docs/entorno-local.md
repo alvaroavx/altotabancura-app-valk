@@ -14,7 +14,7 @@ No es una arquitectura objetivo de producción. No despliega, no sincroniza dato
 - `generated-files`: volumen de documentos generados en `/var/www/generated`, fuera del document root.
 - Red interna exclusiva para PHP → SQL Server; SQL Server no participa en la red frontal.
 - Red frontal de Apache necesaria para publicar el servicio únicamente en localhost. Las integraciones externas permanecen deshabilitadas por configuración local.
-- Único puerto publicado: `127.0.0.1:8080` para Apache.
+- Apache se publica solo en localhost; el puerto se configura mediante `APP_HTTP_PORT` en `.env` (8080 por defecto).
 
 Se eligió SQL Server 2019 por ser la versión Linux viable más cercana a SQL Server 2016. La restauración conserva el nivel de compatibilidad 130.
 
@@ -88,7 +88,7 @@ docker compose up -d web
 ./scripts/smoke-test.sh
 ```
 
-Abra [http://127.0.0.1:8080](http://127.0.0.1:8080). Las pruebas funcionales deben cubrir cuentas autorizadas de Alumno, Docente y Administrador, evitando acciones masivas.
+Abra la URL configurada en `APP_BASE_URL`; en este laboratorio es [http://127.0.0.1:18081](http://127.0.0.1:18081). Si el puerto está ocupado, ajuste `APP_HTTP_PORT` y `APP_BASE_URL` en `.env` y recree el servicio web. Las pruebas funcionales deben cubrir cuentas autorizadas de Alumno, Docente y Administrador, evitando acciones masivas.
 
 Secuencia mínima:
 
@@ -164,7 +164,7 @@ No pegue salidas que contengan datos clínicos o credenciales en reportes.
 | PHP | 8.5.12 en contenedor | 8.5.x en hosting |
 | SQL Server | 2019 Developer, compatibilidad 130 | 2016 SP3 |
 | Rutas | Sensibles a mayúsculas; `/` | Windows y rutas de IIS |
-| Base URL | `127.0.0.1:8080` | Dominio productivo |
+| Base URL | Configurada en `.env` (localmente, `127.0.0.1:18081`) | Dominio productivo |
 | Credenciales | Aleatorias, solo locales | Administradas fuera de este laboratorio |
 | Correo e integraciones | Aislados por configuración y red interna | No verificados en esta etapa |
 | Archivos PDF | Volumen fuera del document root | Ruta productiva por confirmar |
@@ -184,6 +184,14 @@ El respaldo de producción se conserva únicamente como evidencia de comparació
 no debe copiarse completo sobre `src/`.
 
 ## Evidencia de esta ejecución
+
+El 26 de diciembre de 2026 se inició el laboratorio existente en el puerto 18081,
+porque 18080 estaba ocupado por otro proyecto. SQL Server quedó saludable y
+`scripts/smoke-test.sh` comprobó las extensiones PHP y la portada HTTP 200. El
+script detecta el puerto publicado; las demás suites usan `APP_BASE_URL`. No se
+ejecutó la suite funcional completa en esa comprobación. Álvaro compartió capturas
+de la vista de alumno con datos ficticios en escritorio y móvil; su evaluación
+visual está registrada en [Fase 2](ux-fase-2/README.md).
 
 Estado inicial antes de Docker:
 

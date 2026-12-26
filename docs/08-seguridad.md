@@ -10,6 +10,12 @@ fuera_de_alcance: base de datos, configuración del servidor, red, pruebas diná
 
 > **Nota histórica (actualizada el 1 de diciembre de 2026).** El catálogo describe el código anterior a Valk 1.1. La versión actual incorpora controles de dispatcher, sesión, CSRF y autorización SQL para emisión y descarga. Los certificados no se guardan en disco; los PDF históricos que queden en el hosting deben seguir sin acceso directo. El detalle de excepciones de `/g` aparece en el log PHP y se devuelve únicamente a administradores. [Estado y evidencia de Valk 1.1](valk-1.1/validacion-previa.md).
 
+> **Consolidación del 26 de diciembre de 2026:** las descripciones y rutas de este
+> catálogo son históricas y no prueban el estado efectivo del hosting. Para controles
+> verificados en laboratorio, riesgos de configuración y brechas de prueba, consulta
+> [consolidación técnica](consolidacion-tecnica-2026-12-26.md). HTTPS, privilegios de
+> SQL, ACL y configuración de IIS siguen sin comprobación productiva en esa revisión.
+
 > ## 🚨 Conclusión ejecutiva
 >
 > **Esta aplicación no debe estar expuesta a Internet en su estado actual.**
