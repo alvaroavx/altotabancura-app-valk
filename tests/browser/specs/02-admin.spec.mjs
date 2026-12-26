@@ -61,7 +61,8 @@ test('B-03 "Eliminar filtros" no cierra una ficha abierta ni borra sus fechas', 
   const birthValue = await birth.inputValue();
   expect(birthValue).not.toBe('');
   const before = watch.count('LoadResultadosPaginado');
-  await page.locator('#sidebar [onclick="$.CleanFilters();"]').click();
+  // La ficha es un modal: el botón queda detrás y solo se alcanza desde código.
+  await page.locator('#sidebar [onclick="$.CleanFilters();"]').evaluate(el => el.click());
   await ajaxIdle(page);
   await expect(page.locator('#usuarioform')).toHaveClass(/open/);
   await expect(birth).toHaveValue(birthValue);

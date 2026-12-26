@@ -53,8 +53,9 @@ test('Catálogo crea, edita y elimina una universidad ficticia con confirmación
     await expect(row()).toHaveCount(1);
     await row().getByRole('button', { name: 'Editar esta Universidad' }).click();
     const next = name + ' editada';
-    await row().getByRole('textbox', { name: 'Nombre', exact: true }).fill(next);
-    await row().getByRole('button', { name: 'Grabar' }).click();
+    const editor = page.getByRole('dialog', { name: 'Editar universidad' });
+    await editor.getByRole('textbox', { name: 'Nombre', exact: true }).fill(next);
+    await editor.getByRole('button', { name: 'Guardar' }).click();
     currentName = next;
     await ajaxIdle(page);
     await filter.fill(next);
@@ -125,6 +126,7 @@ test('Administrador renderiza todas las secciones con datos ficticios en móvil 
   await expect(page.locator('#formAlumno')).toBeVisible();
   await ajaxIdle(page);
   await capture('admin-alumnos');
+  await page.locator('#usuarioform').getByRole('button', { name: 'Cancelar', exact: true }).click();
   await section(page, 'Docentes').click();
   await expect(page.locator('#docentetable_filter input')).toBeVisible();
   await page.locator('#docentetable_filter input').fill('docente.prueba@local.test');
@@ -154,13 +156,13 @@ test('El menú administrativo cede su espacio al contenido en escritorio y móvi
   expect(button.x + button.width).toBeLessThanOrEqual(logo.x);
   expect(button.y + button.height).toBeLessThanOrEqual(60);
   const initial = await content.boundingBox();
-  // El portal se nombra a la izquierda del logo y el saludo ocupa su lugar a la derecha.
+  // El portal se nombra junto al logo, a su derecha, y el saludo va al otro extremo.
   const portal = await page.locator('#message').boundingBox();
-  expect(portal.x).toBeGreaterThanOrEqual(button.x + button.width);
-  expect(portal.x + portal.width).toBeLessThanOrEqual(logo.x);
+  expect(portal.x).toBeGreaterThanOrEqual(logo.x + logo.width);
+  expect(portal.x - logo.x - logo.width).toBeLessThan(40);
   const greeting = page.locator('#greets');
   await expect(greeting).toHaveText(new RegExp(`^Hola, ${accounts.admin.user.split('@')[0]}$`, 'i'));
-  expect((await greeting.boundingBox()).x).toBeGreaterThan(logo.x + logo.width);
+  expect((await greeting.boundingBox()).x).toBeGreaterThan(portal.x + portal.width);
   await toggle.click();
   // Cerrado quedan solo los iconos, con su nombre accesible y en uso.
   await expect(menu).toBeVisible();

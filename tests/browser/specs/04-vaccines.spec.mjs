@@ -47,10 +47,10 @@ test('B-06 una vacuna sin lote se edita sin inventar un lote', async ({ page, wa
   const row = page.locator(`#vacunastable tr[data-idvacuna="${id}"]`);
   await expect(row).toBeAttached();
   await row.locator('[onclick^="$.EditThis("]').first().evaluate(el => el.click());
-  const lote = row.locator('input[name=folio]');
-  await expect(lote).toHaveValue('');
-  await row.locator('input[name=vacuna]').fill(`${name} editada`);
-  await row.locator('[onclick^="$.SaveVacuna("]').evaluate(el => el.click());
+  const editor = page.getByRole('dialog', { name: 'Editar vacuna' });
+  await expect(editor.locator('input[name=folio]')).toHaveValue('');
+  await editor.locator('input[name=vacuna]').fill(`${name} editada`);
+  await editor.getByRole('button', { name: 'Guardar' }).click();
   await ajaxIdle(page);
   await expect.poll(() => sql(`SELECT CONCAT(Vacuna,'|',ISNULL(Folio,'<null>')) FROM dbo.Vacuna WHERE IdVacuna=${id};`)).toBe(`${name} editada|`);
 });

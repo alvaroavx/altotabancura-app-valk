@@ -29,6 +29,68 @@
 
     const actionName = $.AltoTabancuraAccion;
 
+    // Qué hace cada botón, para el title que se ve al pasar el mouse. Los que ya lo explican
+    // desde el servidor ("Editar esta Sede", "Modificar Vacunas") se conservan.
+    const subjects = {
+        Alumno: "alumno", Usuario: "alumno", Docente: "docente", Universidad: "universidad",
+        Sede: "sede", Carrera: "carrera", Vacuna: "vacuna"
+    };
+    const feminine = /^(universidad|sede|carrera|vacuna)$/;
+    const navTitles = {
+        alumnos: "Buscar y administrar alumnos", docentes: "Administrar docentes",
+        universidades: "Administrar universidades", sedes: "Administrar sedes",
+        carreras: "Administrar carreras", vacunas: "Administrar vacunas"
+    };
+    const actionTitles = {
+        ToggleSeccion: "Mostrar u ocultar los filtros",
+        LoadResultadosPaginado: "Buscar alumnos con los filtros actuales",
+        CleanFilters: "Quitar la búsqueda y todos los filtros",
+        GenerarMultiplesCertificados: "Descargar los certificados de los alumnos seleccionados",
+        GenerarCertificadoTabla: "Descargar un certificado en formato tabla con los alumnos seleccionados",
+        GenerarCertificado: "Descargar el certificado de este alumno en PDF"
+    };
+
+    function describe(control) {
+        const text = control.textContent.trim();
+        const data = control.dataset;
+        if (data.adminView) return navTitles[data.adminView];
+        if (control.matches(".pagina, .paginate_button")) {
+            const disabled = control.classList.contains("disabled");
+            if (control.classList.contains("previous")) return disabled ? "Ya estás en la primera página" : "Ir a la página anterior";
+            if (control.classList.contains("next")) return disabled ? "Ya estás en la última página" : "Ir a la página siguiente";
+            return control.matches(".activa, .current") ? "Página actual" : "Ir a la página " + text;
+        }
+        const action = /^\$\.(\w+)\(/.exec(control.getAttribute("onclick") || "")?.[1] || "";
+        if (action === "EditVaccines") {
+            return /^Ocultar/.test(text) ? "Ocultar las vacunas de este alumno" : "Ver y editar las vacunas de este alumno";
+        }
+        if (action === "EditThis") return control.title === "Cancelar" ? "Descartar los cambios de esta fila" : "";
+        if (/^Cancelar/.test(text)) return "Cerrar el formulario sin guardar";
+        const [, verb, name] = /^(Load|Save|Delete)(Alumno|Usuario|Docente|Universidad|Sede|Carrera|Vacuna)(?:Form)?$/.exec(action) || [];
+        const subject = subjects[name];
+        const female = feminine.test(subject);
+        if (verb === "Load" && action.endsWith("Form")) return "Crear " + (female ? "una nueva " : "un nuevo ") + subject;
+        if (verb === "Save") return (/^Crear/.test(text) ? "Crear " : "Guardar los datos de ") + (female ? "esta " : "este ") + subject;
+        if (verb === "Delete" && !control.title) return "Eliminar " + (female ? "esta " : "este ") + subject;
+        return actionTitles[action] || "";
+    }
+
+    function addTitles(container) {
+        const set = (element, title) => { if (title && element.title !== title) element.title = title; };
+        container.querySelectorAll("button, [onclick]:not([onclick='']):not(input), .paginate_button").forEach(control => {
+            set(control, describe(control));
+            // El title propio de un icono interior taparía el del botón.
+            if (control.title) control.querySelectorAll("[title]").forEach(inner => inner.removeAttribute("title"));
+        });
+        // Rótulos con icono: no son botones y algunos nombran otra ficha.
+        container.querySelectorAll(".titulo > .icon[title]").forEach(label => label.removeAttribute("title"));
+        container.querySelectorAll("thead th").forEach(header => {
+            const name = header.textContent.trim();
+            if (!name || !header.matches(".sorting, .sorting_asc, .sorting_desc")) return;
+            set(header, "Ordenar por " + name + (header.matches(".sorting_asc") ? ", descendente" : ", ascendente"));
+        });
+    }
+
     let disconnect;
     $.AltoTabancuraAdmin = function () {
         if (disconnect) disconnect();
@@ -124,6 +186,7 @@
                     remove.textContent = "×";
                     remove.dataset.filterKey = type.key;
                     remove.setAttribute("aria-label", "Quitar filtro " + active[type.key]);
+                    remove.title = "Quitar filtro " + active[type.key];
                     chip.append(text, remove);
                     details.append(chip);
                 });
@@ -157,7 +220,9 @@
                 trigger.setAttribute("aria-controls", list.id);
                 filter.prepend(trigger);
                 const type = filterTypes[list.querySelector(".opcion_filtro")?.dataset.tipo];
+                trigger.title = type ? "Filtrar alumnos por " + type.key : "Filtrar alumnos por fecha de vacunación";
                 if (!type) return;
+                list.querySelectorAll(".opcion_filtro").forEach(option => { option.title = "Filtrar por " + optionName(option); });
                 const input = document.createElement("input");
                 input.type = "search";
                 input.className = "at-admin-filter-search";
@@ -316,6 +381,10 @@
 
         // El encabezado se carga aparte y trae el usuario en un texto solo para lectores de pantalla.
         function greet() {
+            const brand = document.querySelector("#header #brand");
+            const signout = document.querySelector("#header #signout");
+            if (brand) brand.title = "Volver al inicio del portal";
+            if (signout) signout.title = "Salir de tu cuenta";
             const greeting = document.querySelector("#header #greets.at-visually-hidden");
             if (!greeting) return;
             const account = greeting.textContent.replace(/^[^,]*,\s*/, "").trim();
@@ -325,6 +394,7 @@
             greeting.classList.remove("at-visually-hidden");
         }
         greet();
+        document.querySelector("#at-back-to-top").title = "Subir al comienzo de la página";
         events.on("ajaxComplete.atAdmin", greet);
 
         // Cerrado, el menú queda como una barra de iconos; en móvil, donde ya son solo iconos, se oculta.
@@ -333,8 +403,8 @@
             root.dataset.menuOpen = String(open);
             if (focused && !menu.getClientRects().length) toggle.focus();
             toggle.setAttribute("aria-expanded", String(open));
-            toggle.title = open ? "Ocultar menú" : "Mostrar menú";
-            toggle.setAttribute("aria-label", toggle.title);
+            toggle.title = open ? "Contraer el menú" : "Expandir el menú";
+            toggle.setAttribute("aria-label", open ? "Ocultar menú" : "Mostrar menú");
         }
         setMenuOpen(true);
         toggle.addEventListener("click", () => {
@@ -426,7 +496,7 @@
 
         const createDialog = document.createElement("dialog");
         createDialog.id = "at-admin-create";
-        createDialog.innerHTML = '<button type="button" class="adminbtn" aria-label="Cerrar">×</button>';
+        createDialog.innerHTML = '<button type="button" class="adminbtn" aria-label="Cerrar" title="Cerrar sin guardar">×</button>';
         root.append(createDialog);
         createDialog.firstElementChild.onclick = () => createDialog.close();
         const loading = document.createElement("p");
@@ -438,7 +508,89 @@
             $(panel).empty().removeClass("open");
             createDialog.replaceWith(panel);
             root.append(createDialog);
+            // La lista muestra lo guardado sin perder página, filtros ni orden.
+            if (studentsChanged && results.querySelector("#resultstable")) $.LoadResultadosPaginado();
+            studentsChanged = false;
         });
+        let studentsChanged = false;
+
+        /** Abre en el modal el panel que Valk rellena con el formulario. */
+        function openPanel(panel, name) {
+            $(panel).empty().removeClass("open");
+            panel.after(createDialog);
+            createDialog.append(panel);
+            loading.textContent = "Cargando…";
+            createDialog.setAttribute("aria-label", name);
+            createDialog.showModal();
+        }
+
+        // Los catálogos traen los campos de edición dentro de cada fila. Se editan en este modal
+        // y, al guardar, los valores vuelven a la fila para que Valk la envíe como siempre.
+        const editDialog = document.createElement("dialog");
+        editDialog.id = "at-admin-edit";
+        root.querySelector(".at-admin-content").append(editDialog);
+
+        function openRowEditor(row) {
+            const save = row.querySelector("[onclick^='$.Save']");
+            const subject = subjects[/^\$\.Save(\w+)\(/.exec(save.getAttribute("onclick"))[1]];
+            const name = "Editar " + subject;
+            editDialog.setAttribute("aria-label", name);
+            editDialog.innerHTML = '<button type="button" class="adminbtn" data-edit-close aria-label="Cerrar" title="Cerrar sin guardar">×</button>' +
+                '<div class="formulario"><div class="titulo"></div><form novalidate><div class="botonesformulario">' +
+                '<button type="button" class="adminbtn cancel" data-edit-close title="Cerrar el formulario sin guardar">Cancelar</button>' +
+                '<button type="submit" class="adminbtn success" title="Guardar los cambios">Guardar</button>' +
+                '</div><p class="at-admin-edit-message" role="alert"></p></form></div>';
+            editDialog.querySelector(".titulo").textContent = name;
+            const form = editDialog.querySelector("form");
+            const message = editDialog.querySelector(".at-admin-edit-message");
+            const fields = Array.from(row.querySelectorAll("input.rework, select.rework"), source => {
+                const field = source.cloneNode(true);
+                field.removeAttribute("id");
+                field.className = "adminput";
+                const options = document.getElementById(source.dataset.opciones || "");
+                if (options) {
+                    field.innerHTML = options.innerHTML;
+                    field.value = source.value;
+                } else {
+                    field.value = source.defaultValue ?? source.value;
+                }
+                const label = document.createElement("label");
+                label.className = "at-admin-field";
+                const caption = document.createElement("span");
+                caption.textContent = fieldNames[source.name] || source.name;
+                label.append(caption, field);
+                form.querySelector(".botonesformulario").before(label);
+                return { source, field };
+            });
+            editDialog.querySelectorAll("[data-edit-close]").forEach(button => { button.onclick = () => editDialog.close(); });
+            form.onsubmit = event => {
+                event.preventDefault();
+                // Una vacuna que ya estaba sin lote puede seguir así; el resto es obligatorio.
+                const empty = fields.filter(({ field }) => {
+                    const missing = !field.value.trim() && field.dataset.original !== "";
+                    if (missing) field.setAttribute("aria-invalid", "true");
+                    else field.removeAttribute("aria-invalid");
+                    return missing;
+                });
+                message.textContent = empty.length ? "Completa los campos marcados." : "";
+                if (empty.length) {
+                    empty[0].field.focus();
+                    return;
+                }
+                fields.forEach(({ source, field }) => {
+                    if (source.matches("select")) source.replaceChildren(field.selectedOptions[0].cloneNode(true));
+                    source.value = field.value.trim();
+                });
+                save.click();
+            };
+            editDialog.showModal();
+            fields[0].field.focus();
+        }
+
+        dialog.querySelector('[value="cancelar"]').title = "Volver sin eliminar";
+        dialog.querySelector('[value="eliminar"]').title = "Confirmar la eliminación";
+        addTitles(root.querySelector(".at-admin-nav"));
+        addTitles(root.querySelector(".at-admin-heading"));
 
         function render() {
             if (createDialog.open && !loading.textContent && !createDialog.querySelector(".open")) createDialog.close();
@@ -447,6 +599,8 @@
             preparePageJumps();
             decorate(sidebar);
             prepareFilters();
+            addTitles(results);
+            addTitles(sidebar);
             const active = results.querySelector(".admincol.active");
             const opened = new Set(Array.from(results.querySelectorAll(
                 "#resultstable, #usuarioform:has(form), #docenteform:has(form), .admincol [id$='form'].open"
@@ -494,7 +648,7 @@
                 return;
             }
             const action = /^\$\.(Load\w+|Close\w+)\(/.exec(handler)?.[1];
-            if (forms[action] && control.matches("[data-create-view], [title='Nuevo Alumno']")) {
+            if (forms[action] && control.matches("[data-create-view], #topbar .adminbtn")) {
                 event.preventDefault();
                 event.stopImmediatePropagation();
                 const panel = root.querySelector(forms[action]);
@@ -502,13 +656,27 @@
                     status.textContent = "Espera a que termine de cargar la sección.";
                     return;
                 }
-                $(panel).empty().removeClass("open");
-                panel.after(createDialog);
-                createDialog.append(panel);
-                loading.textContent = "Cargando…";
-                createDialog.setAttribute("aria-label", control.title || control.textContent.trim());
-                createDialog.showModal();
+                formOrigins.set(forms[action], control);
+                openPanel(panel, control.textContent.trim());
                 $[action]();
+                return;
+            }
+            if (/^\$\.EditThis\(/.test(handler)) {
+                event.preventDefault();
+                event.stopImmediatePropagation();
+                openRowEditor(control.closest("tr"));
+                return;
+            }
+            // Las fichas de alumno y docente siguen su acción de Valk, pero dentro del modal.
+            const record = { LoadUsuario: "Editar alumno", ShowVaccines: "Vacunas del alumno", LoadDocente: "Editar docente" };
+            const opening = /^\$\.(\w+)\(/.exec(handler)?.[1];
+            if (record[opening] && !createDialog.contains(control)) {
+                const selector = forms[opening] || "#usuarioform";
+                const panel = root.querySelector(selector);
+                if (panel) {
+                    formOrigins.set(selector, control);
+                    openPanel(panel, record[opening]);
+                }
                 return;
             }
             if (forms[action] && !root.querySelector(forms[action])?.classList.contains("open")) {
@@ -561,6 +729,8 @@
                 delete status.dataset.error;
             }
             requests.set(xhr, action);
+            // Valk vacía la ficha al recargarla después de guardar: el modal espera abierto.
+            if (createDialog.open && forms[action] && createDialog.querySelector(forms[action])) loading.textContent = "Cargando…";
             results.setAttribute("aria-busy", "true");
             if (!batchMessage) status.textContent = writes.test(action) ? "Procesando cambios…" : "Cargando…";
         });
@@ -576,8 +746,18 @@
                 if (createDialog.open && forms[action]) loading.textContent = "No se pudo cargar el formulario.";
                 batchMessage = "No se pudo completar la operación. Intenta nuevamente.";
                 status.dataset.error = "true";
+                if (editDialog.open && writes.test(action)) {
+                    editDialog.querySelector(".at-admin-edit-message").textContent = "No se pudo guardar. Intenta nuevamente.";
+                }
             } else if (writes.test(action) && !status.dataset.error) {
                 batchMessage = "Solicitud completada.";
+                if (editDialog.open) {
+                    editDialog.close();
+                    status.focus();
+                } else if (createDialog.open && createDialog.querySelector("#usuarioform")) {
+                    if (action === "RemoveUsuario") createDialog.close();
+                    else studentsChanged = true;
+                }
             }
             if (forms[action] && xhr.status === 200) {
                 const form = root.querySelector(forms[action]);
