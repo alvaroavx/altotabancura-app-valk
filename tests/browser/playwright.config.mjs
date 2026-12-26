@@ -6,6 +6,7 @@ export default defineConfig({
   workers: 1,
   fullyParallel: false,
   retries: 0,
+  outputDir: process.env.VALK_PLAYWRIGHT_OUTPUT || 'test-results',
   timeout: 90_000,
   expect: { timeout: 20_000 },
   reporter: [['list']],
@@ -14,7 +15,7 @@ export default defineConfig({
     channel: 'chrome', // Chrome del sistema: no se descargan navegadores
     headless: true,
     acceptDownloads: true,
-    trace: 'retain-on-failure',
+    trace: 'off', // Evita guardar datos de la base restaurada en trazas.
     viewport: { width: 1280, height: 800 },
   },
 });

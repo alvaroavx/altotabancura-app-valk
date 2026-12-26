@@ -1,6 +1,7 @@
 import { test as base, expect } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
@@ -15,14 +16,22 @@ function loadEnv() {
   return { ...env, ...process.env };
 }
 export const env = loadEnv();
+let disposableVerified = false;
+function requireDisposable() {
+  if (disposableVerified) return;
+  execFileSync('bash', ['-c', 'source tests/lib/require-disposable.sh; valk_require_disposable'],
+    { cwd: projectDir, env: { ...process.env, ...env }, stdio: 'ignore' });
+  disposableVerified = true;
+}
 export const accounts = {
-  admin: { user: env.TEST_ADMIN_USERNAME || 'alvaro@avx.cl', pass: env.TEST_ADMIN_PASSWORD || 'AltoLocal2026!' },
+  admin: { user: env.TEST_ADMIN_USERNAME || 'admin.prueba@local.test', pass: env.TEST_ADMIN_PASSWORD || 'AltoLocal2026!' },
   teacher: { user: env.TEST_TEACHER_USERNAME || 'docente.prueba@local.test', pass: env.TEST_TEACHER_PASSWORD || 'DocenteLocal2026!' },
   student: { user: '99999991', pass: env.TEST_STUDENT_PASSWORD || '9999' },
 };
 
 /** Ejecuta T-SQL en la base del laboratorio y devuelve la última línea. */
 export function sql(query) {
+  requireDisposable();
   const out = execFileSync('docker', ['compose', 'exec', '-T', '-e', `SQLCMDPASSWORD=${env.MSSQL_SA_PASSWORD}`, 'sqlserver',
     '/opt/mssql-tools18/bin/sqlcmd', '-S', 'localhost', '-U', 'sa', '-No', '-b', '-d', env.APP_DB_NAME,
     '-h', '-1', '-W', '-Q', `SET NOCOUNT ON; ${query}`], { cwd: projectDir, encoding: 'utf8' });
@@ -30,8 +39,9 @@ export function sql(query) {
 }
 
 export function prepareAccounts() {
+  requireDisposable();
   if (process.env.SKIP_PREPARE_TEST_ACCOUNTS !== '1') {
-    execFileSync('./scripts/prepare-test-accounts.sh', { cwd: projectDir, stdio: 'ignore' });
+    execFileSync('./scripts/prepare-test-accounts.sh', { cwd: projectDir, stdio: 'inherit' });
   }
 }
 
@@ -49,6 +59,25 @@ export function valkAction(request) {
  * HTTP de error que la prueba no haya declarado como esperadas.
  */
 export const test = base.extend({
+  page: async ({ page }, use) => {
+    requireDisposable();
+    const enabled = process.env.VALK_JS_COVERAGE_DIR;
+    if (enabled) await page.coverage.startJSCoverage({ resetOnNavigation: false });
+    try { await use(page); }
+    finally {
+      if (enabled) {
+        const entries = await page.coverage.stopJSCoverage();
+        const safe = entries.flatMap(entry => {
+          let url;
+          try { url = new URL(entry.url); } catch { return []; }
+          if (url.hostname !== '127.0.0.1' || !/^(?:\/k\/(?:jx1\.0|jv1\.0|ja1\.0)\.js|\/gate\/js\/alto-tabancura(?:-docente|-admin)?\.js)$/.test(url.pathname)) return [];
+          const functions = entry.functions.flatMap(fn => fn.ranges.length ? [{ start: fn.ranges[0].startOffset, end: fn.ranges[0].endOffset, count: fn.ranges[0].count }] : []);
+          return [{ path: url.pathname, length: entry.source?.length ?? null, functions }];
+        });
+        writeFileSync(path.join(enabled, `${randomUUID()}.json`), JSON.stringify(safe), { mode: 0o600 });
+      }
+    }
+  },
   watch: async ({ page }, use) => {
     const problems = [];
     const expected = new Set();

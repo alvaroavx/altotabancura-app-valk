@@ -1,0 +1,7 @@
+services:
+  web:
+    image: alto-tabancura-coverage-local:latest
+    volumes:
+      - ./tests/coverage/pcov.ini:/usr/local/etc/php/conf.d/zzzz-valk-coverage.ini:ro
+      - ./tests/coverage/prepend.php:/opt/valk-coverage/prepend.php:ro
+      - ${VALK_COVERAGE_DIR}:/coverage
