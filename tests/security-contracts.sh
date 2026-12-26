@@ -12,11 +12,14 @@ set +a
 [[ -z "$database_override" ]] || APP_DB_NAME="$database_override"
 [[ -z "$base_url_override" ]] || APP_BASE_URL="$base_url_override"
 
+source tests/lib/require-disposable.sh
+valk_require_disposable
+
 base_url="${APP_BASE_URL%/}"
 admin_password="${TEST_ADMIN_PASSWORD:-AltoLocal2026!}"
 student_password="${TEST_STUDENT_PASSWORD:-9999}"
 teacher_password="${TEST_TEACHER_PASSWORD:-DocenteLocal2026!}"
-admin_username="${TEST_ADMIN_USERNAME:-alvaro@avx.cl}"
+admin_username="${TEST_ADMIN_USERNAME:-admin.prueba@local.test}"
 tmp_dir="$(mktemp -d)"
 tests_passed=0
 trap 'rm -rf "$tmp_dir"' EXIT
@@ -158,7 +161,7 @@ pass "cookie de sesión usa HttpOnly"
 grep -Eiq '^Set-Cookie:.*SameSite=Lax' "$cookie_headers" || fail "cookie de sesión sin SameSite=Lax"
 pass "cookie de sesión usa SameSite=Lax"
 
-docker compose exec -T -w /var/www/html web php < tests/session-contract.php
+docker exec -i -w /var/www/html "$VALK_TEST_WEB_CONTAINER" php < tests/session-contract.php
 pass "sesión inactiva y token CSRF se controlan correctamente"
 
 csrf_negative_cookie="$tmp_dir/csrf-negative.cookies"

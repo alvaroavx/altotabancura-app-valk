@@ -7,6 +7,9 @@ set -a; source .env; set +a
 [[ -z "$database_override" ]] || APP_DB_NAME="$database_override"
 [[ -z "$base_url_override" ]] || APP_BASE_URL="$base_url_override"
 
+source tests/lib/require-disposable.sh
+valk_require_disposable
+
 base_url="${APP_BASE_URL%/}"
 tmp_dir="$(mktemp -d)"
 trap 'rm -rf "$tmp_dir"' EXIT
@@ -62,7 +65,7 @@ reject_no_effect(){
 grep -Fq 'usuarios.length > 1' src/gate/js/jxCertificado.js || fail "cliente no conserva generación múltiple atómica"
 grep -Fq 'usuarios.length > 1' src/cache/jx1.0.js || fail "bundle no conserva generación múltiple atómica"
 if [[ "${SKIP_PREPARE_TEST_ACCOUNTS:-0}" != 1 ]]; then ./scripts/prepare-test-accounts.sh >/dev/null; fi
-admin_username="${TEST_ADMIN_USERNAME:-alvaro@avx.cl}"
+admin_username="${TEST_ADMIN_USERNAME:-admin.prueba@local.test}"
 a1="$(scalar "SELECT IdUsuario FROM dbo.Usuario WHERE Username='99999991';")"
 a2="$(scalar "SELECT IdUsuario FROM dbo.Usuario WHERE Username='99999992';")"
 b1="$(scalar "SELECT IdUsuario FROM dbo.Usuario WHERE Username='99999995';")"
@@ -87,6 +90,16 @@ reject_no_effect 403 "$teacher" GenerarCertificado idusuario "$b1" multiple 0; p
 status="$(post "$teacher" "$tmp_dir/ac10" GenerarCertificado usuarios "$a1,$a2" multiple 1)"; assert_status "$status" 200 AC-10; teacher_url="$(cat "$tmp_dir/ac10")"; pass 'AC-10 docente genera conjunto autorizado'
 reject_no_effect 403 "$teacher" GenerarCertificado usuarios "$a1,$b1" multiple 1; pass 'AC-11 conjunto mixto se rechaza atómicamente'
 status="$(post "$teacher" "$tmp_dir/ac12" GenerarCertificadoTabla usuarios "$a1,$a2")"; assert_status "$status" 200 AC-12; pass 'AC-12 docente genera tabla autorizada'
+six_ids="$(scalar "SELECT STRING_AGG(CONVERT(varchar(20),EntityId),',') WITHIN GROUP (ORDER BY FixtureKey) FROM dbo.ValkTestFixture WHERE Kind='user' AND FixtureKey IN ('99999991','99999992','99999993','99999997','99999998','99999999');")"
+[[ "$six_ids" =~ ^[0-9]+(,[0-9]+){5}$ ]] || fail 'no se identificaron seis fixtures de la universidad docente'
+status="$(post "$teacher" "$tmp_dir/six-url" GenerarCertificadoTabla usuarios "$six_ids")"; assert_status "$status" 200 'tabla de seis alumnos'
+six_url="$(cat "$tmp_dir/six-url")"
+[[ "$six_url" =~ ^http://127\.0\.0\.1:[0-9]+/o/[a-f0-9]{32}\.pdf$ ]] || fail 'URL inesperada para tabla de seis alumnos'
+status="$(curl -sS -b "$teacher" -o "$tmp_dir/six.pdf" -w '%{http_code}' "$six_url")"; assert_status "$status" 200 'descarga de tabla de seis alumnos'
+[[ "$(head -c 5 "$tmp_dir/six.pdf")" == '%PDF-' ]] || fail 'tabla de seis alumnos no es PDF'
+pdftotext -layout "$tmp_dir/six.pdf" "$tmp_dir/six.txt"
+for name in Uno Dos Tres Cuatro Cinco Seis; do grep -Fq "$name" "$tmp_dir/six.txt" || fail 'tabla no contiene los seis alumnos'; done
+pass 'docente genera y descarga tabla real con seis alumnos autorizados'
 reject_no_effect 403 "$teacher" GenerarCertificadoTabla usuarios "$a1,$b1"; pass 'AC-13 tabla mixta se rechaza atómicamente'
 reject_no_effect 404 "$teacher" GenerarCertificado idusuario 2147483647 multiple 0; pass 'AC-14 identificador inexistente se rechaza'
 reject_no_effect 400 "$teacher" GenerarCertificado usuarios "$a1,$a1" multiple 1; reject_no_effect 400 "$teacher" GenerarCertificado usuarios 'abc' multiple 1; pass 'AC-15 lista duplicada o no entera se rechaza'
@@ -94,8 +107,8 @@ status="$(curl -sS -o "$tmp_dir/ac16" -w '%{http_code}' "$own_url")"; assert_sta
 status="$(curl -sS -b "$student2" -o "$tmp_dir/ac17" -w '%{http_code}' "$own_url")"; assert_status "$status" 404 AC-17; pass 'AC-17 alumno no descarga certificado ajeno'
 status="$(curl -sS -b "$teacher" -o "$tmp_dir/ac18" -w '%{http_code}' "$teacher_url")"; assert_status "$status" 200 AC-18; [[ "$(head -c 5 "$tmp_dir/ac18")" == '%PDF-' ]] || fail AC-18; pass 'AC-18 docente descarga consolidado autorizado'
 
-mixed_id='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
-admin_sql -v TestAdminUsername="$admin_username" -Q "SET NOCOUNT ON; DELETE FROM dbo.ValkCertificateDocumentUser WHERE IdDocument IN(SELECT IdDocument FROM dbo.ValkCertificateDocument WHERE PublicId='$mixed_id'); DELETE FROM dbo.ValkCertificateDocument WHERE PublicId='$mixed_id'; INSERT dbo.ValkCertificateDocument(PublicId,PhysicalName,DownloadName,DocumentType,IdActor,Status,CompletedAt) VALUES('$mixed_id','mixed-test-nonexistent.pdf','mixed.pdf','multiple',(SELECT IdUsuario FROM dbo.Usuario WHERE Username='\$(TestAdminUsername)'),'Ready',SYSUTCDATETIME()); DECLARE @d bigint=SCOPE_IDENTITY(); INSERT dbo.ValkCertificateDocumentUser VALUES(@d,$a1),(@d,$b1);" >/dev/null
+mixed_id="$(openssl rand -hex 16)"
+admin_sql -v TestAdminUsername="$admin_username" -Q "SET NOCOUNT ON; IF EXISTS(SELECT 1 FROM dbo.ValkCertificateDocument WHERE PublicId='$mixed_id') THROW 51000,'Colisión de documento de prueba.',1; INSERT dbo.ValkCertificateDocument(PublicId,PhysicalName,DownloadName,DocumentType,IdActor,Status,CompletedAt) VALUES('$mixed_id','$mixed_id.pdf','mixed.pdf','multiple',(SELECT IdUsuario FROM dbo.Usuario WHERE Username='\$(TestAdminUsername)'),'Ready',SYSUTCDATETIME()); DECLARE @d bigint=SCOPE_IDENTITY(); INSERT dbo.ValkCertificateDocumentUser VALUES(@d,$a1),(@d,$b1);" >/dev/null
 status="$(curl -sS -b "$teacher" -o "$tmp_dir/ac19" -w '%{http_code}' "$base_url/o/$mixed_id.pdf")"; assert_status "$status" 404 AC-19; pass 'AC-19 docente no descarga consolidado mixto'
 status="$(post "$admin" "$tmp_dir/ac20" GenerarCertificado idusuario "$b1" multiple 0)"; assert_status "$status" 200 AC-20; admin_url="$(cat "$tmp_dir/ac20")"; status="$(curl -sS -b "$admin" -o "$tmp_dir/ac20.pdf" -w '%{http_code}' "$admin_url")"; assert_status "$status" 200 AC-20; pass 'AC-20 administrador opera globalmente'
 

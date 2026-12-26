@@ -6,6 +6,8 @@ base_url_override="${APP_BASE_URL:-}"
 set -a; source .env; set +a
 [[ -z "$database_override" ]] || APP_DB_NAME="$database_override"
 [[ -z "$base_url_override" ]] || APP_BASE_URL="$base_url_override"
+source tests/lib/require-disposable.sh
+valk_require_disposable
 base_url="${APP_BASE_URL%/}"; tmp_dir="$(mktemp -d)"; workers=4
 trap 'rm -rf "$tmp_dir"' EXIT
 

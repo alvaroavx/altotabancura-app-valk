@@ -1,8 +1,9 @@
 import { test, expect, accounts, login, prepareAccounts, ajaxIdle, search, sql } from './helpers.mjs';
 
 test.beforeAll(() => prepareAccounts());
+const createdVaccines = [];
 test.afterAll(() => {
-  sql("DELETE v FROM dbo.Vacuna v WHERE v.Vacuna LIKE 'Valk QA %' AND NOT EXISTS(SELECT 1 FROM dbo.UsuarioVacuna uv WHERE uv.IdVacuna=v.IdVacuna);");
+  for (const id of createdVaccines) sql(`DELETE FROM dbo.Vacuna WHERE IdVacuna=${id} AND NOT EXISTS(SELECT 1 FROM dbo.UsuarioVacuna WHERE IdVacuna=${id});`);
   prepareAccounts();
 });
 
@@ -36,6 +37,8 @@ test('B-06 una vacuna sin lote se edita sin inventar un lote', async ({ page, wa
   const name = `Valk QA ${Date.now()}`;
   sql(`INSERT dbo.Vacuna(Vacuna, Folio, IdEstado) VALUES('${name}', '', 1);`);
   const id = sql(`SELECT MAX(IdVacuna) FROM dbo.Vacuna WHERE Vacuna='${name}';`);
+  if (!/^\d+$/.test(id)) throw new Error('No se identificó la vacuna creada');
+  createdVaccines.push(id);
   await login(page, accounts.admin);
   const vacunas = page.getByRole('navigation', { name: 'Secciones de administración' }).getByRole('button', { name: 'Vacunas', exact: true });
   await vacunas.click();

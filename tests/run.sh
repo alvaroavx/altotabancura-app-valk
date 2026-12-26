@@ -12,11 +12,14 @@ set +a
 [[ -z "$database_override" ]] || APP_DB_NAME="$database_override"
 [[ -z "$base_url_override" ]] || APP_BASE_URL="$base_url_override"
 
+source tests/lib/require-disposable.sh
+valk_require_disposable
+
 base_url="${APP_BASE_URL%/}"
 admin_password="${TEST_ADMIN_PASSWORD:-AltoLocal2026!}"
 student_password="${TEST_STUDENT_PASSWORD:-9999}"
 teacher_password="${TEST_TEACHER_PASSWORD:-DocenteLocal2026!}"
-admin_username="${TEST_ADMIN_USERNAME:-alvaro@avx.cl}"
+admin_username="${TEST_ADMIN_USERNAME:-admin.prueba@local.test}"
 tmp_dir="$(mktemp -d)"
 tests_passed=0
 certificate_baseline=""
@@ -158,13 +161,13 @@ grep -qx 'sqlserver' <<<"$running_services" || fail "SQL Server no está ejecut�
 grep -qx 'web' <<<"$running_services" || fail "El servidor web no está ejecutándose"
 pass "servicios Docker en ejecución"
 
-missing_extensions="$(docker compose exec -T web php -r '
+missing_extensions="$(docker exec "$VALK_TEST_WEB_CONTAINER" php -r '
 $required = ["sqlsrv", "pdo_sqlsrv", "gd", "mbstring", "curl", "openssl", "zip"];
 echo implode(",", array_values(array_filter($required, fn($name) => !extension_loaded($name))));
 ')"
 assert_eq "" "$missing_extensions" "PHP tiene todas las extensiones requeridas"
 
-docker compose exec -T -w /var/www/html web php < tests/php85-compat.php
+docker exec -i -w /var/www/html "$VALK_TEST_WEB_CONTAINER" php < tests/php85-compat.php
 pass "runtime, codificación, PDF y XLSX son compatibles con PHP 8.5"
 
 if [[ "${SKIP_PREPARE_TEST_ACCOUNTS:-0}" != 1 ]]; then
@@ -302,9 +305,9 @@ assert_contains "$admin_dashboard" '$.LoadAdmin()' "administrador carga el conte
 post_action "$admin_cookie" "$admin_content" LoadAdmin
 assert_contains "$admin_dashboard" "Nuevo Alumno" "administrador accede a los controles de su panel"
 
-crud_name_initial="Valk QA CRUD Inicial"
-crud_name_updated="Valk QA CRUD Modificada"
-admin_sqlcmd -Q "SET NOCOUNT ON; DELETE FROM dbo.Universidad WHERE Nombre IN ('$crud_name_initial','$crud_name_updated');" >/dev/null
+crud_name_initial="Valk QA ${VALK_TEST_RUN_ID:0:12} inicial"
+crud_name_updated="Valk QA ${VALK_TEST_RUN_ID:0:12} modificada"
+[[ "$(sql_scalar "SELECT COUNT(*) FROM dbo.Universidad WHERE Nombre IN ('$crud_name_initial','$crud_name_updated');")" == 0 ]] || fail 'colisión de universidad de prueba'
 post_action "$admin_cookie" "$tmp_dir/admin-university-create.html" CreateModifyUniversidad \
     IdUniversidad 0 Nombre "$crud_name_initial"
 crud_university_id="$(sql_scalar "SELECT IdUniversidad FROM dbo.Universidad WHERE Nombre='$crud_name_initial';")"

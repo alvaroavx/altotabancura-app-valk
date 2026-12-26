@@ -1,11 +1,13 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+cd "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+source tests/lib/valk-http.sh
+
 base_url="${APP_BASE_URL%/}"
 student_username="${TEST_STUDENT_USERNAME:-99999991}"
 student_password="${TEST_STUDENT_PASSWORD:-9999}"
-student_id="${TEST_STUDENT_ID:-10}"
-tmp_dir="$(mktemp -d)"
+student_id="${TEST_STUDENT_ID:-$(scalar "SELECT EntityId FROM dbo.ValkTestFixture WHERE Kind='user' AND FixtureKey='99999991';")}"
 trap 'rm -rf "$tmp_dir"' EXIT
 
 [[ "$base_url" =~ ^http://127\.0\.0\.1:[0-9]+$ ]] || { echo 'ERROR: smoke test sólo localhost.' >&2; exit 1; }

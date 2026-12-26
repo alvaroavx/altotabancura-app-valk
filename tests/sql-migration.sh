@@ -6,20 +6,34 @@ project_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$project_dir"
 set -a; source .env; set +a
 
-qa_db="alto_tabancura_migration_qa"
+run_id="$(openssl rand -hex 16)"
+qa_db="alto_tabancura_disposable_${run_id}"
 [[ "${APP_ENV:-}" == local ]] || { echo "ERROR: prueba sólo local" >&2; exit 1; }
-[[ "$qa_db" == alto_tabancura_migration_qa ]] || exit 1
+[[ "${APP_DB_HOST:-}" == sqlserver && "$run_id" =~ ^[a-f0-9]{32}$ ]] || exit 1
 [[ "$APP_DB_USER" =~ ^[A-Za-z][A-Za-z0-9_]{2,63}$ ]] || { echo "ERROR: APP_DB_USER inválido" >&2; exit 1; }
 [[ "$BACKUP_FILE" =~ ^[A-Za-z0-9._-]+\.bak$ ]] || { echo "ERROR: BACKUP_FILE inválido" >&2; exit 1; }
 
 sqlcmd=(docker compose exec -T -e "SQLCMDPASSWORD=$MSSQL_SA_PASSWORD" sqlserver /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -No -b)
 backup_path="/var/opt/mssql/backup/$BACKUP_FILE"
 tmp_dir="$(mktemp -d)"
+umask 077
+mkdir -p data/inspection
+manifest="data/inspection/migration-run-${run_id}.txt"
+[[ ! -e "$manifest" ]] || { echo 'ERROR: colisión de manifiesto.' >&2; exit 1; }
+printf 'run_id=%s\ndatabase=%s\nstate=preparing\n' "$run_id" "$qa_db" > "$manifest"
+existing="$("${sqlcmd[@]}" -h -1 -W -Q "SET NOCOUNT ON; SELECT COUNT(*) FROM sys.databases WHERE name=N'$qa_db';" | tr -d '[:space:]')"
+[[ "$existing" == 0 ]] || { echo 'ERROR: colisión de base; no se modificará.' >&2; exit 1; }
 
 drop_qa(){
-  printf "IF DB_ID(N'%s') IS NOT NULL BEGIN ALTER DATABASE [%s] SET SINGLE_USER WITH ROLLBACK IMMEDIATE; DROP DATABASE [%s]; END;\nGO\n" "$qa_db" "$qa_db" "$qa_db" | "${sqlcmd[@]}" >/dev/null
+  printf "IF DB_ID(N'%s') IS NOT NULL BEGIN IF NOT EXISTS (SELECT 1 FROM [%s].sys.extended_properties WHERE class=0 AND name=N'AVX.Valk.TestRun' AND CONVERT(varchar(32),value)=N'%s') THROW 51000,'Marca no coincide.',1; ALTER DATABASE [%s] SET SINGLE_USER WITH ROLLBACK IMMEDIATE; DROP DATABASE [%s]; END;\nGO\n" "$qa_db" "$qa_db" "$run_id" "$qa_db" "$qa_db" | "${sqlcmd[@]}" >/dev/null
 }
-cleanup(){ drop_qa || true; rm -rf "$tmp_dir"; }
+cleanup(){
+  local status=$?
+  trap - EXIT
+  if drop_qa; then printf 'state=removed\n' >> "$manifest"; else echo "ERROR: revisar copia de migración en $manifest" >&2; status=1; fi
+  rm -rf "$tmp_dir"
+  exit "$status"
+}
 trap cleanup EXIT
 
 restore_qa(){
@@ -28,8 +42,10 @@ restore_qa(){
   printf "RESTORE VERIFYONLY FROM DISK=N'%s';\nGO\n" "$backup_path" | "${sqlcmd[@]}" >/dev/null
   printf "RESTORE FILELISTONLY FROM DISK=N'%s';\nGO\n" "$backup_path" | "${sqlcmd[@]}" -h -1 -W -s '|' > "$filelist"
   while IFS='|' read -r logical_name _ file_type _; do
-    logical_name="$(printf '%s' "$logical_name" | xargs)"; file_type="$(printf '%s' "$file_type" | xargs)"
+    logical_name="${logical_name#"${logical_name%%[![:space:]]*}"}"; logical_name="${logical_name%"${logical_name##*[![:space:]]}"}"
+    file_type="${file_type//[[:space:]]/}"
     [[ "$file_type" == D || "$file_type" == L ]] || continue
+    [[ "$logical_name" =~ ^[A-Za-z0-9_.\ -]+$ ]] || { echo 'ERROR: nombre lógico no admitido.' >&2; exit 1; }
     logical_name="${logical_name//\'/\'\'}"
     if [[ "$file_type" == D ]]; then
       data_index=$((data_index+1)); extension=ndf; [[ $data_index -eq 1 ]] && extension=mdf
@@ -44,6 +60,7 @@ restore_qa(){
   {
     printf "RESTORE DATABASE [%s] FROM DISK=N'%s' WITH %s RECOVERY,STATS=20;\nGO\n" "$qa_db" "$backup_path" "$moves"
     printf "ALTER DATABASE [%s] SET COMPATIBILITY_LEVEL=130;\nGO\nUSE [%s];\n" "$qa_db" "$qa_db"
+    printf "EXEC sys.sp_addextendedproperty @name=N'AVX.Valk.TestRun', @value=N'%s';\n" "$run_id"
     printf "IF NOT EXISTS(SELECT 1 FROM sys.database_principals WHERE name=N'%s') CREATE USER [%s] FOR LOGIN [%s];\n" "$APP_DB_USER" "$APP_DB_USER" "$APP_DB_USER"
     printf "ELSE ALTER USER [%s] WITH LOGIN=[%s];\n" "$APP_DB_USER" "$APP_DB_USER"
     printf "GRANT CONNECT TO [%s]; GRANT EXECUTE TO [%s];\nGO\n" "$APP_DB_USER" "$APP_DB_USER"

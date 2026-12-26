@@ -6,7 +6,7 @@ cd "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 source tests/lib/valk-http.sh
 trap 'rm -rf "$tmp_dir"' EXIT
 
-output_pdfs(){ docker compose exec -T web sh -c 'd="${APP_OUTPUT_DIR:-out/}"; case "$d" in /*) ;; *) d="/var/www/html/$d";; esac; find "$d" -maxdepth 1 -name "*.pdf" 2>/dev/null | wc -l' | tr -d '\r '; }
+output_pdfs(){ docker exec "$VALK_TEST_WEB_CONTAINER" sh -c 'd="${APP_OUTPUT_DIR:-out/}"; case "$d" in /*) ;; *) d="/var/www/html/$d";; esac; find "$d" -maxdepth 1 -name "*.pdf" 2>/dev/null | wc -l' | tr -d '\r '; }
 is_pdf(){ [[ "$(head -c 5 "$1")" == "%PDF-" ]]; }
 emit(){ # emit <jar> <id-alumno> → imprime la ruta /o/<id>.pdf
   local status body="$tmp_dir/emit-$RANDOM"

@@ -8,10 +8,10 @@ source tests/lib/valk-http.sh
 
 run_id="$(date +%s)$RANDOM"
 qa_vaccine="Valk QA $run_id"
-student_id=""; provisional_id=""
+student_id=""; provisional_id=""; qa_id=""
 cleanup(){
   [[ -z "$provisional_id" ]] || scalar "DELETE FROM dbo.UsuarioVacuna WHERE IdUsuarioVacuna=$provisional_id;" >/dev/null 2>&1 || true
-  scalar "DELETE v FROM dbo.Vacuna v WHERE v.Vacuna LIKE 'Valk QA %' AND NOT EXISTS(SELECT 1 FROM dbo.UsuarioVacuna uv WHERE uv.IdVacuna=v.IdVacuna);" >/dev/null 2>&1 || true
+  [[ ! "$qa_id" =~ ^[0-9]+$ ]] || scalar "DELETE FROM dbo.Vacuna WHERE IdVacuna=$qa_id AND NOT EXISTS(SELECT 1 FROM dbo.UsuarioVacuna WHERE IdVacuna=$qa_id);" >/dev/null 2>&1 || true
   rm -rf "$tmp_dir"
 }
 trap cleanup EXIT

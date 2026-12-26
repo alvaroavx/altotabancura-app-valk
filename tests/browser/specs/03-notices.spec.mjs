@@ -55,7 +55,7 @@ test('B-04 un 400 real del servidor (alumno sin vacunas) se informa', async ({ p
   await login(page, accounts.student);
   // Sin vacunas, la emisión se rechaza en la autorización (400).
   const { sql } = await import('./helpers.mjs');
-  sql("DELETE uv FROM dbo.UsuarioVacuna uv JOIN dbo.Usuario u ON u.IdUsuario=uv.IdUsuario WHERE u.Username='99999991';");
+  sql("DELETE uv FROM dbo.UsuarioVacuna uv JOIN dbo.ValkTestFixture f ON f.Kind='user' AND f.FixtureKey='99999991' AND f.EntityId=uv.IdUsuario;");
   try {
     await page.locator('#certificado_button').click();
     await expect(notice(page)).toContainText('La solicitud no es válida.');

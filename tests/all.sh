@@ -5,12 +5,19 @@
 set -uo pipefail
 cd "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
+database_override="${APP_DB_NAME:-}"; base_url_override="${APP_BASE_URL:-}"
+set -a; source .env; set +a
+[[ -z "$database_override" ]] || APP_DB_NAME="$database_override"
+[[ -z "$base_url_override" ]] || APP_BASE_URL="$base_url_override"
+source tests/lib/require-disposable.sh
+valk_require_disposable || exit 1
+
 # Las suites comparten la base del laboratorio: no se pueden correr dos a la vez.
 exec 9>tests/.lock
 flock -n 9 || { echo "Otra ejecución de pruebas está en curso (tests/.lock)." >&2; exit 1; }
 
-suites=(bundles.sh run.sh certificate-authorization.sh security-contracts.sh dispatcher-admin-denials.sh
-        certificate-concurrency.sh certificate-download.sh admin-vaccines.sh)
+suites=(bundles.sh run.sh state-a-smoke.sh certificate-authorization.sh security-contracts.sh dispatcher-admin-denials.sh
+        certificate-concurrency.sh certificate-download.sh admin-vaccines.sh admin-crud.sh sql-migration.sh)
 failed=()
 for suite in "${suites[@]}"; do
     echo "=== $suite"
