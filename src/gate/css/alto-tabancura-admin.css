@@ -607,6 +607,8 @@ body:has(.at-admin) #at-back-to-top:not([hidden])::before { content: ''; width: 
 }
 
 #docentes.at-admin .at-admin-heading .adminbtn[hidden] { display: none; }
+/* "Nuevo Alumno" ya está en el encabezado, como en las demás vistas. */
+#docentes.at-admin #topbar .adminbtn[onclick^="$.LoadAlumnoForm("] { display: none; }
 .at-admin .at-admin-heading { justify-content: space-between; }
 .at-admin #at-admin-create { width: min(560px, 94vw); max-height: 90dvh; margin: auto; overflow: auto; }
 /* Ancho para que cada dosis quepa en una fila. */
