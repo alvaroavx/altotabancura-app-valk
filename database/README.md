@@ -1,52 +1,53 @@
-# Base de datos de Alto Tabancura
+# Base de datos
 
-Esta carpeta permite reconstruir localmente la base original sin usar el respaldo histórico.
+| Carpeta | Contenido |
+|---|---|
+| `baseline/` | Esquema, funciones y procedimientos originales |
+| `migrations/` | Cambios posteriores, en orden |
+| `seeds/` | Estados, perfiles y datos ficticios |
+| `tests/` | Contratos del esquema y regresión de certificados |
 
-## Estados soportados
+La definición vigente de un procedimiento es la de la **última** migración que lo toca; si ninguna lo toca, la de `baseline/`.
 
-- **A — original:** `./scripts/database-rebuild.sh alto_tabancura_disposable_original baseline`
-- **B — Valk 1.1:** `./scripts/database-rebuild.sh alto_tabancura_disposable_valk11 valk11`
+## Migraciones
 
-El nombre debe comenzar con `alto_tabancura_disposable_`. El instalador rechaza bases existentes. La eliminación exige repetir literalmente el nombre:
+Las tres están instaladas en producción. Se ejecutan como `db_owner`, en orden, y se pueden repetir **en ese mismo orden**.
+
+| Migración | Qué instala | Reversa |
+|---|---|---|
+| `001_valk11_certificate_authorization.sql` | Autorización y registro de certificados: dos tablas y cinco procedimientos | No tiene |
+| `002_rendimiento_consultas.sql` | Seis índices, `Fn_PatronBusqueda` y consultas más rápidas | `002_rendimiento_consultas_reversa.sql` |
+| `003_correccion_busqueda.sql` | Páginas completas y búsqueda por todas las palabras | Ejecutar otra vez la 002 |
+
+Una migración nueva:
+
+- Usa el número siguiente, se puede repetir y deja su versión en una propiedad extendida.
+- Explica al inicio qué cambia, qué requiere y cómo se revierte.
+- Funciona en SQL Server 2016.
+- Se agrega a la lista de `scripts/create-test-copy.sh`, a esta tabla y a [Modelo de datos](../docs/03-modelo-datos.md).
+
+## Reconstruir sin respaldo
+
+Crea una base vacía con datos ficticios, solo en el laboratorio:
+
+```bash
+./scripts/database-rebuild.sh alto_tabancura_disposable_original baseline   # original
+./scripts/database-rebuild.sh alto_tabancura_disposable_valk11 valk11       # original + 001
+```
+
+La 002 y la 003 se aplican después, con `sqlcmd`. El nombre debe comenzar con `alto_tabancura_disposable_` y no se reemplaza una base existente. Para eliminarla:
 
 ```bash
 ./scripts/database-drop-disposable.sh alto_tabancura_disposable_original \
   --confirm-drop=alto_tabancura_disposable_original
 ```
 
-## Orden de instalación
-
-1. `baseline/schema/001_tables.sql`
-2. claves foráneas e índices
-3. funciones y procedimientos
-4. propiedades extendidas y permisos mínimos
-5. `seeds/001_structural.sql` y `seeds/002_fixtures.sql`
-6. contratos de `tests/baseline_contracts.sql`
-7. opcionalmente, `migrations/001_valk11_certificate_authorization.sql`
-8. opcionalmente, `migrations/002_rendimiento_consultas.sql` (índices y consultas; reversa en `002_rendimiento_consultas_reversa.sql`)
-9. opcionalmente, `migrations/003_correccion_busqueda.sql` (páginas completas y búsqueda por todas las palabras; se revierte ejecutando otra vez la 002)
-
-`baseline/manifest/` contiene inventarios verificables extraídos de catálogos SQL Server. No hay vistas, tipos definidos por usuario, secuencias, sinónimos, triggers de base, módulos cifrados ni full-text en la referencia restaurada.
-
-## Fidelidad y respaldo
-
-La comparación contra una restauración local se ejecuta con:
+## Comparar
 
 ```bash
-./scripts/database-compare-schema.sh \
-  alto_tabancura_disposable_extract \
-  alto_tabancura_disposable_original
+./scripts/database-compare-schema.sh <base_1> <base_2>
 ```
 
-Compara configuración, objetos, columnas, identidades, defaults, claves, FKs, índices, parámetros, propiedades y definiciones normalizadas de módulos. Ignora sólo CRLF/LF y espacios finales. Los seeds son ficticios y deliberadamente no reproducen datos históricos.
+Compara objetos, columnas, claves, índices, parámetros y código. `database-inventory.sh` y `database-extract-baseline.sh` obtienen los inventarios de `baseline/manifest/`. Todos exigen bases desechables locales.
 
-El `.bak` sigue siendo la alternativa para reproducir historia. Debe permanecer en `data/`, fuera de Git, y nunca es requisito del rebuild.
-
-## Seguridad operacional
-
-- Sólo `APP_ENV=local`.
-- No se sobreescribe ni elimina una base implícitamente.
-- La cuenta de aplicación obtiene `CONNECT` y `EXECUTE`, no lectura directa general.
-- Las contraseñas de fixtures llegan como variables SQLCMD y no dependen del RUT.
-- No ejecutar estos scripts contra producción.
-
+Ningún script de esta sección se ejecuta contra producción.

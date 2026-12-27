@@ -1,59 +1,63 @@
----
-doc: modelo-de-datos
-lectura_previa: 01-arquitectura.md
-fuente_autoritativa: ../database/baseline/
-estado: verificado contra restauración local 2026-11-09
----
-
 # 03 · Modelo de datos
 
-El esquema original está versionado en `database/baseline/`. Este documento resume el modelo; los tipos, nulabilidad, defaults, claves e índices exactos se consultan en los SQL y en `database/baseline/manifest/`.
-
-## Modelo verificado
+El esquema vive en `database/`: `baseline/` tiene la base original y `migrations/` los cambios posteriores. Producción tiene aplicadas las tres migraciones. Ver [database/README.md](../database/README.md).
 
 ```mermaid
 erDiagram
-    ESTADO ||--o{ UNIVERSIDAD : clasifica
-    ESTADO ||--o{ SEDE : clasifica
-    ESTADO ||--o{ CARRERA : clasifica
-    ESTADO ||--o{ USUARIO : clasifica
-    ESTADO ||--o{ VACUNA : clasifica
-    UNIVERSIDAD ||--o{ SEDE : contiene
+    UNIVERSIDAD ||--o{ SEDE : tiene
     SEDE ||--o{ USUARIO : agrupa
     CARRERA ||--o{ USUARIO : cursa
-    USUARIOTIPO ||--o{ USUARIO : perfila
+    USUARIOTIPO ||--o{ USUARIO : define
     USUARIO ||--o{ USUARIOVACUNA : recibe
     VACUNA ||--o{ USUARIOVACUNA : registra
     USUARIO ||--o{ CERTIFICADO : emite
+    USUARIO ||--o{ VALKCERTIFICATEDOCUMENT : solicita
+    VALKCERTIFICATEDOCUMENT ||--o{ VALKCERTIFICATEDOCUMENTUSER : incluye
+    USUARIO ||--o{ VALKCERTIFICATEDOCUMENTUSER : figura
 ```
 
-| Tabla | Identidad/PK | Responsabilidad | Observación |
-|---|---|---|---|
-| `Estado` | PK `IdEstado`, sin identity | publicado/eliminado/removido | seed estructural |
-| `Universidad` | identity/PK | institución | `Nombre`, `NombreLargo`, estado |
-| `Sede` | identity/PK | sede de universidad | FK universidad/estado |
-| `Carrera` | identity/PK | catálogo de carreras | no existe tabla puente Carrera–Sede |
-| `UsuarioTipo` | identity/PK | Alumno/Docente/Administrador | seed estructural |
-| `Usuario` | identity/PK | identidad, perfil y credencial | `FechaNacimiento` es `varchar(20)`; password SHA-1 queda materializado en `varchar(200)` |
-| `Vacuna` | identity/PK | vacuna/lote | estado lógico |
-| `UsuarioVacuna` | identity sin PK | dosis por alumno | no tiene PK/unique en el original; FKs a usuario/vacuna |
-| `Certificado` | identity/PK | emisión histórica | FK nullable a usuario; hash, fecha y nombre de archivo |
-| `sysdiagrams` | identity/PK + unique | soporte de diagramas SQL Server | no es dominio clínico |
+| Tabla | Contenido |
+|---|---|
+| `Estado` | 1 Publicado, 2 Eliminado, 3 Removido |
+| `UsuarioTipo` | 1 Alumno, 2 Docente, 3 Administrador |
+| `Usuario` | Alumnos, docentes y administradores. `FechaNacimiento` es texto; `Password` es SHA-1 |
+| `Universidad`, `Sede`, `Carrera` | Catálogos. No hay relación directa entre carrera y sede |
+| `Vacuna` | Vacuna y lote (`Folio`) |
+| `UsuarioVacuna` | Dosis. No tiene clave primaria |
+| `Certificado` | Una fila por alumno y emisión |
+| `ValkCertificateDocument` | Documento emitido: identificador público, tipo, autor y estado `Pending`, `Ready` o `Failed` |
+| `ValkCertificateDocumentUser` | Alumnos incluidos en el documento |
 
-## Relaciones y objetos
+`Estado` clasifica además a las tablas de catálogos y usuarios. `sysdiagrams` pertenece a SQL Server. La universidad de un usuario se obtiene por su sede.
 
-Hay 12 FKs confiables, 9 PK, una restricción única, 5 defaults y 3 índices no-clave: `IX_Usuario(Username)`, `IX-Usuario-TipoUsuario` y `IX_UsuarioVacuna(IdUsuario)`. No hay vistas, secuencias, UDT, sinónimos, checks originales ni triggers. La reconstrucción completa está en `database/README.md`.
+## Procedimientos que usa la aplicación
 
-## Valk 1.1
+| Área | Procedimientos |
+|---|---|
+| Ingreso | `spRec_Usuario_Autentificar` |
+| Alumnos y docentes | `spSel_Usuario_Paginado`, `spSel_Usuario_Total`, `spSel_Usuario`, `spSel_Usuario_Rut`, `spSel_Usuario_Certificado`, `spSel_Docente`, `spIns_Usuario`, `spDel_Usuario` |
+| Dosis | `spSel_Usuario_Vacunas`, `spSel_VacunaUltima`, `spIns_UsuarioVacuna`, `spDel_UsuarioVacuna` |
+| Catálogos | `spSel_*`, `spIns_*` y `spDel_*` de Universidad, Sede, Carrera y Vacuna, más `spSel_UniversidadSedes`, `spSel_CarreraBySede` y `spSel_SedeByCarrera` |
+| Certificados | `spValk11_AutorizarUsuarios`, `spValk11_CertificadoIniciar`, `spValk11_CertificadoCompletar`, `spValk11_CertificadoFallar`, `spValk11_CertificadoDescargar`, `spSel_Usuario_CertificadoTabla` |
 
-La migración añade `ValkCertificateDocument` y `ValkCertificateDocumentUser`, cinco procedimientos `spValk11_*`, restricciones e índices. No forman parte del baseline original. El estado A contiene sólo el modelo anterior; el estado B aplica `database/migrations/001_valk11_certificate_authorization.sql` encima.
+El framework nombra otros procedimientos que no existen en la base, como los de permisos, recuperación de contraseña y registro de actividad.
 
-## Datos
+## Comportamientos que conviene conocer
 
-- Estructurales versionados: estados y perfiles.
-- Ficticios versionados: dos universidades, sedes y carreras; docentes, alumnos, vacunas y dosis inventados.
-- Históricos: permanecen sólo en respaldos/ambientes autorizados y no se incorporan a Git.
+- `spIns_Usuario` crea y edita alumnos y docentes, pero **no administradores**: esas cuentas se crean por SQL.
+- Al editar un alumno, el usuario y la contraseña se calculan con el RUT que tenía **antes** de guardar. Si se corrige el RUT, hay que guardar la ficha dos veces para que el ingreso use el nuevo.
+- `spIns_UsuarioVacuna` con Id `0` inserta de inmediato una dosis «SIN INFORMACIÓN» con la fecha de hoy. La interfaz la completa después.
+- La búsqueda exige todas las palabras, cada una en nombre, apellido o RUT, sin distinguir mayúsculas ni tildes. Cada alumno aparece una vez.
+- El administrador ve alumnos publicados y eliminados; alumno y docente, solo publicados.
 
-## Límites
+## Índices agregados
 
-La equivalencia fue demostrada contra la restauración local, no contra producción. Antes de desplegar debe comprobarse deriva de metadatos mediante una consulta read-only autorizada.
+`IX_Usuario_Rut`, `IX_Usuario_Filtros`, `IX_Usuario_Listado`, `IX_UsuarioVacuna_IdUsuarioVacuna`, `IX_UsuarioVacuna_IdVacuna` e `IX_UsuarioVacuna_Fecha` sostienen la búsqueda, los conteos y la edición de dosis.
+
+## Versión instalada
+
+```sql
+SELECT name, value FROM sys.extended_properties WHERE class = 0 AND name LIKE N'AVX.%';
+```
+
+Debe mostrar `AVX.Rendimiento.Version` = `003` y `AVX.Valk11.CertificateAuthorization.SchemaVersion` = `1.1.0-certificate-authorization.1`.
