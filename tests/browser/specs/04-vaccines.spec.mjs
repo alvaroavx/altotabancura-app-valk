@@ -17,10 +17,10 @@ test('B-05 agregar una dosis y cambiar solo su fecha la guarda', async ({ page, 
   await page.locator('#resultstable [onclick^="$.LoadUsuario("]').first().click();
   await expect(page.locator('#usuarioform')).toHaveClass(/open/);
   await ajaxIdle(page);
-  await page.locator('#editvaccines').click();
+  await page.getByRole('tab', { name: /^Vacunas/ }).click();
   const rows = page.locator('#vacunasformulario div.vacunarow');
   await expect(rows).toHaveCount(before);
-  await rows.last().locator('[onclick^="$.AddVaccine("]').click();
+  await page.locator('#vacunasformulario').getByRole('button', { name: 'Agregar otra Vacuna' }).click();
   await expect(rows).toHaveCount(before + 1);
   await ajaxIdle(page);
 

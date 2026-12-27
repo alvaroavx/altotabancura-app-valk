@@ -34,10 +34,9 @@ test('todos los botones del portal de administración explican qué hacen', asyn
   await check(page, 'alumno seleccionado');
   await page.getByRole('button', { name: 'Editar este Usuario' }).click();
   await ajaxIdle(page);
-  await expect(page.locator('#editvaccines')).toHaveAttribute('title', 'Ver y editar las vacunas de este alumno');
+  await expect(page.getByRole('tab', { name: /^Vacunas/ })).toHaveAttribute('title', 'Ver y editar las vacunas de este alumno');
   await check(page, 'ficha del alumno');
-  await page.locator('#editvaccines').click();
-  await expect(page.locator('#editvaccines')).toHaveAttribute('title', 'Ocultar las vacunas de este alumno');
+  await page.getByRole('tab', { name: /^Vacunas/ }).click();
   await check(page, 'vacunas del alumno');
   await page.locator('#usuarioform').getByRole('button', { name: 'Eliminar', exact: true }).click();
   await expect(page.locator('#at-admin-delete')).toBeVisible();

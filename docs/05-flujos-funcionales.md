@@ -281,13 +281,13 @@ Universidades, sedes, carreras y vacunas comparten el mismo patrón:
 flowchart LR
     A["Load&lt;X&gt;Admin()"] --> B["tabla con DataTables<br/>+ inputs .rework ocultos"]
     B --> C{"acción"}
-    C -->|"✏️ EditThis(elem)"| D["alterna clases:<br/>.view ↔ .rework<br/>(edición inline, sin AJAX)"]
+    C -->|"✏️ EditThis(elem)"| D["modal con los campos .rework<br/>de la fila (alto-tabancura-admin.js)"]
     D --> E["SaveX() → CreateModifyX<br/>→ spIns_X (upsert)"]
     C -->|"➕ Load&lt;X&gt;Form()"| F["formulario de alta<br/>Id&lt;X&gt; = 0"]
     F --> E
     C -->|"🗑️ DeleteX()"| G{"¿Cantidad == 0?"}
     G -->|"sí: el ícono existe"| H["RemoveX → spDel_X"]
-    G -->|"no: el ícono no se pinta"| I["🚫 no eliminable"]
+    G -->|"no: botón gris con el motivo"| I["🚫 no eliminable"]
     E --> A
     H --> A
 ```

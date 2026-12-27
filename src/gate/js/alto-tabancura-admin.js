@@ -107,7 +107,7 @@
         let previousPanels = new Set();
         let fieldCount = 0;
         let batchMessage = "";
-        const formOrigins = new Map();
+        let formOrigin;
 
         const menu = root.querySelector("#at-admin-menu");
         const toggle = root.querySelector("#at-admin-menu-toggle");
@@ -450,7 +450,7 @@
                     control.classList.add("at-admin-danger");
                 }
             });
-            container.querySelectorAll("form input:not([type=hidden]), form select, .vacunarow input, .vacunarow select, #alumno, #sidebar input[type=date]").forEach(field => {
+            container.querySelectorAll("form input:not([type=hidden]), form select, .formulario:not(tr) > input:not([type=hidden]), .formulario:not(tr) > select, .vacunarow input, .vacunarow select, #alumno, #sidebar input[type=date]").forEach(field => {
                 if (field.dataset.atField || field.labels?.length) return;
                 const text = fieldNames[field.name] || field.getAttribute("placeholder") ||
                     (field.type === "date" ? field.parentElement.textContent.trim() : "");
@@ -465,6 +465,9 @@
                 wrapper.append(caption, field);
                 field.setAttribute("aria-labelledby", caption.id);
             });
+            // El icono acompaña al texto del botón; no debe sumarse a su nombre accesible.
+            container.querySelectorAll(".botonesformulario .icon").forEach(icon => icon.setAttribute("aria-hidden", "true"));
+            container.querySelectorAll("input[name=fechanacimiento][onfocus]").forEach(keepBirthDate);
             container.querySelectorAll("table").forEach(table => {
                 const headers = Array.from(table.tHead?.rows[0]?.cells || [], cell => cell.textContent.trim());
                 if (!headers.length) return;
@@ -488,17 +491,135 @@
                     });
                 }
             });
+            // El servidor omite "Eliminar" en los registros en uso: se muestra inactivo y con el motivo.
+            container.querySelectorAll(":is(#universidadtable,#sedetable,#carrerastable,#vacunastable) .formbotones.view:not([data-at-uses])").forEach(actions => {
+                const uses = parseInt(actions.closest("tr").querySelector('[data-at-label="Usos"]')?.textContent, 10);
+                if (Number.isNaN(uses)) return;
+                actions.dataset.atUses = uses;
+                if (!uses || actions.querySelector("[onclick^='$.Delete']")) return;
+                const blocked = document.createElement("div");
+                blocked.className = "icon small at-admin-icon-action at-admin-in-use";
+                blocked.title = "No se puede eliminar: tiene " + uses + (uses === 1 ? " uso" : " usos");
+                blocked.dataset.atLabel = "Eliminar";
+                blocked.setAttribute("role", "button");
+                blocked.setAttribute("aria-disabled", "true");
+                blocked.setAttribute("aria-label", blocked.title);
+                blocked.tabIndex = 0;
+                blocked.innerHTML = '<div class="trash"></div>';
+                actions.append(blocked);
+            });
             container.querySelector("#todos")?.setAttribute("aria-label", "Seleccionar esta página");
             ["#usermessage", ".usermessage"].forEach(selector => {
                 container.querySelectorAll(selector).forEach(element => element.setAttribute("role", "status"));
             });
         }
 
+        /**
+         * Valk cambia este campo de texto a fecha al enfocarlo y el navegador descarta "01-01-2000",
+         * de modo que guardar borraba la fecha. Se convierte al enfocar y, si no cambió, se repone tal cual.
+         */
+        function keepBirthDate(field) {
+            field.removeAttribute("onfocus");
+            const original = field.value;
+            const parts = /^(\d{2})[-/](\d{2})[-/](\d{4})$/.exec(original);
+            const iso = parts ? parts[3] + "-" + parts[2] + "-" + parts[1] : original;
+            // Un valor que no es fecha se deja como texto para no perderlo.
+            if (iso && !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return;
+            field.addEventListener("focus", () => {
+                const value = field.value === original ? iso : field.value;
+                field.type = "date";
+                field.value = value;
+                if (value && !field.value) {
+                    field.type = "text";
+                    field.value = original;
+                }
+            });
+            field.addEventListener("blur", () => {
+                if (field.type !== "date" || (field.value && field.value !== iso) || field.validity.badInput) return;
+                const value = field.value ? original : "";
+                field.type = "text";
+                field.value = value;
+            });
+            field.dataset.atIso = iso;
+        }
+
+        /** Campos de un modal que ya no tienen el valor con que se abrieron. */
+        function changedFields(modal) {
+            return Array.from(modal.querySelectorAll("input:not([type=hidden]), select")).filter(field => {
+                if (field.matches("select")) {
+                    const initial = Array.from(field.options).findIndex(option => option.defaultSelected);
+                    return field.selectedIndex !== Math.max(initial, 0);
+                }
+                return field.value !== field.defaultValue && !(field.type === "date" && field.value === field.dataset.atIso);
+            });
+        }
+
+        const leaveDialog = document.createElement("dialog");
+        leaveDialog.id = "at-admin-leave";
+        leaveDialog.setAttribute("aria-labelledby", "at-admin-leave-title");
+        leaveDialog.setAttribute("aria-describedby", "at-admin-leave-text");
+        leaveDialog.innerHTML = '<form method="dialog"><h2 id="at-admin-leave-title">¿Salir sin guardar?</h2>' +
+            '<p id="at-admin-leave-text">Si sales se perderán los datos.</p><div class="at-admin-dialog-actions">' +
+            '<button class="adminbtn" value="seguir" title="Volver al formulario">Seguir editando</button>' +
+            '<button class="adminbtn at-admin-danger" value="salir" title="Cerrar el formulario y perder los cambios">Salir sin guardar</button>' +
+            '</div></form>';
+        root.append(leaveDialog);
+        let leaving;
+        leaveDialog.addEventListener("close", () => {
+            if (leaveDialog.returnValue === "salir") leaving.close();
+            else showField(changedFields(leaving)[0]);
+        });
+
+        /** Todas las salidas de un formulario pasan por aquí: ×, Cancelar, Escape y clic afuera. */
+        function requestClose(modal) {
+            if (!modal.open || leaveDialog.open) return;
+            if (!changedFields(modal).length) {
+                modal.close();
+                return;
+            }
+            leaving = modal;
+            leaveDialog.returnValue = "";
+            leaveDialog.showModal();
+        }
+
+        function closeFromOutside(modal, close) {
+            const isOutside = event => {
+                const box = modal.getBoundingClientRect();
+                return event.target === modal && (event.clientX < box.left || event.clientX > box.right ||
+                    event.clientY < box.top || event.clientY > box.bottom);
+            };
+            // El clic debe empezar y terminar afuera: seleccionar texto y soltar fuera no cierra.
+            let started = false;
+            modal.addEventListener("pointerdown", event => { started = isOutside(event); });
+            modal.addEventListener("click", event => {
+                // El segundo clic de un doble clic en "Editar" cae sobre el fondo recién abierto.
+                if (started && isOutside(event) && event.detail < 2) close();
+                started = false;
+            });
+        }
+        function guardClose(modal) {
+            closeFromOutside(modal, () => requestClose(modal));
+            modal.addEventListener("cancel", event => {
+                if (event.target !== modal) return;
+                event.preventDefault();
+                requestClose(modal);
+            });
+            // El navegador puede forzar el cierre en un segundo Escape sin pasar por "cancel".
+            modal.addEventListener("keydown", event => {
+                if (event.key !== "Escape") return;
+                event.preventDefault();
+                requestClose(modal);
+            });
+        }
+        closeFromOutside(dialog, () => dialog.close());
+        closeFromOutside(leaveDialog, () => leaveDialog.close());
+
         const createDialog = document.createElement("dialog");
         createDialog.id = "at-admin-create";
         createDialog.innerHTML = '<button type="button" class="adminbtn" aria-label="Cerrar" title="Cerrar sin guardar">×</button>';
         root.append(createDialog);
-        createDialog.firstElementChild.onclick = () => createDialog.close();
+        createDialog.firstElementChild.onclick = () => requestClose(createDialog);
+        guardClose(createDialog);
         const loading = document.createElement("p");
         loading.setAttribute("role", "status");
         createDialog.append(loading);
@@ -508,11 +629,84 @@
             $(panel).empty().removeClass("open");
             createDialog.replaceWith(panel);
             root.append(createDialog);
+            if (document.activeElement === document.body) (formOrigin?.isConnected ? formOrigin : title).focus();
             // La lista muestra lo guardado sin perder página, filtros ni orden.
             if (studentsChanged && results.querySelector("#resultstable")) $.LoadResultadosPaginado();
             studentsChanged = false;
         });
         let studentsChanged = false;
+
+        // La ficha del alumno se reparte en dos pestañas. Para Valk las vacunas se guardan solo si su
+        // sección está "open", así que se marca al visitarla: guardar solo los datos sigue igual.
+        let studentTab = "datos";
+        function selectTab(name) {
+            const sheet = createDialog.querySelector("#usuarioform .formulario");
+            if (!sheet?.querySelector(".at-admin-tabs")) return;
+            studentTab = name;
+            sheet.dataset.atTab = name;
+            sheet.querySelectorAll("[role=tab]").forEach(tab => {
+                const active = tab.dataset.tab === name;
+                tab.setAttribute("aria-selected", String(active));
+                tab.tabIndex = active ? 0 : -1;
+            });
+            if (name === "vacunas") sheet.querySelector("#vacunasformulario").classList.add("open");
+        }
+        function showField(field) {
+            if (!field) return;
+            if (field.closest("#usuarioform")) selectTab(field.closest("#vacunasformulario") ? "vacunas" : "datos");
+            field.focus();
+        }
+        function prepareTabs() {
+            const sheet = createDialog.querySelector("#usuarioform .formulario");
+            const doses = sheet?.querySelector("#vacunasformulario");
+            if (!doses) return;
+            const rows = doses.querySelectorAll(".vacunarow");
+            if (!sheet.querySelector(".at-admin-tabs")) {
+                // El botón que mostraba y ocultaba las vacunas queda reemplazado por la pestaña.
+                sheet.querySelector("#editvaccines")?.removeAttribute("onclick");
+                const tabs = document.createElement("div");
+                tabs.className = "at-admin-tabs";
+                tabs.setAttribute("role", "tablist");
+                tabs.setAttribute("aria-label", "Ficha del alumno");
+                tabs.innerHTML = '<button type="button" role="tab" id="at-admin-tab-datos" data-tab="datos" aria-controls="formAlumno" title="Ver los datos del alumno">Datos</button>' +
+                    '<button type="button" role="tab" id="at-admin-tab-vacunas" data-tab="vacunas" aria-controls="vacunasformulario" title="Ver y editar las vacunas de este alumno">Vacunas <span></span></button>';
+                sheet.querySelector(".titulo").after(tabs);
+                [["#formAlumno", "datos"], ["#vacunasformulario", "vacunas"]].forEach(([selector, name]) => {
+                    const panel = sheet.querySelector(selector);
+                    panel.setAttribute("role", "tabpanel");
+                    panel.setAttribute("aria-labelledby", "at-admin-tab-" + name);
+                });
+                tabs.addEventListener("click", event => {
+                    const tab = event.target.closest("[role=tab]");
+                    if (tab) selectTab(tab.dataset.tab);
+                });
+                tabs.addEventListener("keydown", event => {
+                    if (!/^Arrow(Left|Right)$/.test(event.key)) return;
+                    event.preventDefault();
+                    selectTab(studentTab === "datos" ? "vacunas" : "datos");
+                    tabs.querySelector("[aria-selected=true]").focus();
+                });
+                selectTab(studentTab);
+                if (studentTab === "vacunas") tabs.querySelector("[aria-selected=true]").focus();
+            } else if (rows.length > Number(sheet.dataset.atDoses)) {
+                const added = rows[rows.length - 1];
+                added.scrollIntoView({ block: "nearest" });
+                added.querySelector("select")?.focus();
+            }
+            sheet.dataset.atDoses = rows.length;
+            const count = sheet.querySelector(".at-admin-tabs span");
+            if (count.textContent !== String(rows.length)) count.textContent = rows.length;
+        }
+        // Al guardar con un campo vacío en la otra pestaña, se muestra esa pestaña.
+        createDialog.addEventListener("click", event => {
+            if (!event.target.closest("[onclick^='$.SaveUsuario(']")) return;
+            const sheet = createDialog.querySelector("#usuarioform .formulario:has(.at-admin-tabs)");
+            if (!sheet) return;
+            const missing = Array.from(sheet.querySelectorAll("#formAlumno :is(input,select), #vacunasformulario.open .vacunarow :is(input,select)"))
+                .filter(field => !field.value.trim() && field.name !== "fechanacimiento");
+            const current = studentTab === "vacunas" ? "#vacunasformulario" : "#formAlumno";
+            showField(missing.find(field => field.closest(current)) || missing[0]);
+        });
 
         /** Abre en el modal el panel que Valk rellena con el formulario. */
         function openPanel(panel, name) {
@@ -529,6 +723,7 @@
         const editDialog = document.createElement("dialog");
         editDialog.id = "at-admin-edit";
         root.querySelector(".at-admin-content").append(editDialog);
+        guardClose(editDialog);
 
         function openRowEditor(row) {
             const save = row.querySelector("[onclick^='$.Save']");
@@ -537,8 +732,8 @@
             editDialog.setAttribute("aria-label", name);
             editDialog.innerHTML = '<button type="button" class="adminbtn" data-edit-close aria-label="Cerrar" title="Cerrar sin guardar">×</button>' +
                 '<div class="formulario"><div class="titulo"></div><form novalidate><div class="botonesformulario">' +
-                '<button type="button" class="adminbtn cancel" data-edit-close title="Cerrar el formulario sin guardar">Cancelar</button>' +
-                '<button type="submit" class="adminbtn success" title="Guardar los cambios">Guardar</button>' +
+                '<button type="button" class="adminbtn cancel" data-edit-close title="Cerrar el formulario sin guardar">Cancelar <div class="icon small" aria-hidden="true"><div class="cancel"></div></div></button>' +
+                '<button type="submit" class="adminbtn success" title="Guardar los cambios">Guardar <div class="icon small" aria-hidden="true"><div class="okey2"></div></div></button>' +
                 '</div><p class="at-admin-edit-message" role="alert"></p></form></div>';
             editDialog.querySelector(".titulo").textContent = name;
             const form = editDialog.querySelector("form");
@@ -549,8 +744,10 @@
                 field.className = "adminput";
                 const options = document.getElementById(source.dataset.opciones || "");
                 if (options) {
+                    const current = source.dataset.saved ?? source.value;
                     field.innerHTML = options.innerHTML;
-                    field.value = source.value;
+                    Array.from(field.options).forEach(option => { option.defaultSelected = option.value === current; });
+                    field.value = current;
                 } else {
                     field.value = source.defaultValue ?? source.value;
                 }
@@ -562,7 +759,7 @@
                 form.querySelector(".botonesformulario").before(label);
                 return { source, field };
             });
-            editDialog.querySelectorAll("[data-edit-close]").forEach(button => { button.onclick = () => editDialog.close(); });
+            editDialog.querySelectorAll("[data-edit-close]").forEach(button => { button.onclick = () => requestClose(editDialog); });
             form.onsubmit = event => {
                 event.preventDefault();
                 // Una vacuna que ya estaba sin lote puede seguir así; el resto es obligatorio.
@@ -578,7 +775,11 @@
                     return;
                 }
                 fields.forEach(({ source, field }) => {
-                    if (source.matches("select")) source.replaceChildren(field.selectedOptions[0].cloneNode(true));
+                    if (source.matches("select")) {
+                        // Si el guardado falla, al reabrir se muestra lo que sigue vigente.
+                        source.dataset.saved ??= source.value;
+                        source.replaceChildren(field.selectedOptions[0].cloneNode(true));
+                    }
                     source.value = field.value.trim();
                 });
                 save.click();
@@ -595,6 +796,7 @@
         function render() {
             if (createDialog.open && !loading.textContent && !createDialog.querySelector(".open")) createDialog.close();
             decorate(results);
+            prepareTabs();
             prepareSorting();
             preparePageJumps();
             decorate(sidebar);
@@ -647,7 +849,13 @@
                 dialog.showModal();
                 return;
             }
-            const action = /^\$\.(Load\w+|Close\w+)\(/.exec(handler)?.[1];
+            if (createDialog.contains(control) && /^Cancelar/i.test(control.textContent.trim())) {
+                event.preventDefault();
+                event.stopImmediatePropagation();
+                requestClose(createDialog);
+                return;
+            }
+            const action = /^\$\.(Load\w+)\(/.exec(handler)?.[1];
             if (forms[action] && control.matches("[data-create-view], #topbar .adminbtn")) {
                 event.preventDefault();
                 event.stopImmediatePropagation();
@@ -656,7 +864,8 @@
                     status.textContent = "Espera a que termine de cargar la sección.";
                     return;
                 }
-                formOrigins.set(forms[action], control);
+                formOrigin = control;
+                studentTab = "datos";
                 openPanel(panel, control.textContent.trim());
                 $[action]();
                 return;
@@ -671,23 +880,12 @@
             const record = { LoadUsuario: "Editar alumno", ShowVaccines: "Vacunas del alumno", LoadDocente: "Editar docente" };
             const opening = /^\$\.(\w+)\(/.exec(handler)?.[1];
             if (record[opening] && !createDialog.contains(control)) {
-                const selector = forms[opening] || "#usuarioform";
-                const panel = root.querySelector(selector);
+                const panel = root.querySelector(forms[opening] || "#usuarioform");
                 if (panel) {
-                    formOrigins.set(selector, control);
+                    formOrigin = control;
+                    studentTab = opening === "ShowVaccines" ? "vacunas" : "datos";
                     openPanel(panel, record[opening]);
                 }
-                return;
-            }
-            if (forms[action] && !root.querySelector(forms[action])?.classList.contains("open")) {
-                formOrigins.set(forms[action], control);
-            }
-            const closing = action === "CloseAlumnoForm" ? "#usuarioform" :
-                action === "CloseDocenteForm" ? "#docenteform" : forms[action];
-            if (closing && root.querySelector(closing)?.classList.contains("open") &&
-                /^Cancelar/i.test(control.textContent.trim())) {
-                const target = formOrigins.get(closing);
-                requestAnimationFrame(() => (target?.isConnected ? target : title).focus());
             }
         }, true);
         dialog.addEventListener("close", () => {
@@ -720,9 +918,36 @@
             cancelAnimationFrame(frame);
             events.off(".atAdmin");
         };
+        // Valk reconstruye la tabla del catálogo después de guardar: se repone cómo estaba.
+        // Al crear no, porque el filtro anterior podría ocultar el registro nuevo.
+        const tables = {
+            LoadDocenteAdmin: "#docentetable", LoadUniversidadAdmin: "#universidadtable", LoadSedeAdmin: "#sedetable",
+            LoadCarreraAdmin: "#carrerastable", LoadVacunaAdmin: "#vacunastable"
+        };
+        const tableStates = new Map();
+        let keepTables = false;
+        function saveTable(action) {
+            tableStates.delete(action);
+            if (!keepTables || !$.fn.dataTable.isDataTable(tables[action])) return;
+            const table = $(tables[action]).DataTable();
+            tableStates.set(action, { search: table.search(), order: table.order(), length: table.page.len(), page: table.page() });
+        }
+        function restoreTable(action) {
+            const state = tableStates.get(action);
+            tableStates.delete(action);
+            if (!state || !$.fn.dataTable.isDataTable(tables[action])) return;
+            const table = $(tables[action]).DataTable();
+            table.search(state.search).order(state.order).page.len(state.length).draw();
+            table.page(Math.max(0, Math.min(state.page, table.page.info().pages - 1))).draw(false);
+        }
+
         events.on("ajaxSend.atAdmin", function (event, xhr, settings) {
             if (!root.isConnected) return;
             const action = actionName(settings);
+            if (writes.test(action)) {
+                keepTables = !createDialog.open || Number(createDialog.querySelector("[name=idusuario]")?.value) > 0;
+            }
+            if (tables[action]) saveTable(action);
             if (!writes.test(action) && !reads.test(action)) return;
             if (!requests.size) {
                 batchMessage = "";
@@ -742,6 +967,7 @@
             const action = requests.get(xhr);
             if (!action) return;
             requests.delete(xhr);
+            if (tables[action]) restoreTable(action);
             if (xhr.status >= 400 || xhr.status === 0) {
                 if (createDialog.open && forms[action]) loading.textContent = "No se pudo cargar el formulario.";
                 batchMessage = "No se pudo completar la operación. Intenta nuevamente.";
@@ -767,8 +993,9 @@
                         loading.textContent = form.querySelector("input,select") ? "" : "No se pudo cargar el formulario.";
                     }
                     decorate(form);
+                    prepareTabs();
                     const field = form.querySelector('input:not([type="hidden"]), select');
-                    if (field?.getClientRects().length) field.focus();
+                    if (field?.checkVisibility({ visibilityProperty: true })) field.focus();
                 });
             }
             if (!requests.size) {

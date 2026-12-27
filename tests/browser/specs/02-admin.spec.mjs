@@ -55,7 +55,7 @@ test('B-03 "Eliminar filtros" no cierra una ficha abierta ni borra sus fechas', 
   await page.locator('#resultstable [onclick^="$.LoadUsuario("]').first().click();
   await expect(page.locator('#usuarioform')).toHaveClass(/open/);
   await ajaxIdle(page);
-  await page.locator('#editvaccines').click();
+  await page.getByRole('tab', { name: /^Vacunas/ }).click();
   const birth = page.locator('#vacunasformulario input[type=date][name=fecha]').first();
   await expect(birth).toBeVisible();
   const birthValue = await birth.inputValue();

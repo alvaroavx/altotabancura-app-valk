@@ -41,6 +41,7 @@ test('los catálogos se editan en un modal, nunca en la fila', async ({ page, wa
     const before = watch.count(action);
     await input.fill('No se guarda');
     await modal.getByRole('button', { name: 'Cancelar' }).click();
+    await page.getByRole('button', { name: 'Salir sin guardar' }).click();
     await expect(modal).toBeHidden();
     await expect(edit).toBeFocused();
     await edit.click();

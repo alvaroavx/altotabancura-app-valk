@@ -102,7 +102,7 @@ Para cada nombre `X` de esa lista, el framework carga automáticamente, si exist
 | `Load<Entidad>Admin($data)` | Grilla de administración de una entidad |
 | `Load<Entidad>Form($data)` | Formulario de alta |
 | `<Entidad>Select($data, ...)` | Elemento `<select>` |
-| `<Entidad>SelectRework($data, ...)` | `<select>` para edición en línea (clase `.rework`) |
+| `<Entidad>SelectRework($data, ...)` | `<select>` oculto en la fila (clase `.rework`); el portal lo copia al modal de edición |
 | `CreateModify<Entidad>($data)` | Escritura (delega en el modelo) |
 | `Remove<Entidad>($data)` | Borrado (delega en el modelo) |
 
