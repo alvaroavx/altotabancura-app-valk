@@ -2,7 +2,7 @@ import { test, expect, accounts, login, prepareAccounts, ajaxIdle, search } from
 
 test.beforeAll(() => prepareAccounts());
 
-const columns = { 'Nombre': 1, 'Rut': 3, 'Fecha Nacimiento': 5, 'Carrera': 7, 'Sede': 9, 'Universidad': 11 };
+const columns = { 'Nombre': 1, 'RUT': 3, 'Fecha de nacimiento': 5, 'Carrera': 7, 'Sede': 9, 'Universidad': 11 };
 
 for (const [device, viewport] of [['escritorio', { width: 1280, height: 800 }], ['tableta', { width: 900, height: 800 }], ['móvil', { width: 390, height: 800 }]]) {
   test(`alumnos se ordenan por columna en ${device}`, async ({ page, watch }) => {
@@ -41,12 +41,12 @@ for (const [device, viewport] of [['escritorio', { width: 1280, height: 800 }], 
     await page.evaluate(() => $.ActualizaFiltros('numeropagina', 2));
     await ajaxIdle(page);
     await expect(header('Universidad')).toHaveAttribute('aria-sort', 'descending');
-    await header('Rut').getByRole('button').click();
+    await header('RUT').getByRole('button').click();
     await ajaxIdle(page);
     await expect(number).toHaveAttribute('data-valor', '1');
 
     await search(page, '99999');
-    await expect(header('Rut')).toHaveAttribute('aria-sort', 'ascending');
+    await expect(header('RUT')).toHaveAttribute('aria-sort', 'ascending');
     const ruts = await values(2);
     expect(ruts.length).toBeGreaterThan(1);
     expect(JSON.stringify(ruts) === JSON.stringify([...ruts].sort())).toBe(true);

@@ -616,9 +616,13 @@ body:has(.at-admin) #at-back-to-top:not([hidden])::before { content: ''; width: 
 /* Un campo por fila, con su rótulo arriba. */
 .at-admin :is(#at-admin-create,#at-admin-edit) :is(form,.formulario):has(> .at-admin-field) { display: grid; grid-template-columns: minmax(0,1fr); gap: 16px; }
 .at-admin #at-admin-edit { width: min(560px, 94vw); max-height: 90dvh; margin: auto; overflow: auto; }
-.at-admin #at-admin-edit :is(input,select)[aria-invalid=true] { border-color: var(--at-danger); }
-.at-admin .at-admin-edit-message { grid-column: 1 / -1; color: var(--at-danger); }
+#docentes.at-admin :is(#at-admin-create,#at-admin-edit) :is(input,select)[aria-invalid=true] { border-color: var(--at-danger); }
+.at-admin .at-admin-edit-message { flex-basis: 100%; margin: 0; color: var(--at-danger); }
 .at-admin .at-admin-edit-message:empty { display: none; }
+#docentes.at-admin .at-admin-password { position: relative; display: grid; }
+#docentes.at-admin .at-admin-password input { padding-inline-end: 84px; }
+#docentes.at-admin .at-admin-password button { position: absolute; inset: 1px 1px 1px auto; margin: 0; padding: 0 12px; border: 0; border-radius: var(--at-control-radius); background: transparent; color: var(--at-action); font: inherit; font-weight: 500; cursor: pointer; }
+#docentes.at-admin .at-admin-password button:hover { background: var(--at-soft); }
 /* La × comparte línea con el título; el modal ya es el recuadro del formulario. */
 #docentes.at-admin :is(#at-admin-create,#at-admin-edit) > button { position: absolute; top: 12px; right: 12px; width: var(--at-height); padding: 0; border-color: transparent; font-size: 1.25rem; }
 #docentes.at-admin :is(#at-admin-create,#at-admin-edit) .formulario { margin: 0; padding: 0; border: 0; background: transparent; }

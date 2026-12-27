@@ -63,7 +63,7 @@ test('B-06 una vacuna nueva sigue exigiendo lote', async ({ page, watch }) => {
   await form.locator('input[name=vacuna]').fill(`Valk QA sin lote ${Date.now()}`);
   const before = watch.count('CreateModifyVacuna');
   await form.locator('[onclick^="$.SaveVacuna("]').evaluate(el => el.click());
-  await expect(form.locator('input[name=folio]')).toHaveCSS('border-color', 'rgb(255, 0, 0)');
+  await expect(form.locator('input[name=folio]')).toHaveAttribute('aria-invalid', 'true');
   await ajaxIdle(page);
   expect(watch.count('CreateModifyVacuna')).toBe(before);
 });
