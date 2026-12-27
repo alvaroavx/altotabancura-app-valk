@@ -26,6 +26,6 @@ cd altotabancura-app-valk
 | `scripts/` | Laboratorio, copias de prueba y paquetes de JavaScript |
 | `docker/`, `compose.yaml` | Laboratorio local |
 | `docs/` | Documentación. Empieza por [docs/README.md](docs/README.md) |
-| `data/`, `backup/` | Respaldos y credenciales locales. No se versionan |
+| `data/`, `backup/` | Respaldos locales. No se versionan; `data/` se crea al preparar el laboratorio |
 
 El sistema trata datos de salud: ningún dato real, credencial ni respaldo va a Git, a tickets o a informes.

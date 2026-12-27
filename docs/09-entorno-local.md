@@ -5,7 +5,7 @@ Laboratorio Docker con PHP 8.5.12 sobre Apache y SQL Server 2019. No se conecta 
 ## Requisitos
 
 - Docker Engine con Compose v2 y al menos 2 GB libres para SQL Server.
-- Un respaldo `.bak` en `data/`. No se versiona: se pide al responsable del proyecto.
+- Un respaldo `.bak` en `data/`. La carpeta no viene en el repositorio: crearla con `mkdir -p data` antes de levantar Docker y pedir el respaldo al responsable del proyecto.
 - Para las pruebas de navegador, Node.js y Google Chrome. Para las utilidades, PHP y Python 3.
 
 ## Primera vez

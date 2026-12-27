@@ -1,6 +1,6 @@
 # 10 · Publicación
 
-El sitio está en SmarterASP (IIS, PHP 8.5 y SQL Server 2016). Se publica por FTP con TLS; no hay despliegue automático. Las credenciales están en `data/credenciales.txt`, que es local. **Publicar requiere autorización explícita.**
+El sitio está en SmarterASP (IIS, PHP 8.5 y SQL Server 2016). Se publica por FTP con TLS; no hay despliegue automático. Las credenciales las entrega el responsable del proyecto. **Publicar requiere autorización explícita.**
 
 ## Antes
 

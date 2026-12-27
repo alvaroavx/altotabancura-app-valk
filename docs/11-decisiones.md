@@ -10,7 +10,7 @@ Decisiones vigentes. Cambiarlas requiere acuerdo con el responsable del proyecto
 | Valk se mejora por partes; no se reescribe | Conserva las funciones con cambios pequeños y comprobables | Una necesidad no se puede resolver de esa forma |
 | El servidor responde HTML y la lógica de datos vive en procedimientos | Es el contrato de toda la aplicación | Aparece otro cliente que necesite datos |
 | La configuración privada queda fuera de la raíz web y de Git | Evita publicar secretos | El hosting ofrece un gestor de secretos |
-| `data/credenciales.txt` se conserva local y sin versionar | Es la referencia operativa del responsable | Se adopta un gestor de contraseñas |
+| Las credenciales de operación las guarda el responsable, fuera del repositorio | Evita exponerlas | — |
 
 ## Seguridad
 

@@ -1,3 +1,0 @@
-# Los respaldos de producción se conservan localmente y no se versionan.
-*.bak
-!.gitignore
