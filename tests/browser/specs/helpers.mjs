@@ -70,7 +70,7 @@ export const test = base.extend({
         const safe = entries.flatMap(entry => {
           let url;
           try { url = new URL(entry.url); } catch { return []; }
-          if (url.hostname !== '127.0.0.1' || !/^(?:\/k\/(?:jx1\.0|jv1\.0|ja1\.0)\.js|\/gate\/js\/alto-tabancura(?:-docente|-admin)?\.js)$/.test(url.pathname)) return [];
+          if (url.hostname !== '127.0.0.1' || !/^(?:\/k\/(?:jx1\.0|jv1\.0|ja1\.0)\.js|\/gate\/js\/alto-tabancura(?:-docente|-admin|-admin-tour)?\.js)$/.test(url.pathname)) return [];
           const functions = entry.functions.flatMap(fn => fn.ranges.length ? [{ start: fn.ranges[0].startOffset, end: fn.ranges[0].endOffset, count: fn.ranges[0].count }] : []);
           return [{ path: url.pathname, length: entry.source?.length ?? null, functions }];
         });

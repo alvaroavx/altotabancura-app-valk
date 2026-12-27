@@ -242,6 +242,7 @@ body:has(.at-admin) .at-header #signout:hover { background: var(--at-nav-active)
 .at-admin-nav button[data-admin-view=sedes] { --nav-icon: url("/res/icon/home.svg"); }
 .at-admin-nav button[data-admin-view=carreras] { --nav-icon: url("/res/icon/eloraculo.svg"); }
 .at-admin-nav button[data-admin-view=vacunas] { --nav-icon: url("/res/icon/syringe.svg"); }
+.at-admin-nav #at-admin-tour-start { --nav-icon: url("/res/icon/question.svg"); }
 .at-admin-nav button::before {
     content: "";
     flex: none;
@@ -647,4 +648,38 @@ body:has(.at-admin) #at-back-to-top:not([hidden])::before { content: ''; width: 
     height: 16px;
     background: currentColor;
     mask: url("../../res/icon/new.svg") center / contain no-repeat;
+}
+
+/* ---------- Recorrido guiado (solo escritorio) ---------- */
+.at-admin-help { display: grid; gap: 2px; margin-top: 12px; padding-top: 16px; border-top: 1px solid rgb(255 255 255 / .16); }
+.at-admin[data-menu-open="false"] .at-admin-help { gap: 0; margin-top: 8px; padding-top: 8px; }
+@media (min-width: 57.01rem) and (min-height: 35rem) {
+    /* Siempre al pie del menú, y "Volver arriba" encima. En ventanas más bajas sigue a Vacunas para no taparla. */
+    .at-admin .at-admin-help { position: fixed; z-index: 2; bottom: 0; left: 0; width: 232px; margin: 0; padding-bottom: 16px; background: var(--at-nav); }
+    .at-admin[data-menu-open="false"] .at-admin-help { width: 58px; }
+    body:has(.at-admin) #at-back-to-top:not([hidden]) { bottom: 108px; }
+    body:has(.at-admin[data-menu-open="false"]) #at-back-to-top:not([hidden]) { bottom: 72px; }
+}
+@media (max-width: 57rem) {
+    #docentes.at-admin .at-admin-help { display: none; }
+}
+.at-admin #at-admin-tour { position: fixed; inset: 0; width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; background: transparent; color: var(--at-ink); }
+.at-admin #at-admin-tour::backdrop { background: transparent; }
+/* La sombra del recuadro oscurece todo lo que queda fuera de él. */
+/* El formulario se corre a la izquierda para que la tarjeta quede a su lado. */
+.at-admin:has(#at-admin-tour) #at-admin-create { width: min(var(--at-tour-form), 100vw - 440px); margin-inline: max(16px, (100vw - var(--at-tour-form) - 412px) / 2) auto; --at-tour-form: 560px; }
+.at-admin:has(#at-admin-tour) #at-admin-create:has(#usuarioform) { --at-tour-form: 660px; }
+.at-admin-tour-hole { position: absolute; border-radius: 8px; box-shadow: 0 0 0 2px white, 0 0 0 200vmax rgb(5 12 30 / .78); transition: left .25s ease, top .25s ease, width .25s ease, height .25s ease; }
+.at-admin-tour-centered { background: rgb(5 12 30 / .78) !important; }
+.at-admin-tour-centered .at-admin-tour-hole { display: none; }
+.at-admin-tour-card { position: absolute; box-sizing: border-box; width: 380px; padding: 16px 20px 20px; border-radius: var(--at-radius); background: white; box-shadow: 0 8px 24px rgb(5 12 30 / .35); text-align: start; transition: left .25s ease, top .25s ease; }
+.at-admin-tour-top { display: flex; align-items: center; justify-content: space-between; min-height: 28px; margin-bottom: 8px; color: var(--at-muted); font-size: .8125rem; }
+#docentes.at-admin .at-admin-tour-skip { min-height: 28px; margin: 0 -8px 0 0; padding: 0 8px; border: 0; background: transparent; color: var(--at-muted); font-size: .8125rem; font-weight: 500; text-decoration: underline; text-underline-offset: 2px; }
+#docentes.at-admin .at-admin-tour-skip:hover { color: var(--at-ink); }
+#docentes.at-admin #at-admin-tour [hidden] { display: none; }
+.at-admin #at-admin-tour h2 { margin: 0 0 8px; font-size: 1.125rem; line-height: 1.5rem; }
+.at-admin #at-admin-tour p { margin: 0; line-height: 1.5; }
+.at-admin-tour-actions { display: flex; justify-content: end; gap: 8px; margin-top: 20px; }
+@media (prefers-reduced-motion: reduce) {
+    .at-admin-tour-hole,.at-admin-tour-card { transition: none; }
 }

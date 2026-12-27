@@ -299,6 +299,14 @@ catálogo en uso. ❓ A menos que el procedimiento almacenado lo impida (no veri
 
 ---
 
+### Recorrido guiado del portal
+
+**Ayuda → Cómo usar el portal**, solo en el perfil administrador y en escritorio (desde 57 rem),
+explica cada sección sobre las pantallas reales (`alto-tabancura-admin-tour.js`). Cambia de sección,
+carga la lista de alumnos y abre formularios, pero no envía ninguna acción de escritura. Al salir
+(Saltar tutorial, Escape o Terminar) repone la sección, el menú y la lista. Los pasos están en el
+arreglo `steps`: si cambia una pantalla, hay que revisar su texto y su selector ahí.
+
 ## F-07 · Recuperación de contraseña (INOPERANTE)
 
 ```mermaid
