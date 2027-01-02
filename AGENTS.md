@@ -1,5 +1,7 @@
 # AGENTS.md
 
+> Reglas comunes de la torre de control: `~/Code/AVX/AGENTS.md` (se aplican además de este archivo; ante conflicto manda la regla específica de este repo).
+
 ## Propósito
 
 Portal de certificados de vacunación de Clínica Alto Tabancura. El código fuente está en `src/`.
